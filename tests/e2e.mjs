@@ -1,0 +1,152 @@
+// Parcours complet dans Chromium, sur le build de production (npm run build
+// d'abord). La météo est simulée. CAPTURES=dossier pour garder des images.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { preview } from 'vite';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const serveur = await preview({ preview: { port: 4179, strictPort: true } });
+const URL_APP = 'http://localhost:4179/';
+const nav = await chromium.launch();
+const dossier = process.env.CAPTURES;
+const jour = (n) => new Date(Date.UTC(2026, 11, 27 + n)).toISOString().slice(0, 10);
+const T = Array.from({ length: 23 }, (_, i) => i - 7);
+const meteo = {
+  daily: {
+    time: T.map(jour),
+    temperature_2m_min: T.map((i) => [3, 2, 0.5, -1.8, -3, -1, 1, 3, 5, 4][((i % 10) + 10) % 10]),
+    temperature_2m_max: T.map((i) => [8, 7, 5, 3, 1.5, 4, 6, 9, 11, 10][((i % 10) + 10) % 10]),
+    precipitation_sum: T.map((i) => (i % 4 === 0 ? 5.2 : 0)),
+    weather_code: T.map(() => 3),
+    wind_speed_10m_max: T.map(() => 14),
+  },
+  hourly: { time: T.map((i) => `${jour(i)}T12:00`), soil_temperature_6cm: T.map(() => 5) },
+};
+const erreurs = [];
+async function ouvrir(options = {}, reponse = (r) => r.fulfill({ json: meteo })) {
+  const c = await nav.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR', timezoneId: 'Europe/Paris', acceptDownloads: true, ...options });
+  await c.route('https://api.open-meteo.com/**', reponse);
+  c.setDefaultTimeout(6000);
+  const p = await c.newPage();
+  await p.clock.setFixedTime(new Date('2026-12-27T10:00:00+01:00'));
+  p.on('pageerror', (e) => erreurs.push(e.message));
+  p.on('dialog', (d) => d.accept());
+  await p.goto(URL_APP);
+  return { c, p };
+}
+const cap = (p, nom) => dossier && p.screenshot({ path: `${dossier}/${nom}.png`, fullPage: true });
+const sansDebord = async (p, nom) => assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${nom} déborde en largeur`);
+
+try {
+  const { c, p } = await ouvrir();
+  const carte = (t) => p.locator('article.tache', { hasText: t });
+  await p.getByText('Gel prévu mer. 30 déc.').waitFor();
+  assert.equal(await p.getByText('Rentrer les agrumes en véranda').isVisible(), false);
+  await cap(p, 'accueil');
+
+  // Avancement arbre par arbre, conservé après rechargement
+  const taille = carte('Taille de fructification').first();
+  await taille.locator('.tache-tete').click();
+  await taille.getByRole('checkbox').first().click();
+  await taille.getByText(/1 sur \d+$/).waitFor();
+  await cap(p, 'tache-ouverte');
+  await p.reload();
+  await taille.getByText(/1 sur \d+$/).waitFor();
+  // Fait puis annuler
+  await taille.getByRole('button', { name: 'Tout est fait' }).click();
+  await p.getByRole('button', { name: 'Annuler' }).click();
+  await taille.getByText(/1 sur \d+$/).waitFor();
+  // Reprise d'une tâche cochée dans l'ancienne app, puis correction
+  await p.getByText('Déjà fait').click();
+  const agrumes = carte('Rentrer les agrumes');
+  await agrumes.locator('.tache-tete').click();
+  await agrumes.getByRole('checkbox').click();
+  await p.locator('main > section').first().getByText('Rentrer les agrumes').waitFor();
+
+  await p.getByRole('link', { name: 'Calendrier' }).click();
+  await p.getByRole('button', { name: /^avril/ }).click();
+  await p.locator('#t-titre').fill('Nettoyer la gouttière');
+  await p.getByRole('button', { name: 'Ajouter' }).click();
+  await p.getByText('Nettoyer la gouttière').waitFor();
+  await sansDebord(p, 'calendrier');
+  await cap(p, 'calendrier');
+
+  await p.getByRole('link', { name: 'Arbres' }).click();
+  await p.getByRole('heading', { name: '42 arbres' }).waitFor();
+  await sansDebord(p, 'plan');
+  await cap(p, 'plan');
+  await p.getByRole('button', { name: 'Espèces' }).click();
+  await cap(p, 'especes');
+  await p.getByRole('link', { name: 'Ajouter' }).click();
+  await p.locator('#f-espece').fill('pommier');
+  await p.locator('#f-variete').fill('Boskoop');
+  await p.locator('#f-zone').fill('Potager');
+  await p.locator('#f-plantation').fill('2026');
+  await p.getByRole('button', { name: 'Enregistrer' }).click();
+  await p.getByRole('heading', { name: 'Pommier' }).waitFor();
+  await p.getByText('Pincements').waitFor({ state: 'detached' });
+  await p.getByText('Évacuer les feuilles tavelées').waitFor();
+
+  // Journal avec photo, en cours de saisie pendant un retour au premier plan
+  await p.locator('#j-type').selectOption('récolte');
+  await p.locator('#j-kg').fill('2,5');
+  await p.locator('#j-texte').fill('<b>Belles</b> pommes');
+  await p.locator('#j-photo').setInputFiles('public/icon-512.png');
+  await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  assert.equal(await p.locator('#j-texte').inputValue(), '<b>Belles</b> pommes');
+  await p.getByRole('button', { name: 'Enregistrer' }).click();
+  await p.getByText('<b>Belles</b> pommes').waitFor();
+  await p.getByAltText('Photo jointe à la note').waitFor();
+  await sansDebord(p, 'fiche');
+  await cap(p, 'fiche');
+  await p.getByRole('link', { name: 'Journal', exact: true }).click();
+  await p.getByText('2026 : Pommier 2,5 kg').waitFor();
+  await cap(p, 'journal');
+
+  // Sauvegarde, puis restauration sur un « autre appareil »
+  await p.getByRole('link', { name: 'Réglages' }).click();
+  await cap(p, 'reglages');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Sauvegarder' }).click()]);
+  const sauvegarde = readFileSync(await dl.path());
+  const { p: q } = await ouvrir({ colorScheme: 'dark' });
+  await q.getByRole('link', { name: 'Réglages' }).click();
+  await q.locator('#restaurer').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"autre"}') });
+  await q.getByText(/Rien n'a été modifié/).waitFor();
+  await Promise.all([q.waitForEvent('load'), q.locator('#restaurer').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: sauvegarde })]);
+  await q.getByRole('link', { name: 'Journal', exact: true }).click();
+  await q.getByAltText('Photo jointe à la note').waitFor();
+  await q.getByRole('link', { name: 'Arbres' }).click();
+  await q.getByRole('heading', { name: '43 arbres' }).waitFor();
+  await cap(q, 'sombre-plan');
+  await q.getByRole('link', { name: "Aujourd'hui" }).click();
+  await cap(q, 'sombre-accueil');
+
+  // Hors ligne : l'app s'ouvre et garde sa prévision
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.waitForTimeout(500);
+  await p.reload();
+  await c.setOffline(true);
+  await p.goto(URL_APP);
+  await p.getByText('Gel prévu mer. 30 déc.').waitFor();
+
+  // Météo en panne dès le premier lancement : message clair, app utilisable
+  const { p: r } = await ouvrir({}, (x) => x.fulfill({ status: 500, json: { error: true, reason: 'panne' } }));
+  await r.getByText(/Météo injoignable/).waitFor();
+  await cap(r, 'sans-meteo');
+  const { p: g } = await ouvrir({ viewport: { width: 1200, height: 850 } });
+  await g.getByText('Gel prévu').waitFor();
+  await cap(g, 'bureau');
+  const { p: s } = await ouvrir({ viewport: { width: 340, height: 700 } });
+  await s.getByText('Gel prévu').waitFor();
+  await sansDebord(s, 'accueil 340 px');
+  assert.deepEqual(erreurs, []);
+  console.log('Parcours complet : OK');
+} catch (e) {
+  console.log('Erreurs de page :', erreurs);
+  throw e;
+} finally {
+  await nav.close();
+  await serveur.close();
+}
+process.exit(0);

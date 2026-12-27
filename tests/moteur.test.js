@@ -1,0 +1,144 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
+import { PARASITES } from '../src/donnees/parasites.js';
+import { ARBRES_INITIAUX, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
+import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
+import { lireReponse, urlMeteo } from '../src/moteur/meteo.js';
+import { ajouterJours, ecartJours } from '../src/moteur/dates.js';
+
+const serie = (auj, n, f = {}, debut = 0) =>
+  Array.from({ length: n }, (_, i) => ({ d: ajouterJours(auj, i + debut), tmin: 4, tmax: 9, pluie: 0, sol: 6, ...(typeof f === 'function' ? f(i + debut) : f) }));
+const ctx = (auj, o = {}) => ({ auj, arbres: ARBRES_INITIAUX, plantes: PLANTES_INITIALES, faits: [], offsets: {}, reports: {}, jours: serie(auj, 16), ...o });
+const de = (plan, id) => plan.find((p) => p.regle.id === id);
+
+test('données : reprise complète et cohérente', () => {
+  assert.equal(ARBRES_INITIAUX.length, 42);
+  assert.equal(new Set(ARBRES_INITIAUX.map((a) => a.id)).size, 42);
+  assert.equal(REGLES.length, 32);
+  assert.equal(new Set(REGLES.map((r) => r.id)).size, 32);
+  assert.equal(PARASITES.length, 20);
+  assert.equal(Object.keys(TRAVAUX).length, 12);
+  for (const r of [...REGLES, ...PARASITES]) {
+    assert.ok(r.especes || r.plantes, r.id);
+    assert.ok([...r.mois, ...(r.interdit ?? [])].every((m) => m >= 1 && m <= 12), r.id);
+    assert.ok(!r.mois.some((m) => r.interdit?.includes(m)), `${r.id} : mois à la fois conseillé et interdit`);
+    assert.doesNotMatch(evaluer(r.decl, serie('2026-12-27', 16), '2026-12-27').why, /inconnu|NaN|undefined/, r.id);
+  }
+});
+
+test('saison : décembre à février forme une seule période', () => {
+  assert.equal(debutSaison([12, 1, 2], '2027-01-15'), '2026-12-01');
+  assert.equal(debutSaison([12, 1, 2], '2026-12-27'), '2026-12-01');
+  assert.equal(debutSaison([11, 2], '2027-02-10'), '2027-02-01');
+  assert.equal(debutSaison([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], '2026-12-27'), '2026-01-01');
+});
+
+test('une tâche faite ne revient pas la semaine suivante, mais revient l\'année suivante', () => {
+  const faits = [{ regleId: 'R50', date: '2026-12-10' }];
+  assert.equal(de(planifier(REGLES, ctx('2027-01-20', { faits })), 'R50').statut, 'fait');
+  assert.equal(de(planifier(REGLES, ctx('2027-12-10', { faits })), 'R50').statut, 'faire');
+});
+
+test('avancement arbre par arbre', () => {
+  const faits = [{ regleId: 'R50', cle: 'a4', date: '2026-12-10' }];
+  const t = de(planifier(REGLES, ctx('2026-12-27', { faits })), 'R50');
+  assert.equal(t.cibles.length - t.restantes.length, 1);
+  assert.ok(!t.restantes.some((c) => c.cle === 'a4'));
+});
+
+test('tâche à rythme : arrosage reproposé après 7 jours', () => {
+  const c = (date) => ctx('2026-07-10', { faits: [{ regleId: 'R57', date }], jours: serie('2026-07-10', 16, { tmin: 16, tmax: 30 }) });
+  assert.equal(de(planifier(REGLES, c('2026-07-04')), 'R57').statut, 'fait');
+  assert.equal(de(planifier(REGLES, c('2026-07-03')), 'R57').statut, 'faire');
+});
+
+test('la pluie déjà tombée suspend l\'arrosage', () => {
+  const j = serie('2026-07-10', 23, (i) => ({ tmin: 16, tmax: 30, pluie: i === -2 ? 15 : 0 }), -7);
+  assert.equal(evaluer({ k: 'sec_chaud', v: 25 }, j, '2026-07-10').ok, false);
+});
+
+test('les jours passés ne déclenchent rien (défaut de l\'ancienne app)', () => {
+  const vieux = serie('2026-11-28', 10, { tmin: -5 });
+  const e = evaluer({ k: 'tmin_le', v: 3, h: 6 }, vieux, '2026-12-27');
+  assert.equal(e.ok, false);
+  assert.equal(e.sansMeteo, true);
+  const mixte = serie('2026-12-27', 12, (i) => ({ tmin: i < 0 ? -5 : 8 }), -5);
+  assert.equal(evaluer({ k: 'tmin_le', v: 3, h: 6 }, mixte, '2026-12-27').ok, false);
+});
+
+test('gel : urgence, tri en tête, et report ignoré', () => {
+  const auj = '2026-10-20';
+  const jours = serie(auj, 16, (i) => ({ tmin: i === 3 ? 0 : 9 }));
+  const plan = planifier(REGLES, ctx(auj, { jours, reports: { R01: '2026-11-20' } }));
+  const t = de(plan, 'R01');
+  assert.equal(t.statut, 'faire');
+  assert.equal(t.quand, 'Avant ven. 23 oct.');
+  assert.ok(plan[0].urgent);
+  assert.deepEqual(prochainGel(jours, auj, {}), { jour: '2026-10-23', tmin: 0 });
+});
+
+test('report d\'une tâche non urgente', () => {
+  const plan = planifier(REGLES, ctx('2026-12-27', { reports: { R50: '2027-01-03' } }));
+  assert.equal(de(plan, 'R50').statut, 'attente');
+  assert.equal(de(planifier(REGLES, ctx('2027-01-03', { reports: { R50: '2027-01-03' } })), 'R50').statut, 'faire');
+});
+
+test('microclimat : la zone la plus froide décide', () => {
+  const c = ciblesDe(REGLES.find((r) => r.id === 'R20'), ctx('2026-07-10'));
+  assert.equal(decalage(c, { 'mur nord': -1.5, 'mur sud': 2 }), -1.5);
+});
+
+test('taille : jour sec préféré au premier jour sans gel', () => {
+  const j = serie('2026-12-27', 10, (i) => ({ pluie: i < 2 ? 5 : 0 }));
+  assert.equal(evaluer({ k: 'sansgel' }, j, '2026-12-27').jour, '2026-12-29');
+});
+
+test('fin décembre : prunier interdit, pommier à tailler, tâches reprises non reproposées', () => {
+  const plan = planifier(REGLES, ctx('2026-12-27', { faits: FAITS_INITIAUX }));
+  assert.equal(de(plan, 'R30').statut, 'interdit');
+  assert.equal(de(plan, 'R50').statut, 'faire');
+  assert.equal(de(plan, 'R01').statut, 'fait');
+});
+
+test('plante retirée de la liste : plus de conseil', () => {
+  assert.equal(de(planifier(REGLES, ctx('2026-12-27', { plantes: [] })), 'R110'), undefined);
+});
+
+test('parasites : hiver, agrumes sous surveillance', () => {
+  assert.ok(surveiller(PARASITES, ctx('2026-12-27')).some((s) => s.p.id === 'P02'));
+});
+
+test('tâche personnelle', () => {
+  const t = { id: 'T1', perso: true, titre: 'Vidanger', mois: [12] };
+  assert.equal(planifier([t], ctx('2026-12-27'))[0].statut, 'faire');
+  assert.equal(planifier([{ ...t, arbreId: 24 }], ctx('2026-12-27'))[0].cibles[0].arbre.espece, 'Noyer');
+});
+
+test('saisie libre d\'espèce', () => {
+  const connues = ['Pommier', 'Kaki (plaqueminier)', 'Pêcher'];
+  assert.equal(normaliserEspece(' pommier ', connues), 'Pommier');
+  assert.equal(normaliserEspece('KAKI', connues), 'Kaki (plaqueminier)');
+  assert.equal(normaliserEspece('pecher', connues), 'Pêcher');
+  assert.equal(normaliserEspece('Cognassier', connues), 'Cognassier');
+});
+
+test('résumé des cibles', () => {
+  const c = ciblesDe(REGLES.find((r) => r.id === 'R50'), ctx('2026-12-27'));
+  assert.match(resumeCibles(c), /^\d+ pommiers, 3 poiriers$/);
+});
+
+test('météo : lecture de la réponse et URL', () => {
+  const j = lireReponse({
+    daily: { time: ['2026-12-27'], temperature_2m_min: [1], temperature_2m_max: [5], precipitation_sum: [0], weather_code: [3], wind_speed_10m_max: [12] },
+    hourly: { time: ['2026-12-27T00:00', '2026-12-27T12:00'], soil_temperature_6cm: [4, 6] },
+  });
+  assert.equal(j[0].sol, 5);
+  assert.throws(() => lireReponse({ error: true, reason: 'x' }), /x/);
+  assert.match(urlMeteo({ lat: 48.9, lon: 2.2 }), /past_days=7/);
+});
+
+test('dates : passage à l\'heure d\'été', () => {
+  assert.equal(ajouterJours('2027-03-27', 2), '2027-03-29');
+  assert.equal(ecartJours('2027-03-27', '2027-03-29'), 2);
+});
