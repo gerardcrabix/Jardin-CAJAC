@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
+import { readFileSync } from 'node:fs';
+import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
 import { ARBRES_INITIAUX, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
 import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
@@ -15,8 +17,8 @@ const de = (plan, id) => plan.find((p) => p.regle.id === id);
 test('données : reprise complète et cohérente', () => {
   assert.equal(ARBRES_INITIAUX.length, 42);
   assert.equal(new Set(ARBRES_INITIAUX.map((a) => a.id)).size, 42);
-  assert.equal(REGLES.length, 32);
-  assert.equal(new Set(REGLES.map((r) => r.id)).size, 32);
+  assert.equal(REGLES.length, 51);
+  assert.equal(new Set(REGLES.map((r) => r.id)).size, 51);
   assert.equal(PARASITES.length, 20);
   assert.equal(Object.keys(TRAVAUX).length, 12);
   for (const r of [...REGLES, ...PARASITES]) {
@@ -25,6 +27,52 @@ test('données : reprise complète et cohérente', () => {
     assert.ok(!r.mois.some((m) => r.interdit?.includes(m)), `${r.id} : mois à la fois conseillé et interdit`);
     assert.doesNotMatch(evaluer(r.decl, serie('2026-12-27', 16), '2026-12-27').why, /inconnu|NaN|undefined/, r.id);
   }
+});
+
+const { documents, conseils } = JSON.parse(readFileSync(new URL('../src/donnees/conseils.json', import.meta.url), 'utf8'));
+
+test('sources : chaque conseil a sa fiche, chaque citation un document et une page', () => {
+  const titres = new Set(documents.map((d) => d.titre));
+  const ids = [...REGLES, ...PARASITES, ...MULTIPLICATION].map((x) => x.id).concat(Object.keys(TRAVAUX).map((m) => `C${m.padStart(2, '0')}`));
+  for (const id of ids) assert.ok(conseils[id], `${id} sans fiche`);
+  for (const [id, c] of Object.entries(conseils)) {
+    assert.ok(ids.includes(id) || id === 'N02', `${id} : fiche orpheline`);
+    assert.ok(c.methode ? c.sources.length : !c.sources.length, `${id} : méthode et sources vont ensemble`);
+    for (const s of c.sources) assert.ok(titres.has(s.titre) && s.page && s.resume, id);
+  }
+  for (const p of PARASITES) assert.ok(conseils[p.id].reconnaitre && conseils[p.id].prevenir && conseils[p.id].traiter, p.id);
+});
+
+test('aucun mois où une espèce serait à la fois à tailler et interdite de taille', () => {
+  const tailles = REGLES.filter((r) => r.type === 'taille');
+  for (const a of tailles) for (const b of tailles) {
+    if (!a.especes?.some((e) => b.especes?.includes(e)) && !a.plantes?.some((e) => b.plantes?.includes(e))) continue;
+    assert.ok(!a.interdit?.some((m) => b.mois.includes(m)), `${a.id} interdit, ${b.id} conseille`);
+  }
+});
+
+test('récolte et abri : la date suffit, le gel rend urgent', () => {
+  const t = (auj, tmin) => de(planifier(REGLES, ctx(auj, { jours: serie(auj, 16, { tmin }) })), 'R70');
+  assert.equal(t('2026-10-10', 8).statut, 'attente');
+  assert.equal(t('2026-10-10', 0).urgent, true);
+  assert.equal(t('2026-10-28', 8).statut, 'faire');
+  assert.equal(t('2026-10-28', 8).urgent, false);
+});
+
+test('date de début : agrumes et légumes pas avant la mi-mai, et sol à 18 °C', () => {
+  const p = (auj, sol) => planifier(REGLES, ctx(auj, { jours: serie(auj, 16, { tmin: 12, tmax: 22, sol }) }));
+  assert.equal(de(p('2027-05-05', 20), 'R02').statut, 'attente');
+  assert.match(de(p('2027-05-05', 20), 'R130').why, /15 mai/);
+  assert.equal(de(p('2027-05-20', 15), 'R130').statut, 'attente');
+  assert.equal(de(p('2027-05-20', 19), 'R130').statut, 'faire');
+  assert.equal(de(p('2027-06-02', 19), 'R02').statut, 'faire');
+});
+
+test('glaïeuls : après la première gelée, pas avant', () => {
+  const g = (f) => de(planifier(REGLES, ctx('2026-11-10', { jours: serie('2026-11-10', 23, f, -7) })), 'R111');
+  assert.equal(g({ tmin: 5 }).statut, 'attente');
+  assert.equal(g((i) => ({ tmin: i === -3 ? -1 : 5 })).quand, "Dès aujourd'hui");
+  assert.equal(g((i) => ({ tmin: i === 2 ? -1 : 5 })).quand, 'Dès ven. 13 nov.');
 });
 
 test('saison : décembre à février forme une seule période', () => {
@@ -98,7 +146,8 @@ test('fin décembre : prunier interdit, pommier à tailler, tâches reprises non
   const plan = planifier(REGLES, ctx('2026-12-27', { faits: FAITS_INITIAUX }));
   assert.equal(de(plan, 'R30').statut, 'interdit');
   assert.equal(de(plan, 'R50').statut, 'faire');
-  assert.equal(de(plan, 'R01').statut, 'fait');
+  assert.equal(de(plan, 'R01'), undefined);
+  assert.equal(de(planifier(REGLES, ctx('2026-11-27', { faits: FAITS_INITIAUX })), 'R01').statut, 'fait');
 });
 
 test('plante retirée de la liste : plus de conseil', () => {

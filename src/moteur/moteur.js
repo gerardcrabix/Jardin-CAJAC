@@ -65,6 +65,11 @@ export function decalage(cibles, offsets) {
   return Math.min(0, ...cibles.map((c) => (c.arbre ? Number(offsets[c.arbre.position]) || 0 : 0)));
 }
 
+function solMoyen(futur) {
+  const s = futur.slice(0, 5).map((x) => x.sol).filter((x) => x != null);
+  return s.length ? s.reduce((a, b) => a + b, 0) / s.length : null;
+}
+
 // jours : prévisions triées, passées comprises. Renvoie {ok, why, jour, avant}.
 export function evaluer(decl, jours, auj, off = 0) {
   if (!decl) return { ok: true, why: '' };
@@ -81,15 +86,19 @@ export function evaluer(decl, jours, auj, off = 0) {
   switch (k) {
     case 'tmin_le': {
       const j = futur.slice(0, h).find((x) => x.tmin + off <= v);
-      return j
-        ? { ok: true, why: `${deg(j.tmin + off)} prévus ${dateCourte(j.d)}`, jour: j.d, avant: true }
+      if (j) return { ok: true, why: `${deg(j.tmin + off)} prévus ${dateCourte(j.d)}`, jour: j.d, avant: true };
+      return decl.des && auj.slice(5) >= decl.des
+        ? { ok: true, why: `c'est la période, et pas de minimale ≤ ${seuil(v)} dans les ${h} jours`, jour: auj }
         : { ok: false, why: `pas de minimale ≤ ${seuil(v)} dans les ${h} jours` };
     }
     case 'tmin_gt': {
       const w = futur.slice(0, n);
-      return w.length === n && w.every((x) => x.tmin + off > v)
-        ? { ok: true, why: `minimales au-dessus de ${seuil(v)} pendant ${n} jours` }
-        : { ok: false, why: `minimales pas encore durablement au-dessus de ${seuil(v)}` };
+      if (w.length < n || !w.every((x) => x.tmin + off > v)) return { ok: false, why: `minimales pas encore durablement au-dessus de ${seuil(v)}` };
+      const nuits = `minimales au-dessus de ${seuil(v)} pendant ${n} jours`;
+      if (decl.sol == null) return { ok: true, why: nuits };
+      const s = solMoyen(futur);
+      if (s == null) return { ok: false, sansMeteo: true, why: 'température du sol indisponible' };
+      return s >= decl.sol ? { ok: true, why: `${nuits}, sol à ${deg(s)}` } : { ok: false, why: `sol encore à ${deg(s)}, attendre ${seuil(decl.sol)}` };
     }
     case 'secs': {
       const w = fenetre(14, (x) => sec(x) && x.tmin + off > -2);
@@ -97,13 +106,12 @@ export function evaluer(decl, jours, auj, off = 0) {
         ? { ok: true, why: n > 1 ? `${n} jours secs d'affilée` : 'journée sèche', jour: w[0].d }
         : { ok: false, why: `pas de fenêtre sèche de ${n} jour${n > 1 ? 's' : ''} en vue` };
     }
-    case 'sol_lt': {
-      const s = futur.slice(0, 5).map((x) => x.sol).filter((x) => x != null);
-      if (!s.length) return { ok: false, sansMeteo: true, why: 'température du sol indisponible' };
-      const m = s.reduce((a, b) => a + b, 0) / s.length;
-      return m < v
-        ? { ok: true, why: `sol à ${deg(m)}`, jour: futur.slice(0, 7).find(sec)?.d }
-        : { ok: false, why: `sol encore à ${deg(m)}, attendre moins de ${seuil(v)}` };
+    case 'apres_gel': {
+      // Gelée des 7 derniers jours ou à venir : on agit le lendemain.
+      const g = jours.find((x) => x.d >= ajouterJours(auj, -7) && x.d < ajouterJours(auj, 7) && x.tmin != null && x.tmin + off <= 0);
+      return g
+        ? { ok: true, why: `gelée ${g.d < auj ? 'passée' : 'prévue'} ${dateCourte(g.d)}`, jour: ajouterJours(g.d, 1) }
+        : { ok: false, why: 'attendre la première gelée' };
     }
     case 'sansgel': {
       const w = futur.slice(0, 14).filter((x) => x.tmin + off > 0);
@@ -160,6 +168,10 @@ export function planifier(regles, ctx) {
     const restantes = cibles.filter((c) => !estFaite(regle, c, faits, auj));
     if (!restantes.length) {
       res.push({ regle, cibles, restantes, statut: 'fait', why: '', quand: '' });
+      continue;
+    }
+    if (regle.des && m === Number(regle.des.slice(0, 2)) && auj.slice(5) < regle.des) {
+      res.push({ regle, cibles, restantes, statut: 'attente', why: `à partir du ${dateLongue(auj.slice(0, 5) + regle.des)}`, quand: '' });
       continue;
     }
     const e = evaluer(regle.decl, jours, auj, decalage(restantes, offsets));

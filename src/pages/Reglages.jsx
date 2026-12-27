@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useJardin } from '../Jardin.jsx';
 import { PLANTES_INITIALES } from '../donnees/inventaire.js';
 import { dateLongue, ecartJours, iso } from '../moteur/dates.js';
+import { DOCUMENTS } from '../composants/Savoir.jsx';
 import * as base from '../donnees/base.js';
 
 const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
@@ -77,6 +78,11 @@ export default function Reglages() {
         <p>{lieu.nom}, prévision <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>{meteo ? `, reçue le ${dateLongue(iso(new Date(meteo.releveLe)))} à ${new Date(meteo.releveLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}. Mise à jour automatique toutes les 3 heures quand l'app est ouverte.</p>
         <button disabled={meteoEtat.occupe} onClick={() => actualiserMeteo(lieu)}>{meteoEtat.occupe ? 'Mise à jour…' : 'Actualiser'}</button>
         <p role="status">{meteoEtat.erreur}</p>
+      </section>
+      <section>
+        <h2>D'où viennent les conseils</h2>
+        <p>De tes documents, relus par Claude en décembre 2026. Chaque conseil cite son passage, ou dit qu'il n'y figure pas. Les seuils météo sont pour la plupart des choix de l'app.</p>
+        <ul className="liste simple">{DOCUMENTS.map((d) => <li key={d.titre}><cite>{d.titre}</cite><span className="discret">{d.auteur}. {d.annee_ou_numero}</span></li>)}</ul>
       </section>
       <p className="discret">Version du {new Date(__VERSION_BUILD__).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>
     </main>

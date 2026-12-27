@@ -27,8 +27,10 @@ Elle remplace l'artifact Claude « Jardin Sannois ».
   lisible par tous si le dépôt est rendu public ou si l'app est publiée.
 - La météo vient directement d'[Open-Meteo](https://open-meteo.com/), sans
   clé ni compte, pour un usage non commercial.
-- Les conseils viennent de l'ancienne app. La plupart sont marqués
-  « connaissance générale » : à recouper avec des livres de référence.
+- `src/donnees/conseils.json` contient la méthode, les désaccords entre
+  auteurs et les sources (titre, page, résumé) de chaque conseil, tirés de
+  onze documents. Un conseil absent des livres est signalé comme tel dans
+  l'app. Les seuils météo sont, sauf mention, des choix de l'app.
 
 ## Développement
 
@@ -42,8 +44,8 @@ npm run e2e      # parcours complet ; demande Playwright et un build à jour
 ```
 
 Le moteur (`src/moteur/`) est fait de fonctions pures. Les règles sont dans
-`src/donnees/regles.js` et `src/donnees/parasites.js` : ajouter un conseil
-revient à ajouter une ligne.
+`src/donnees/regles.js` et `src/donnees/parasites.js`, leur contenu dans
+`conseils.json` sous le même identifiant.
 
 ## Mise en ligne
 

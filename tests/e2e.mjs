@@ -50,6 +50,7 @@ try {
   await taille.locator('.tache-tete').click();
   await taille.getByRole('checkbox').first().click();
   await taille.getByText(/1 sur \d+$/).waitFor();
+  await taille.locator('.sources > summary').click();
   await cap(p, 'tache-ouverte');
   await p.reload();
   await taille.getByText(/1 sur \d+$/).waitFor();
@@ -57,18 +58,31 @@ try {
   await taille.getByRole('button', { name: 'Tout est fait' }).click();
   await p.getByRole('button', { name: 'Annuler' }).click();
   await taille.getByText(/1 sur \d+$/).waitFor();
-  // Reprise d'une tâche cochée dans l'ancienne app, puis correction
+  // Tâche faite, puis décochée depuis « Déjà fait »
+  const kiwi = carte("Taille d'hiver du kiwi");
+  const sansBulle = () => p.locator('.toast').waitFor({ state: 'hidden', timeout: 9000 });
+  await sansBulle();
+  await kiwi.getByRole('button', { name: 'Fait' }).click();
+  await p.locator('.toast', { hasText: 'Fait' }).waitFor();
+  await sansBulle();
   await p.getByText('Déjà fait').click();
-  const agrumes = carte('Rentrer les agrumes');
-  await agrumes.locator('.tache-tete').click();
-  await agrumes.getByRole('checkbox').click();
-  await p.locator('main > section').first().getByText('Rentrer les agrumes').waitFor();
+  await kiwi.locator('.tache-tete').click();
+  await kiwi.getByRole('checkbox').click();
+  await p.locator('main > section').first().getByText("Taille d'hiver du kiwi").waitFor();
 
   await p.getByRole('link', { name: 'Calendrier' }).click();
   await p.getByRole('button', { name: /^avril/ }).click();
   await p.locator('#t-titre').fill('Nettoyer la gouttière');
   await p.getByRole('button', { name: 'Ajouter' }).click();
   await p.getByText('Nettoyer la gouttière').waitFor();
+  // Méthode et sources, y compris l'absence de source
+  await p.getByRole('button', { name: /^mai/ }).click();
+  await p.locator('.depliable > summary', { hasText: 'Éclaircir les poires' }).click();
+  await p.locator('.depliable[open] .sources > summary').click();
+  await p.getByText("L'ABC du Verger, p.\u00a0170").waitFor();
+  await p.locator('.depliable > summary', { hasText: 'Filets contre les mouches' }).click();
+  await p.getByText('Non trouvé dans tes livres').first().waitFor();
+  await sansBulle();
   await sansDebord(p, 'calendrier');
   await cap(p, 'calendrier');
 
@@ -106,6 +120,9 @@ try {
 
   // Sauvegarde, puis restauration sur un « autre appareil »
   await p.getByRole('link', { name: 'Réglages' }).click();
+  await p.getByText('Jean-Yves Prat et Denis Retournard').waitFor();
+  await sansBulle();
+  await sansDebord(p, 'réglages');
   await cap(p, 'reglages');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Sauvegarder' }).click()]);
   const sauvegarde = readFileSync(await dl.path());

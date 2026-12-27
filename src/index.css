@@ -170,3 +170,14 @@ summary::-webkit-details-marker { display: none; }
 .toast { bottom: calc(74px + env(safe-area-inset-bottom)); }
 .maj { top: calc(10px + env(safe-area-inset-top)); }
 :is(.toast, .maj) button { background: none; border: 0; color: inherit; text-decoration: underline; }
+
+.liste.simple + .liste { margin-top: 10px; }
+.savoir { display: grid; gap: 10px; }
+.savoir ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+.savoir li .discret, .liste.simple li > .discret { display: block; }
+.sources summary { font-weight: 600; color: var(--feuille); }
+.depliable > summary { padding: 12px 0; }
+.depliable > summary > span:not(.pastille, .chevron) { flex: 1; }
+.depliable > summary .pastille { flex: none; }
+.depliable > summary .discret { display: block; }
+.depliable > .savoir, .parasite > .savoir { padding-bottom: 14px; }

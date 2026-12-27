@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { resumeCibles } from '../moteur/moteur.js';
 import { Icone } from './Icone.jsx';
+import Savoir, { conseil } from './Savoir.jsx';
 
 export default function Tache({ t }) {
   const { marquerFait, demarquer, reporter } = useJardin();
@@ -37,6 +38,7 @@ export default function Tache({ t }) {
       )}
       {ouvert && (
         <div className="detail" id={idd}>
+          {!regle.perso && <Savoir id={regle.id} taille={regle.type === 'taille'} />}
           {actif || statut === 'fait' ? (
             <fieldset>
               <legend>{statut === 'fait' ? 'Fait (décocher pour corriger)' : "Cocher au fur et à mesure"}</legend>
@@ -54,7 +56,6 @@ export default function Tache({ t }) {
             <ul>{cibles.map((c) => <li key={c.cle}>{c.arbre ? <Link to={`/arbres/${c.arbre.id}`}>{c.label}, n° {c.arbre.id}</Link> : c.label}</li>)}</ul>
           )}
           {t.why && statut === 'faire' && <p>Météo : {t.why}.</p>}
-          {!regle.perso && <p className="discret">Source : {regle.src.replace(/\.$/, '')}. Confiance : {regle.conf.toLowerCase()}.</p>}
         </div>
       )}
     </article>
@@ -62,6 +63,7 @@ export default function Tache({ t }) {
 }
 
 export function Parasite({ p, cibles, why, quand }) {
+  const c = conseil(p.id);
   return (
     <details className="parasite">
       <summary>
@@ -73,11 +75,12 @@ export function Parasite({ p, cibles, why, quand }) {
         <span className="chevron" aria-hidden="true" />
       </summary>
       <dl>
-        <dt>Reconnaître</dt><dd>{p.symp}</dd>
-        <dt>Prévenir</dt><dd>{p.prev}</dd>
-        <dt>Traiter</dt><dd>{p.trait}</dd>
+        <dt>Reconnaître</dt><dd>{c.reconnaitre}</dd>
+        <dt>Prévenir</dt><dd>{c.prevenir}</dd>
+        <dt>Traiter</dt><dd>{c.traiter}</dd>
       </dl>
-      <p className="discret">{why && `Pourquoi maintenant : ${why}. `}Confiance : {p.conf.toLowerCase()}. Source : connaissance générale, à recouper dans tes livres.</p>
+      {why && <p className="discret">Pourquoi maintenant : {why}.</p>}
+      <Savoir id={p.id} />
     </details>
   );
 }

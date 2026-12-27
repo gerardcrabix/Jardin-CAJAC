@@ -6,7 +6,24 @@ import { ciblesDe, resumeCibles } from '../moteur/moteur.js';
 import { MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Parasite } from '../composants/Tache.jsx';
 import { Icone } from '../composants/Icone.jsx';
+import Savoir from '../composants/Savoir.jsx';
 import * as base from '../donnees/base.js';
+
+const Entete = ({ r, c }) => (
+  <>
+    <span className="pastille"><Icone nom={r.type} /></span>
+    <span>
+      <strong>{r.titre}</strong>
+      <span className="discret">{resumeCibles(c)}{r.stade && ` · ${r.stade}`}</span>
+    </span>
+  </>
+);
+const Depliable = ({ tete, children }) => (
+  <details className="depliable">
+    <summary>{tete}<span className="chevron" aria-hidden="true" /></summary>
+    {children}
+  </details>
+);
 
 function AjouterTache({ mois }) {
   const { agir, arbres } = useJardin();
@@ -59,24 +76,20 @@ export default function Calendrier() {
       <section>
         <ul className="liste">
           {faire.map(({ r, c }) => (
-            <li key={r.id} className="ligne">
-              <span className="pastille"><Icone nom={r.type} /></span>
-              <span>
-                <strong>{r.titre}</strong>
-                <span className="discret">{resumeCibles(c)}{r.stade && ` · ${r.stade}`}</span>
-              </span>
+            <li key={r.id} className={r.perso ? 'ligne' : ''}>
+              {r.perso ? <Entete r={r} c={c} /> : <Depliable tete={<Entete r={r} c={c} />}><Savoir id={r.id} taille={r.type === 'taille'} /></Depliable>}
               {r.perso && <button className="lien" onClick={() => { const t = taches.find((x) => x.id === r.id); agir(() => base.effacer('taches', r.id), 'Tâche supprimée', () => agir(() => base.ecrire('taches', t))); }}>Supprimer</button>}
             </li>
           ))}
         </ul>
       </section>
       {interdit.length > 0 && (
-        <section><h2>À éviter</h2><ul className="liste simple">{interdit.map(({ r }) => <li key={r.id}>{r.titre}</li>)}</ul></section>
+        <section><h2>À éviter</h2><ul className="liste">{interdit.map(({ r, c }) => <li key={r.id}><Depliable tete={<Entete r={{ ...r, stade: '' }} c={c} />}><Savoir id={r.id} /></Depliable></li>)}</ul></section>
       )}
-      <section><h2>Travaux généraux</h2><ul className="liste simple">{TRAVAUX[m].map((t) => <li key={t}>{t}</li>)}</ul></section>
+      <section><h2>Travaux généraux</h2><ul className="liste simple">{TRAVAUX[m].map((t) => <li key={t}>{t}</li>)}</ul><div className="liste"><Depliable tete={<span>Méthode et sources</span>}><Savoir id={`C${String(m).padStart(2, '0')}`} /></Depliable></div></section>
       {multi.length > 0 && (
-        <section><h2>Semer, bouturer, greffer</h2>
-          <ul className="liste">{multi.map((x) => <li key={x.t} className="ligne"><span><strong>{x.t}</strong><span className="discret">{x.p}</span>{x.c && <span className="discret">{x.c}</span>}</span></li>)}</ul>
+        <section><h2>Semer, planter, greffer</h2>
+          <ul className="liste">{multi.map((x) => <li key={x.id}><Depliable tete={<span><strong>{x.t}</strong><span className="discret">{x.p}</span>{x.c && <span className="discret">{x.c}</span>}</span>}><Savoir id={x.id} /></Depliable></li>)}</ul>
         </section>
       )}
       {paras.length > 0 && <section><h2>Maladies et ravageurs</h2><div className="liste">{paras.map((x) => <Parasite key={x.p.id} {...x} />)}</div></section>}
