@@ -162,6 +162,12 @@ try {
   // Import du lot complet, puis d'une fiche détaillée ; B la reçoit.
   await a.locator('#lot').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await sync(a).getByText("n'est pas un lot").waitFor();
+  // Base sans aucun livre : un petit lot passe quand même, un livre inconnu est nommé.
+  const petit = (document_id) => ({ name: 'p.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ documents: [], fiches: [{ id: 'R60', titre: 'Figuier', geste: 'Taille', plantes: ['Figuier'], mois: [3], resume: 'Essai.', passages: [{ document_id, page: '1', resume: 'Passage.' }] }] })) });
+  await a.locator('#lot').setInputFiles(petit('livre-absent'));
+  await sync(a).getByText('livre inconnu : livre-absent').waitFor();
+  await a.locator('#lot').setInputFiles(petit('l-abc-du-verger'));
+  await sync(a).getByText('1 fiches importées.').waitFor();
   await a.locator('#lot').setInputFiles(process.env.LOT);
   await sync(a).getByText('1030 fiches importées.').waitFor({ timeout: 40000 });
   const fiche = { id: 'N432', titre: 'Eau et gel : garder les pots à peine humides', geste: 'Protection', plantes: ['Plante en pot'], mois: [12, 1], resume: 'Résumé enrichi.', pourquoi: 'Raison détaillée.', etapes: ['Première étape', 'Deuxième étape'], passages: [{ document_id: 'nouveau-livre', page: '12', resume: 'Passage.', citation: 'mot du livre' }] };

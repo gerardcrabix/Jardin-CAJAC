@@ -164,6 +164,18 @@ export function synchroniser() {
     }));
 }
 
+// Un lot peut citer un livre que la base n'a pas encore : on l'ajoute depuis la
+// liste de l'app.
+async function livresDuLot(c, lot) {
+  const fournis = lot.documents ?? [];
+  const cites = new Set(lot.fiches.flatMap((f) => f.passages.map((p) => p.document_id)));
+  const [enLigne, { default: locale }] = await Promise.all([pages(() => c.from('jardin_documents').select('id').order('id')), import('./fiches.json')]);
+  for (const { id } of [...fournis, ...enLigne]) cites.delete(id);
+  const ajouts = locale.documents.filter((d) => cites.delete(d.id));
+  if (cites.size) throw new Error(`livre inconnu : ${[...cites].join(', ')}. Importe d'abord le lot qui le décrit`);
+  return [...fournis, ...ajouts];
+}
+
 // Lot de fiches préparé par Claude, envoyé par paquets de 100.
 export async function importerLot(json, progres) {
   let lot;
@@ -174,10 +186,11 @@ export async function importerLot(json, progres) {
   }
   if (!Array.isArray(lot?.fiches) || !lot.fiches.length || lot.fiches.some((f) => !f?.id || !Array.isArray(f.passages))) throw new Error("ce fichier n'est pas un lot de fiches");
   const c = await ouvrir();
+  const documents = await livresDuLot(c, lot);
   for (let i = 0; i < lot.fiches.length; i += 100) {
     progres(`${i} fiches sur ${lot.fiches.length}…`);
     try {
-      await lire(c.rpc('jardin_importer', { lot: { documents: i ? [] : (lot.documents ?? []), fiches: lot.fiches.slice(i, i + 100) } }));
+      await lire(c.rpc('jardin_importer', { lot: { documents: i ? [] : documents, fiches: lot.fiches.slice(i, i + 100) } }));
     } catch (e) {
       throw new Error(`${e.message} (${i} fiches importées avant l'arrêt ; tu peux relancer le même fichier)`, { cause: e });
     }
