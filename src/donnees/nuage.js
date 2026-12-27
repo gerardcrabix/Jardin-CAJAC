@@ -120,7 +120,7 @@ async function pousser(c) {
   }
 }
 
-const DETAILS = ['pourquoi', 'materiel', 'etapes', 'doses', 'erreurs', 'suivi'];
+const DETAILS = ['pourquoi', 'materiel', 'etapes', 'doses', 'erreurs', 'suivi', 'varietes'];
 
 // Seules les fiches détaillées ou nouvelles sont gardées : les autres sont déjà
 // dans l'app.
@@ -134,7 +134,7 @@ async function tirerFiches(c) {
   const [documents, { default: locale }] = await Promise.all([pages(() => c.from('jardin_documents').select('id,titre,auteur,annee').order('id')), import('./fiches.json')]);
   const titres = new Map(documents.map((d) => [d.id, d.titre]));
   const connues = new Set(locale.fiches.map((f) => f.id));
-  const fiches = L.filter((f) => !connues.has(f.id) || DETAILS.some((k) => f[k].length)).map(({ jardin_passages: P, resume, modifie_le: _m, mois_interdits: _i, varietes: _v, ...f }) => ({
+  const fiches = L.filter((f) => !connues.has(f.id) || DETAILS.some((k) => f[k].length)).map(({ jardin_passages: P, resume, modifie_le: _m, mois_interdits: _i, ...f }) => ({
     ...f,
     methode: resume,
     distante: true,

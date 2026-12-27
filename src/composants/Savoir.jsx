@@ -25,6 +25,7 @@ export function Contenu({ c, taille }) {
     <div className="savoir">
       {c.methode && <p>{c.methode}</p>}
       {c.pourquoi && <p><b>Pourquoi.</b> {c.pourquoi}</p>}
+      {c.varietes?.length > 0 && <p><b>Variétés citées.</b> {c.varietes.join(', ')}.</p>}
       <Liste titre="Matériel" L={c.materiel} />
       <Liste titre="Étapes" L={c.etapes} ordre />
       <Liste titre="Doses et mesures" L={c.doses} />

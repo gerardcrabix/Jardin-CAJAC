@@ -63,7 +63,7 @@ export function alertesMeteo(ctx) {
   ], [
     [ai('Agrumes'), "Garde les agrumes à l'abri, au clair. Ils risquent de mourir dès −3 °C.", 'N397'],
     [ai('Agrumes') && mini <= -4, "Contrôle ta véranda au matin : sans chauffage, elle peut geler. Une coupelle d'eau te le dira.", 'N295'],
-    [ai('Figuier') && en(11, 12, 1, 2), "Protège le figuier : paille au pied, voile d'hivernage sur les branches.", 'N01'],
+    [ai('Figuier') && en(11, 12, 1, 2), "Protège le figuier : lie et entoure ses branches de paillassons, mets de la paille au pied, puis le voile sur la paille.", 'N01'],
     [ai('Verveine citronnelle') && en(10, 11, 12, 1, 2, 3), 'Couvre le pied de la verveine citronnelle avec 15 cm de paille.', 'N400'],
     [ai('Feijoa') && mini <= -5, 'Pose un voile sur le feijoa.'],
     [ai('Pêcher', 'Abricotier', 'Amandier') && en(2, 3, 4), 'Arbres en fleur : pose un voile le soir sur les petits arbres, retire-le dans la journée.', 'N431'],
@@ -109,7 +109,7 @@ export function alertesMeteo(ctx) {
   const kaki = eau.some((j) => ['11', '12'].includes(j.d.slice(5, 7)));
   ajouter('pluie', `Pluie, environ ${Math.round(total)} mm`, eau, [
     [true, "Pas de pulvérisation ces jours-là, ni la veille : la pluie lave le produit.", 'R140'],
-    [ai(...NOYAUX), 'Ne taille pas les fruitiers à noyau : attends un temps sec.', 'R30'],
+    [ai(...NOYAUX), 'Ne taille pas les fruitiers à noyau : attends un temps sec.'],
     [total >= SEUILS.grossePluie, "Ne travaille pas et ne piétine pas ta terre argileuse tant qu'elle colle.", 'N46'],
     [pousse, "N'arrose pas la pleine terre."],
   ], [
