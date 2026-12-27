@@ -57,3 +57,11 @@ export function ciel(code) {
   if (code <= 86) return 'averses de neige';
   return 'orage';
 }
+
+// Pictogramme correspondant au texte ci-dessus.
+export function picto(code) {
+  const t = ciel(code);
+  return (
+    { 'ciel dégagé': 'soleil', éclaircies: 'eclaircies', couvert: 'nuage', brouillard: 'brouillard', neige: 'neige', 'averses de neige': 'neige', orage: 'orage' }[t] ?? (t ? 'pluie' : null)
+  );
+}

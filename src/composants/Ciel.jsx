@@ -3,9 +3,10 @@
 import { Link } from 'react-router-dom';
 import { Icone } from './Icone.jsx';
 import { useJardin } from '../Jardin.jsx';
-import { ciel } from '../moteur/meteo.js';
+import Temps from './Temps.jsx';
+import { ciel, picto } from '../moteur/meteo.js';
 import { prochainGel } from '../moteur/moteur.js';
-import { dateCourte, dateLongue, ecartJours, jourSemaine, versDate } from '../moteur/dates.js';
+import { dateCourte, dateLongue, ecartJours, iso, jourSemaine, versDate } from '../moteur/dates.js';
 
 const signe = (v) => String(Math.round(v)).replace(/^-0$/, '0').replace('-', '−');
 
@@ -26,6 +27,7 @@ export default function Ciel() {
   const gel = prochainGel(jours, auj, offsets);
   const n = plan.filter((p) => p.statut === 'faire').length;
   const vieux = meteo ? ecartJours(meteo.jour, auj) : 0;
+  const heure = meteo && new Date(meteo.releveLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   const j0 = J[0]?.d === auj ? J[0] : null;
 
   let corps = null;
@@ -42,8 +44,9 @@ export default function Ciel() {
         </svg>
         <ol style={{ gridTemplateColumns: `repeat(${J.length}, minmax(0, 1fr))` }}>
           {J.map((j) => (
-            <li key={j.d} className={j.tmin <= 0 ? 'gel' : ''} aria-label={`${dateCourte(j.d)} : ${signe(j.tmin)} à ${signe(j.tmax)} °C, ${j.pluie >= 1 ? `${Math.round(j.pluie)} mm de pluie` : 'sec'}`}>
+            <li key={j.d} className={j.tmin <= 0 ? 'gel' : ''} aria-label={`${dateCourte(j.d)} : ${ciel(j.code) && `${ciel(j.code)}, `}${signe(j.tmin)} à ${signe(j.tmax)} °C, ${j.pluie >= 1 ? `${Math.round(j.pluie)} mm de pluie` : 'sec'}`}>
               <span>{j.d === auj ? 'auj.' : jourSemaine(j.d)}</span>
+              <Temps nom={picto(j.code)} />
               <b>{signe(j.tmax)}°</b>
               <i>{signe(j.tmin)}°</i>
               <small>{j.pluie >= 1 ? `${Math.round(j.pluie)} mm` : '\u00a0'}</small>
@@ -61,13 +64,16 @@ export default function Ciel() {
         <p>{jourSemaine(auj)} {versDate(auj).getDate()} {dateLongue(auj).split(' ')[1]}, {lieu.nom}{j0 && ` : ${ciel(j0.code)}`}</p>
         <h1>{n === 0 ? 'Rien à faire au jardin' : n === 1 ? 'Une tâche possible' : `${n} tâches possibles`}</h1>
         {gel && <p className="alerte-gel">Gel prévu {dateCourte(gel.jour)} : {signe(gel.tmin)} °C</p>}
+        <p className="ciel-maj">
+          <span>{meteoEtat.occupe ? 'Mise à jour…' : meteo ? `Météo reçue ${iso(new Date(meteo.releveLe)) === auj ? 'à' : `le ${dateCourte(iso(new Date(meteo.releveLe)))} à`} ${heure}` : 'Pas encore de météo'}</span>
+          <button disabled={meteoEtat.occupe} onClick={() => actualiserMeteo(lieu)}><Icone nom="actualiser" taille={18} /> Actualiser</button>
+        </p>
       </div>
       {corps}
       {(!corps || meteoEtat.erreur || vieux > 1) && (
         <p className="ciel-etat" role="status">
           {meteoEtat.occupe ? 'Récupération de la météo…' : meteoEtat.erreur || (meteo ? '' : 'Pas encore de prévision.')}
-          {!meteoEtat.occupe && meteo && ` Prévision du ${dateLongue(meteo.jour)}.`}{' '}
-          {!meteoEtat.occupe && <button onClick={() => actualiserMeteo(lieu)}>Réessayer</button>}
+          {!meteoEtat.occupe && meteo && ` Prévision du ${dateLongue(meteo.jour)}.`}
         </p>
       )}
     </header>

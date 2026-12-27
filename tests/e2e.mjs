@@ -18,7 +18,7 @@ const meteo = {
     temperature_2m_min: T.map((i) => [3, 2, 0.5, -1.8, -3, -1, 1, 3, 5, 4][((i % 10) + 10) % 10]),
     temperature_2m_max: T.map((i) => [8, 7, 5, 3, 1.5, 4, 6, 9, 11, 10][((i % 10) + 10) % 10]),
     precipitation_sum: T.map((i) => (i % 4 === 0 ? 5.2 : 0)),
-    weather_code: T.map(() => 3),
+    weather_code: T.map((i) => [3, 0, 2, 45, 75, 63, 95, 81, 3, 0][((i % 10) + 10) % 10]),
     wind_speed_10m_max: T.map(() => 14),
   },
   hourly: { time: T.map((i) => `${jour(i)}T12:00`), soil_temperature_6cm: T.map(() => 5) },
@@ -43,6 +43,11 @@ try {
   const carte = (t) => p.locator('article.tache', { hasText: t });
   await p.getByText('Gel prévu mer. 30 déc.').waitFor();
   assert.equal(await p.getByText('Rentrer les agrumes en véranda').isVisible(), false);
+  assert.deepEqual(await p.locator('.temps').evaluateAll((L) => L.map((x) => x.dataset.temps)), ['nuage', 'soleil', 'eclaircies', 'brouillard', 'neige', 'pluie', 'orage', 'pluie', 'nuage', 'soleil']);
+  const [rq] = await Promise.all([p.waitForRequest(/open-meteo/), p.getByRole('button', { name: 'Actualiser' }).click()]);
+  assert.ok(rq);
+  await p.getByText('Météo reçue à 10:00').waitFor();
+  await sansDebord(p, 'accueil');
   await cap(p, 'accueil');
 
   // Avancement arbre par arbre, conservé après rechargement
@@ -171,6 +176,7 @@ try {
   // Météo en panne dès le premier lancement : message clair, app utilisable
   const { p: r } = await ouvrir({}, (x) => x.fulfill({ status: 500, json: { error: true, reason: 'panne' } }));
   await r.getByText(/Météo injoignable/).waitFor();
+  await r.getByRole('button', { name: 'Actualiser' }).waitFor();
   await cap(r, 'sans-meteo');
   const { p: g } = await ouvrir({ viewport: { width: 1200, height: 850 } });
   await g.getByText('Gel prévu').waitFor();

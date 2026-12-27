@@ -57,7 +57,7 @@ input[type='checkbox'] { width: 24px; height: 24px; min-height: 0; accent-color:
 .ciel h1 { font-size: clamp(2.1rem, 9vw, 3rem); }
 .alerte-gel { justify-self: start; background: #d6ecff; color: #0b3559; font-weight: 650; border-radius: 8px; padding: 5px 12px; margin-top: 4px; }
 .previsions { position: relative; margin-top: 10px; }
-.previsions svg { display: block; width: 100%; height: 118px; }
+.previsions > svg { display: block; width: 100%; height: 118px; }
 .previsions .loin { fill: #4f8f5a; }
 .previsions .pres { fill: #a9cf7f; }
 .previsions .zero { stroke: #10301f; stroke-width: 1.5; stroke-dasharray: 3 5; }
@@ -68,7 +68,15 @@ input[type='checkbox'] { width: 24px; height: 24px; min-height: 0; accent-color:
 .previsions .gel i { background: #d6ecff; color: #0b3559; border-radius: 6px; font-weight: 700; margin: 0 2px; }
 .previsions small { font-size: .76rem; white-space: nowrap; }
 .ciel-etat { max-width: 720px; margin: 0 auto; padding: 12px var(--gouttiere); }
-.ciel-etat button { background: none; color: inherit; border-color: currentColor; margin-left: 6px; }
+.ciel-maj { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: .94rem; }
+.ciel-maj button { background: none; color: inherit; border-color: currentColor; display: inline-flex; align-items: center; gap: 6px; }
+.temps { width: 30px; height: 30px; justify-self: center; margin: 2px 0; fill: none; stroke: #10301f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.t-soleil { fill: #ffc52e; stroke: #8a4b00; }
+.t-nuage { fill: #fff; }
+.t-nuage.sombre { fill: #c3d2dc; }
+.t-goutte { stroke: #0b4f96; stroke-width: 2.4; }
+.t-flocon { stroke: #fff; stroke-width: 4; paint-order: stroke; }
+.t-eclair { fill: #ffc52e; }
 
 /* Tâches */
 .tache { background: var(--carte); border: 1px solid var(--trait); border-radius: 18px; padding: 14px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }

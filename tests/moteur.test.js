@@ -7,7 +7,7 @@ import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
 import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
 import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
-import { lireReponse, urlMeteo } from '../src/moteur/meteo.js';
+import { lireReponse, urlMeteo, picto } from '../src/moteur/meteo.js';
 import { ajouterJours, ecartJours } from '../src/moteur/dates.js';
 
 const serie = (auj, n, f = {}, debut = 0) =>
@@ -47,6 +47,12 @@ test('bibliothèque : fiches complètes, sans chemin privé', () => {
   }
   assert.doesNotMatch(JSON.stringify([biblio, conseils]), /file:|\.pdf|undefined/);
   assert.equal(documents.filter((_, i) => !cherche({ doc: i }).length).length, 0);
+});
+
+test('météo : un pictogramme pour chaque code WMO', () => {
+  const attendu = { 0: 'soleil', 2: 'eclaircies', 3: 'nuage', 45: 'brouillard', 51: 'pluie', 63: 'pluie', 75: 'neige', 81: 'pluie', 86: 'neige', 95: 'orage' };
+  for (const [c, p] of Object.entries(attendu)) assert.equal(picto(Number(c)), p, c);
+  assert.equal(picto(null), null);
 });
 
 test('recherche : mots, filtres et ordre', () => {

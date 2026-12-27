@@ -9,7 +9,7 @@ import * as base from '../donnees/base.js';
 const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
 
 export default function Reglages() {
-  const { plantes, offsets, agir, meteo, meteoEtat, actualiserMeteo, lieu, auj, sauvegardeLe, journal } = useJardin();
+  const { plantes, offsets, agir, meteo, lieu, auj, sauvegardeLe, journal } = useJardin();
   const [o, setO] = useState(() => Object.fromEntries(POSITIONS.map((p) => [p, String(offsets[p] ?? 0).replace('.', ',')])));
   const [msg, setMsg] = useState('');
 
@@ -75,9 +75,7 @@ export default function Reglages() {
       </section>
       <section>
         <h2>Météo</h2>
-        <p>{lieu.nom}, prévision <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>{meteo ? `, reçue le ${dateLongue(iso(new Date(meteo.releveLe)))} à ${new Date(meteo.releveLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}. Mise à jour automatique toutes les 3 heures quand l'app est ouverte.</p>
-        <button disabled={meteoEtat.occupe} onClick={() => actualiserMeteo(lieu)}>{meteoEtat.occupe ? 'Mise à jour…' : 'Actualiser'}</button>
-        <p role="status">{meteoEtat.erreur}</p>
+        <p>{lieu.nom}, prévision <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>{meteo ? `, reçue le ${dateLongue(iso(new Date(meteo.releveLe)))} à ${new Date(meteo.releveLe).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}. Mise à jour automatique toutes les 3 heures quand l'app est ouverte, ou avec le bouton Actualiser de la page Aujourd'hui.</p>
       </section>
       <section>
         <h2>D'où viennent les conseils</h2>
