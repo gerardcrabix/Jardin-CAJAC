@@ -1,11 +1,14 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { PARASITES } from '../donnees/parasites.js';
-import { age, ciblesDe, estHaie, famille, nomCourt } from '../moteur/moteur.js';
-import { dateCourte, MOIS, MOIS_COURTS } from '../moteur/dates.js';
+import { age, ciblesDe, estHaie, famille, lieuDe, nomCourt } from '../moteur/moteur.js';
+import { dateCourte, dateLongue, MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Silhouette } from '../composants/Icone.jsx';
 import { Parasite } from '../composants/Tache.jsx';
+import Retrait from '../composants/Retrait.jsx';
+import { Depliable } from '../composants/Savoir.jsx';
+import * as base from '../donnees/base.js';
 import LienConseils from '../composants/LienConseils.jsx';
 import { cleDe } from '../moteur/fiches.js';
 import { Entree, SaisieJournal } from '../composants/Carnet.jsx';
@@ -47,8 +50,9 @@ function Question({ a, regles }) {
 
 export default function Arbre() {
   const { id } = useParams();
-  const { arbres, regles, ctx, auj, plan, journal } = useJardin();
-  const a = arbres.find((x) => String(x.id) === id);
+  const { tousArbres, regles, ctx, auj, plan, journal, agir } = useJardin();
+  const nav = useNavigate();
+  const a = tousArbres.find((x) => String(x.id) === id);
   if (!a) return <main className="page"><p>Cet arbre n'existe plus.</p><Link to="/arbres">Retour aux arbres</Link></main>;
   const cle = `a${a.id}`;
   const siens = regles.filter((r) => ciblesDe(r, ctx).some((c) => c.cle === cle));
@@ -56,6 +60,23 @@ export default function Arbre() {
   const now = plan.filter((p) => p.statut === 'faire' && p.restantes.some((c) => c.cle === cle));
   const notes = journal.filter((j) => j.arbreId === a.id).sort((x, y) => y.date.localeCompare(x.date));
   const m = Number(auj.slice(5, 7));
+  const retirer = async (fin) => {
+    if (await agir(() => base.ecrire('arbres', { ...a, fin }), 'Retiré du jardin', () => agir(() => base.ecrire('arbres', a)))) nav('/arbres', { replace: true });
+  };
+  if (a.fin) {
+    const { fin, ...vivant } = a;
+    return (
+      <main className="page">
+        <div className="titre"><Link to="/arbres" className="retour">Arbres</Link></div>
+        <h1>{nomCourt(a.espece)}</h1>
+        <p>{a.variete && `${a.variete}, `}{lieuDe(a)}</p>
+        <p className="condition">{fin.raison === 'autre' ? 'Retiré' : fin.raison[0].toUpperCase() + fin.raison.slice(1)} le {dateLongue(fin.date)}.</p>
+        {fin.texte && <p className="texte">{fin.texte}</p>}
+        <button onClick={() => agir(() => base.ecrire('arbres', vivant), 'Remis dans le jardin')}>Remettre dans le jardin</button>
+        <section><h2>Journal</h2>{notes.map((j) => <Entree key={j.id} j={j} />)}<SaisieJournal arbreId={a.id} /></section>
+      </main>
+    );
+  }
   return (
     <main className="page">
       <div className="titre"><Link to="/arbres" className="retour">Arbres</Link><Link to={`/arbres/${a.id}/modifier`} className="bouton">Modifier</Link></div>
@@ -64,7 +85,7 @@ export default function Arbre() {
         <div>
           <h1>{nomCourt(a.espece)}</h1>
           <p>{a.variete || (estHaie(a) ? 'Essence à préciser' : 'Variété inconnue')}</p>
-          <p className="discret">{estHaie(a) && a.zone === 'à préciser' ? 'Touche Modifier pour indiquer où, quoi et depuis quand.' : `n° ${a.id}, ${a.zone}, ${a.position}. Forme : ${a.forme}.`} {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
+          <p className="discret">{a.aPlanter ? 'À planter. Une fois en terre, touche Modifier : indique où, et décoche « Pas encore planté ».' : estHaie(a) && a.zone === 'à préciser' ? 'Touche Modifier pour indiquer où, quoi et depuis quand.' : `${lieuDe(a)}. Forme : ${a.forme}.`} {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
         </div>
       </header>
       <LienConseils filtre={{ plante: cleDe(a.espece) }} suite={`pour : ${nomCourt(a.espece).toLowerCase()}`} />
@@ -87,6 +108,7 @@ export default function Arbre() {
       <section><h2>Journal</h2>{notes.map((j) => <Entree key={j.id} j={j} />)}<SaisieJournal arbreId={a.id} /></section>
       {paras.length > 0 && <section><h2>Maladies et ravageurs</h2><div className="liste">{paras.map((p) => <Parasite key={p.id} p={p} />)}</div></section>}
       <section><Question a={a} regles={siens} /></section>
+      <section><div className="liste"><Depliable tete={<span><strong>Retirer du jardin</strong><span className="discret">Mort, arraché, donné : avec la date et l'explication</span></span>}><Retrait nom="cet arbre" valider={retirer} /></Depliable></div></section>
     </main>
   );
 }

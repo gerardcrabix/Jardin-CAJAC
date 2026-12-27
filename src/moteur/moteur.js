@@ -1,13 +1,16 @@
 // Moteur de conseils : fonctions pures, sans accès réseau ni stockage.
 // Entrée : règles + inventaire + météo + ce qui a déjà été fait.
 import { NOYAU, PEPINS } from '../donnees/regles.js';
-import { ORNEMENT } from '../donnees/inventaire.js';
+import { AGRUMES, NUM_ORNEMENT, ORNEMENT, TOUS_AGRUMES } from '../donnees/inventaire.js';
 import { ajouterJours, dateCourte, dateLongue, ecartJours } from './dates.js';
 
 const deg = (v) => `${v.toFixed(1).replace('.', ',').replace('-', '−')} °C`;
 const seuil = (v) => `${String(v).replace('-', '−')} °C`;
 
 export const estHaie = (a) => ORNEMENT.includes(a.espece);
+// Les ajouts de l'app ont un numéro interne, qui ne dit rien au jardinier.
+export const numero = (a) => (a.id < NUM_ORNEMENT ? `, n° ${a.id}` : '');
+export const lieuDe = (a) => [numero(a).slice(2), a.zone, a.position].filter(Boolean).join(', ');
 export const nomCourt = (espece) => espece.replace(/\s*\(.*\)$/, '');
 
 export function famille(espece) {
@@ -33,14 +36,16 @@ export function normaliserEspece(saisie, connues) {
 export function ciblesDe(regle, { arbres, plantes, auj }) {
   const annee = Number(auj.slice(0, 4));
   if (regle.perso && !regle.arbreId) return [{ cle: 'jardin', label: 'Jardin' }];
+  // La règle « Agrumes » ou « Buis » vise aussi les arbres saisis un par un.
+  const plante = (a) => regle.plantes?.find((p) => p === a.espece || (p === TOUS_AGRUMES && AGRUMES.includes(a.espece)));
   const parArbre = arbres
-    .filter((a) => (regle.arbreId ? a.id === regle.arbreId : regle.especes?.includes(a.espece)))
+    .filter((a) => (regle.arbreId ? a.id === regle.arbreId : !a.aPlanter === !regle.aPlanter && (regle.especes?.includes(a.espece) || plante(a))))
     .filter((a) => !regle.filtre?.age || age(a, annee) === regle.filtre.age)
     .filter((a) => !regle.filtre?.forme || a.forme === regle.filtre.forme)
-    .map((a) => ({ cle: `a${a.id}`, label: `${nomCourt(a.espece)} ${a.variete || ''}`.trim(), arbre: a }));
+    .map((a) => ({ cle: `a${a.id}`, label: `${nomCourt(a.espece)} ${a.variete || ''}`.trim(), arbre: a, plante: plante(a) }));
   const parPlante = (regle.plantes ?? [])
     // Une plante aussi saisie comme arbre (le buis) ne compte qu'une fois.
-    .filter((p) => plantes.includes(p) && !parArbre.some((c) => c.arbre.espece === p))
+    .filter((p) => plantes.includes(p) && !parArbre.some((c) => c.plante === p))
     .map((p) => ({ cle: `p:${p}`, label: p }));
   return [...parArbre, ...parPlante];
 }
@@ -58,9 +63,11 @@ export function debutSaison(mois, auj) {
   return `${a}-${String(m).padStart(2, '0')}-01`;
 }
 
+// Un fait sans cible, ou noté pour la plante entière, vaut pour chaque arbre.
+export const couvre = (f, c) => !f.cle || f.cle === c.cle || (c.plante != null && f.cle === `p:${c.plante}`);
 function estFaite(regle, cible, faits, auj) {
   const limite = regle.rythme ? ajouterJours(auj, 1 - regle.rythme) : debutSaison(regle.mois, auj);
-  return faits.some((f) => f.regleId === regle.id && (!f.cle || f.cle === cible.cle) && f.date >= limite && f.date <= auj);
+  return faits.some((f) => f.regleId === regle.id && couvre(f, cible) && f.date >= limite && f.date <= auj);
 }
 
 // Décalage le plus froid parmi les cibles : on préfère protéger trop tôt.

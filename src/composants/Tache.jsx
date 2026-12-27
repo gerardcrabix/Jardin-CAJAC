@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
-import { resumeCibles } from '../moteur/moteur.js';
+import { lieuDe, numero, resumeCibles } from '../moteur/moteur.js';
 import { joursAEviter } from '../moteur/alertes.js';
 import { Icone } from './Icone.jsx';
 import Savoir, { conseil } from './Savoir.jsx';
@@ -50,13 +50,13 @@ export default function Tache({ t }) {
                 return (
                   <label key={c.cle} className="coche">
                     <input type="checkbox" checked={fait} onChange={() => (fait ? demarquer(t, c) : marquerFait(t, [c]))} />
-                    <span>{c.label}{c.arbre && <small> n° {c.arbre.id}, {c.arbre.zone}, {c.arbre.position}</small>}</span>
+                    <span>{c.label}{c.arbre && <small> {lieuDe(c.arbre)}</small>}</span>
                   </label>
                 );
               })}
             </fieldset>
           ) : (
-            <ul>{cibles.map((c) => <li key={c.cle}>{c.arbre ? <Link to={`/arbres/${c.arbre.id}`}>{c.label}, n° {c.arbre.id}</Link> : c.label}</li>)}</ul>
+            <ul>{cibles.map((c) => <li key={c.cle}>{c.arbre ? <Link to={`/arbres/${c.arbre.id}`}>{c.label}{numero(c.arbre)}</Link> : c.label}</li>)}</ul>
           )}
           {t.why && statut === 'faire' && <p>Météo : {t.why}.</p>}
         </div>

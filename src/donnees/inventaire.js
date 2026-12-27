@@ -49,6 +49,16 @@ export const ARBRES_INITIAUX = [
 export const ORNEMENT = ["Buis", "Haie"];
 export const NUM_ORNEMENT = 9001;
 export const HAIES_AJOUTEES = ORNEMENT.map((espece, i) => ({espece,forme:"à préciser",groupe:"Buis et haies",id:NUM_ORNEMENT + i,plantation:"",position:"à préciser",variete:"",zone:"à préciser"}));
+// Agrumes en pot et arbres à planter, ajoutés fin décembre 2026.
+export const TOUS_AGRUMES = "Agrumes (9 pots)";
+export const AGRUMES = ["Citronnier", "Citron caviar", "Bergamotier", "Kumquat", "Calamondin", "Clémentinier", "Mandarinier", "Oranger", "Pamplemoussier", "Limettier", "Cédratier"];
+const pot = (id, espece, variete = "") => ({espece,forme:"libre",groupe:"Agrumes",id,plantation:"",position:"en pot",variete,zone:"terrasse"});
+const aPlanter = (id, espece) => ({espece,forme:"libre",groupe:"À planter",id,plantation:"",position:"à préciser",variete:"",zone:"à préciser",aPlanter:true});
+export const POTS_AJOUTES = [
+  pot(9101, "Citronnier", "4 saisons"), pot(9102, "Citronnier", "Meyer"), pot(9103, "Citron caviar"),
+  pot(9104, "Bergamotier"), pot(9105, "Kumquat"), pot(9106, "Calamondin"), pot(9107, "Clémentinier", "Satsuma"),
+  aPlanter(9111, "Palmier"), aPlanter(9112, "Poivrier de Sichuan"), aPlanter(9113, "Poivrier Timut"),
+];
 
 export const PLANTES_INITIALES = [
   "Agrumes (9 pots)",

@@ -14,7 +14,8 @@ const radical = (m) => {
 const MEMES = {
   mirabellier: 'prunier', quetschier: 'prunier', pluot: 'prunier', 'prunier reine claude': 'prunier',
   plaqueminier: 'kaki', myrtille: 'myrtillier', 'groseillier a grappe': 'groseillier', 'groseillier a maquereau': 'groseillier',
-  tulipe: 'tulipe', camelia: 'camelia', citronnier: 'agrume', oranger: 'agrume', 'cerisier acide': 'cerisier',
+  tulipe: 'tulipe', camelia: 'camelia', citronnier: 'agrume', oranger: 'agrume', 'citron caviar': 'agrume', bergamotier: 'agrume', kumquat: 'agrume', calamondin: 'agrume',
+  clementinier: 'agrume', mandarinier: 'agrume', pamplemoussier: 'agrume', limettier: 'agrume', cedratier: 'agrume', 'cerisier acide': 'cerisier',
   'rosier grimpant': 'rosier', 'rosier tige': 'rosier', 'courge courgette patisson': 'courgette',
   'sauge officinale': 'sauge', 'verveine citronnee': 'verveine citronnelle',
 };

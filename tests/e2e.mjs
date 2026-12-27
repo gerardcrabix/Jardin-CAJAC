@@ -89,7 +89,7 @@ try {
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").first().waitFor();
   await p.getByRole('button', { name: /^décembre/ }).click();
-  await p.getByRole('link', { name: 'Les 114 conseils de décembre' }).waitFor();
+  await p.getByRole('link', { name: 'Les 118 conseils de décembre' }).waitFor();
   // Travaux généraux : une ligne à plusieurs fiches, une ligne à une fiche
   await p.getByRole('button', { name: /^janvier/ }).click();
   await p.locator('.travaux > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();
@@ -105,7 +105,7 @@ try {
   await cap(p, 'calendrier');
 
   await p.getByRole('link', { name: 'Arbres' }).click();
-  await p.getByRole('heading', { name: '42 arbres' }).waitFor();
+  await p.getByRole('heading', { name: '49 arbres' }).waitFor();
   await p.getByRole('heading', { name: 'Buis et haies' }).waitFor();
   await sansDebord(p, 'plan');
   await cap(p, 'plan');
@@ -139,7 +139,7 @@ try {
   await p.locator('#c-plante').waitFor();
   assert.equal(await p.locator('#c-plante').inputValue(), 'pommier');
   await p.getByRole('button', { name: 'Tout effacer' }).click();
-  await p.getByText('1044 conseils', { exact: true }).waitFor();
+  await p.getByText('1051 conseils', { exact: true }).waitFor();
   await p.locator('#c-q').fill('bouture figuier');
   await p.locator('.depliable > summary', { hasText: "Figuier : bouture à crossette d'hiver" }).click();
   await p.locator('.depliable[open] .sources > summary').click();
@@ -175,7 +175,7 @@ try {
   await q.getByRole('link', { name: 'Journal', exact: true }).click();
   await q.getByAltText('Photo jointe à la note').waitFor();
   await q.getByRole('link', { name: 'Arbres' }).click();
-  await q.getByRole('heading', { name: '43 arbres' }).waitFor();
+  await q.getByRole('heading', { name: '50 arbres' }).waitFor();
   await cap(q, 'sombre-plan');
   await q.getByRole('link', { name: "Aujourd'hui" }).click();
   await cap(q, 'sombre-accueil');
@@ -200,9 +200,9 @@ try {
     (await attendre(q)).close();
   });
   await v3.goto(`${URL_APP}#/arbres`);
-  await v3.getByRole('heading', { name: '1 arbres' }).waitFor();
+  await v3.getByRole('heading', { name: '8 arbres' }).waitFor();
   for (const t of ['Témoin', 'Buis', 'Charmille']) await v3.getByText(t, { exact: true }).first().waitFor();
-  assert.equal(await v3.locator('a.arbre').count(), 3);
+  assert.equal(await v3.locator('a.arbre').count(), 13);
   await v3.goto(`${URL_APP}#/arbres/9001`);
   await v3.getByText('Tailler le buis').first().waitFor();
   await cap(v3, 'buis');
@@ -210,6 +210,28 @@ try {
   assert.ok(await v3.getByLabel('Pelouse').isChecked());
   assert.ok(await v3.getByLabel('Tulipes').isChecked());
   assert.ok(!(await v3.getByLabel('Glaïeuls').isChecked()));
+  // Retirer une plante, puis un arbre, avec date et explication
+  await v3.getByLabel('Tulipes').click();
+  await v3.getByLabel('Explication').fill('Mulots');
+  await v3.getByRole('button', { name: 'Retirer Tulipes' }).click();
+  await v3.getByRole('button', { name: 'Retirer Tulipes' }).waitFor({ state: 'detached' });
+  assert.ok(!(await v3.getByLabel('Tulipes').isChecked()));
+  await v3.goto(`${URL_APP}#/journal`);
+  await v3.getByText('Tulipes : mort. Mulots').waitFor();
+  await v3.goto(`${URL_APP}#/arbres/7`);
+  await v3.getByText('Retirer du jardin').click();
+  await v3.getByLabel('Date', { exact: true }).last().fill('2026-10-04');
+  await v3.getByLabel('Explication').fill('Racines noyées');
+  await cap(v3, 'retirer');
+  await v3.getByRole('button', { name: 'Retirer cet arbre' }).click();
+  await v3.getByRole('heading', { name: '7 arbres' }).waitFor();
+  await v3.getByRole('heading', { name: 'Disparus' }).waitFor();
+  await v3.getByText(/mort le .*4 octobre.*Racines noyées/).waitFor();
+  await sansDebord(v3, 'disparus');
+  await cap(v3, 'terrasse');
+  await v3.getByRole('link', { name: 'Pommier Témoin' }).click();
+  await v3.getByRole('button', { name: 'Remettre dans le jardin' }).click();
+  await v3.getByText('Son année').waitFor();
   await v3.goto(`${URL_APP}#/calendrier`);
   await v3.getByRole('button', { name: /^septembre/ }).click();
   await v3.locator('.depliable > summary', { hasText: 'Tailler les haies persistantes' }).click();

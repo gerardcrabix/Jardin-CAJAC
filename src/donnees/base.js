@@ -1,7 +1,7 @@
 // Stockage local (IndexedDB). « synchro » retient ce qui doit partir vers la
 // copie en ligne : elle est écrite dans la même transaction que la donnée.
 import { openDB } from 'idb';
-import { ARBRES_INITIAUX, HAIES_AJOUTEES, PLANTES_INITIALES, PLANTES_AJOUTEES, FAITS_INITIAUX } from './inventaire.js';
+import { ARBRES_INITIAUX, HAIES_AJOUTEES, POTS_AJOUTES, PLANTES_INITIALES, PLANTES_AJOUTEES, FAITS_INITIAUX } from './inventaire.js';
 
 const STORES = ['arbres', 'faits', 'journal', 'taches'];
 
@@ -12,27 +12,29 @@ const marquer = async (tx, store, id) => {
   await s.put({ ...(await s.get(cle)), cle, store, id, attente: nouvelId() });
 };
 
-const ouvrir = openDB('cajac-jardin', 4, {
+const ouvrir = openDB('cajac-jardin', 5, {
   async upgrade(db, ancienne, _nouvelle, tx) {
     if (ancienne < 3) {
       db.createObjectStore('synchro', { keyPath: 'cle' });
       db.createObjectStore('fiches', { keyPath: 'id' });
     }
     if (ancienne) {
-      const kv = tx.objectStore('kv');
-      const plantes = (await kv.get('plantes')) ?? [];
-      await kv.put([...new Set([...plantes, ...(ancienne === 1 ? PLANTES_AJOUTEES : ['Pelouse'])])], 'plantes');
+      if (ancienne < 4) {
+        const kv = tx.objectStore('kv');
+        const plantes = (await kv.get('plantes')) ?? [];
+        await kv.put([...new Set([...plantes, ...(ancienne === 1 ? PLANTES_AJOUTEES : ['Pelouse'])])], 'plantes');
+      }
       // Non marqués pour l'envoi : chaque appareil crée les mêmes, et une
       // version déjà complétée ailleurs ne doit pas être écrasée.
       const s = tx.objectStore('arbres');
-      for (const a of HAIES_AJOUTEES) if (!(await s.get(a.id))) await s.put(a);
+      for (const a of [...(ancienne < 4 ? HAIES_AJOUTEES : []), ...POTS_AJOUTES]) if (!(await s.get(a.id))) await s.put(a);
       if (ancienne < 3) return marquerModifs(tx);
-      return marquer(tx, 'kv', 'plantes');
+      return ancienne < 4 ? marquer(tx, 'kv', 'plantes') : undefined;
     }
     for (const s of STORES) db.createObjectStore(s, { keyPath: 'id' });
     db.createObjectStore('kv');
     // Amorçage dans la transaction de création : une seule fois, tout ou rien.
-    [...ARBRES_INITIAUX, ...HAIES_AJOUTEES].forEach((a) => tx.objectStore('arbres').put(a));
+    [...ARBRES_INITIAUX, ...HAIES_AJOUTEES, ...POTS_AJOUTES].forEach((a) => tx.objectStore('arbres').put(a));
     FAITS_INITIAUX.forEach((f) => tx.objectStore('faits').put({ ...f, id: `repris-${f.regleId}` }));
     tx.objectStore('kv').put([...PLANTES_INITIALES, ...PLANTES_AJOUTEES], 'plantes');
   },
@@ -41,7 +43,7 @@ const ouvrir = openDB('cajac-jardin', 4, {
 // Appareil déjà utilisé : tout ce qui diffère du jardin de départ doit partir.
 async function marquerModifs(tx) {
   const depart = {
-    arbres: [...ARBRES_INITIAUX, ...HAIES_AJOUTEES],
+    arbres: [...ARBRES_INITIAUX, ...HAIES_AJOUTEES, ...POTS_AJOUTES],
     faits: FAITS_INITIAUX.map((f) => ({ ...f, id: `repris-${f.regleId}` })),
     journal: [],
     taches: [],

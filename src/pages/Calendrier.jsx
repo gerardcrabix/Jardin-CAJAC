@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useJardin } from '../Jardin.jsx';
 import { REGLES, TRAVAUX, MULTIPLICATION } from '../donnees/regles.js';
 import { PARASITES } from '../donnees/parasites.js';
-import { ciblesDe, resumeCibles } from '../moteur/moteur.js';
+import { ciblesDe, numero, resumeCibles } from '../moteur/moteur.js';
 import { MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Parasite } from '../composants/Tache.jsx';
 import { Icone } from '../composants/Icone.jsx';
@@ -40,7 +40,7 @@ function AjouterTache({ mois }) {
       <label htmlFor="t-arbre">Pour
         <select id="t-arbre" value={arbreId} onChange={(e) => setArbreId(e.target.value)}>
           <option value="">Tout le jardin</option>
-          {arbres.map((a) => <option key={a.id} value={a.id}>{a.espece} {a.variete}, n° {a.id}</option>)}
+          {arbres.map((a) => <option key={a.id} value={a.id}>{a.espece} {a.variete}{numero(a)}</option>)}
         </select>
       </label>
       <button className="plein">Ajouter</button>

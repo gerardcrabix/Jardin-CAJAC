@@ -4,14 +4,14 @@ import { nomCourt } from '../moteur/moteur.js';
 import { Entree, SaisieJournal, TYPES } from '../composants/Carnet.jsx';
 
 export default function Journal() {
-  const { journal, arbres } = useJardin();
+  const { journal, tousArbres } = useJardin();
   const [ouvert, setOuvert] = useState(false);
   const [type, setType] = useState('');
   const L = journal.filter((j) => !type || j.type === type).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const annees = {};
   for (const j of journal) {
     if (!j.kg) continue;
-    const a = arbres.find((x) => x.id === j.arbreId);
+    const a = tousArbres.find((x) => x.id === j.arbreId);
     const nom = a ? nomCourt(a.espece) : 'Autre';
     const an = (annees[j.date.slice(0, 4)] ??= {});
     an[nom] = (an[nom] ?? 0) + j.kg;

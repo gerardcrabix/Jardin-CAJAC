@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
-import { nomCourt } from '../moteur/moteur.js';
+import { nomCourt, numero } from '../moteur/moteur.js';
 import { dateLongue } from '../moteur/dates.js';
 import * as base from '../donnees/base.js';
 
-export const TYPES = ['observation', 'récolte', 'taille', 'traitement', 'floraison', 'plantation'];
+export const TYPES = ['observation', 'récolte', 'taille', 'traitement', 'floraison', 'plantation', 'retrait'];
 
 // 1600 px suffisent pour identifier une maladie ; une photo d'origine pèse
 // plusieurs Mo et saturerait le stockage du téléphone.
@@ -79,7 +79,7 @@ export function SaisieJournal({ arbreId, entree, fini }) {
       </div>
       {arbreId == null && (
         <label htmlFor={`${p}-arbreId`}>Arbre
-          <select {...champ('arbreId')}><option value="">Tout le jardin</option>{arbres.map((a) => <option key={a.id} value={a.id}>{nomCourt(a.espece)} {a.variete}, n° {a.id}</option>)}</select>
+          <select {...champ('arbreId')}><option value="">Tout le jardin</option>{arbres.map((a) => <option key={a.id} value={a.id}>{nomCourt(a.espece)} {a.variete}{numero(a)}</option>)}</select>
         </label>
       )}
       {f.type === 'récolte' && <label htmlFor={`${p}-kg`}>Poids en kg<input {...champ('kg')} inputMode="decimal" pattern="\d+([.,]\d+)?" title="Un nombre, par exemple 2,5" /></label>}
@@ -91,14 +91,14 @@ export function SaisieJournal({ arbreId, entree, fini }) {
 }
 
 export function Entree({ j, avecArbre }) {
-  const { arbres, agir } = useJardin();
+  const { tousArbres, agir } = useJardin();
   const [edition, setEdition] = useState(false);
-  const a = arbres.find((x) => x.id === j.arbreId);
+  const a = tousArbres.find((x) => x.id === j.arbreId);
   if (edition) return <SaisieJournal entree={j} fini={() => setEdition(false)} />;
   return (
     <article className="entree">
       <p className="discret">{dateLongue(j.date)}, {j.type}{j.kg && ` de ${String(j.kg).replace('.', ',')} kg`}</p>
-      {avecArbre && j.arbreId != null && <p>{a ? <Link to={`/arbres/${a.id}`}>{nomCourt(a.espece)} {a.variete}, n° {a.id}</Link> : `Arbre n° ${j.arbreId} (supprimé)`}</p>}
+      {avecArbre && j.arbreId != null && <p>{a ? <Link to={`/arbres/${a.id}`}>{nomCourt(a.espece)} {a.variete}{numero(a)}</Link> : `Arbre n° ${j.arbreId} (supprimé)`}</p>}
       {j.texte && <p className="texte">{j.texte}</p>}
       {j.photo && <Photo blob={j.photo} />}
       <div className="actions">

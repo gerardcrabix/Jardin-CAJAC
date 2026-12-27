@@ -1,6 +1,7 @@
 /* global __VERSION_BUILD__ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Retrait from '../composants/Retrait.jsx';
 import Synchro from '../composants/Synchro.jsx';
 import { useJardin } from '../Jardin.jsx';
 import { PLANTES_AJOUTEES, PLANTES_INITIALES } from '../donnees/inventaire.js';
@@ -12,6 +13,15 @@ const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
 export default function Reglages() {
   const { plantes, offsets, agir, meteo, lieu, auj, sauvegardeLe, journal, nuageEtat } = useJardin();
   const [o, setO] = useState(() => Object.fromEntries(POSITIONS.map((p) => [p, String(offsets[p] ?? 0).replace('.', ',')])));
+  const [parti, setParti] = useState(null);
+  const retirerPlante = async (fin) => {
+    const sans = plantes.filter((x) => x !== parti);
+    const ok = await agir(async () => {
+      if (fin) await base.ecrire('journal', { id: base.nouvelId(), type: 'retrait', date: fin.date, texte: `${parti} : ${fin.raison === 'autre' ? 'retiré' : fin.raison}.${fin.texte && ` ${fin.texte}`}`, arbreId: null });
+      await base.regler('plantes', sans);
+    }, `${parti} : retiré`);
+    if (ok) setParti(null);
+  };
   const [msg, setMsg] = useState('');
 
   async function sauvegarder() {
@@ -60,12 +70,13 @@ export default function Reglages() {
       </section>
       <section>
         <h2>Mes autres plantes</h2>
-        <p>Décoche ce que tu n'as pas : les conseils correspondants disparaissent.</p>
+        <p>Décoche ce que tu n'as plus : tu notes la date et la raison, et les conseils correspondants disparaissent. Pour un arbre, ouvre sa fiche.</p>
         <div className="coches">
           {[...PLANTES_INITIALES, ...PLANTES_AJOUTEES].map((p) => (
-            <label key={p} className="coche"><input type="checkbox" checked={plantes.includes(p)} onChange={(e) => agir(() => base.regler('plantes', e.target.checked ? [...plantes, p] : plantes.filter((x) => x !== p)))} /><span>{p}</span></label>
+            <label key={p} className="coche"><input type="checkbox" checked={plantes.includes(p)} onChange={(e) => (e.target.checked ? agir(() => base.regler('plantes', [...plantes, p])) : setParti(p))} /><span>{p}</span></label>
           ))}
         </div>
+        {parti && <Retrait key={parti} nom={parti} valider={retirerPlante}><button type="button" onClick={() => retirerPlante(null)}>Je ne l'ai jamais eu</button><button type="button" onClick={() => setParti(null)}>Annuler</button></Retrait>}
       </section>
       <section>
         <h2>Microclimat</h2>

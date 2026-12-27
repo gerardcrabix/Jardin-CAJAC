@@ -72,6 +72,11 @@ export const REGLES = [
   {id:"W10",titre:"Tailler le buis",especes:["Buis"],plantes:["Buis"],mois:[5,6,8,9],des:"05-20",decl:{k:"sansgel"},interdit:[12,1,2],stade:"temps couvert, sans pluie, pas de nid",type:"taille"},
   {id:"W20",titre:"Tailler les haies persistantes",especes:["Haie"],mois:[8,9],des:"08-16",interdit:[4,5,6,7],stade:"pas de nid occupé",type:"taille"},
   {id:"W21",titre:"Tailler les haies à feuilles caduques",especes:["Haie"],mois:[8,9,11,12,1,2],des:"08-16",decl:{k:"sansgel"},stade:"en été : pas de nid occupé ; en hiver : feuilles tombées",type:"taille"},
+  // aPlanter : la règle vise les arbres notés « pas encore planté ».
+  {id:"W31",titre:"Planter les poivriers",especes:["Poivrier de Sichuan","Poivrier Timut"],aPlanter:true,mois:[3,4,9,10],decl:{k:"sansgel"},stade:"soleil, sol drainé",type:"plantation"},
+  {id:"W33",titre:"Récolter le poivre",especes:["Poivrier de Sichuan","Poivrier Timut"],mois:[9,10],stade:"baies mûres, pied de 3 à 4 ans",type:"recolte"},
+  {id:"W34",titre:"Planter le palmier",especes:["Palmier"],aPlanter:true,mois:[3,4,9,10],decl:{k:"sansgel"},stade:"sol bien drainé",type:"plantation"},
+  {id:"W35",titre:"Protéger le palmier du gel",especes:["Palmier"],mois:[11,12,1,2],decl:{k:"tmin_le",v:-5,h:6},type:"abri"},
 ];
 
 // f : fiches ouvertes par la ligne, choisies à la main.

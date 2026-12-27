@@ -139,12 +139,12 @@ try {
   await b.getByText('note de A').waitFor({ state: 'detached' });
   await aller(b, 'arbres/42/modifier');
   await b.getByRole('button', { name: /Supprimer/ }).click();
-  await b.getByRole('heading', { name: '41 arbres' }).waitFor();
+  await b.getByRole('heading', { name: '48 arbres' }).waitFor();
   await pousser(b);
   assert.equal(photos.size, 0);
   await pousser(a);
   await aller(a, 'arbres');
-  await a.getByRole('heading', { name: '41 arbres' }).waitFor();
+  await a.getByRole('heading', { name: '48 arbres' }).waitFor();
   await aller(a, 'journal');
   await a.getByText('note de B').waitFor();
   assert.equal(await a.getByText('note de A').count(), 0);
@@ -182,7 +182,7 @@ try {
   await b.getByText('« mot du livre »').waitFor();
   if (process.env.CAPTURES) await b.screenshot({ path: `${process.env.CAPTURES}/fiche-detaillee.png` });
   await aller(b, 'conseils');
-  await b.getByText('1044 conseils', { exact: true }).waitFor();
+  await b.getByText('1051 conseils', { exact: true }).waitFor();
   await aller(b, 'journal');
   await b.getByText('pendant la panne').waitFor();
 

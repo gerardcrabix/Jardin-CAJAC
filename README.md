@@ -30,7 +30,7 @@ Elle remplace l'artifact Claude « Jardin Sannois ».
   clé ni compte, pour un usage non commercial.
 - `src/donnees/conseils.json` contient la méthode, les désaccords entre
   auteurs et les sources (titre, page, résumé) des conseils du plan.
-- `src/donnees/fiches.json` est la bibliothèque de l'onglet Conseils (1 044
+- `src/donnees/fiches.json` est la bibliothèque de l'onglet Conseils (1 051
   conseils, 153 documents). Elle est produite par
   `node outils/importer-conseils.mjs conseils-sources.json`, qui retire les
   liens privés. Les seuils météo sont, sauf mention, des choix de l'app.

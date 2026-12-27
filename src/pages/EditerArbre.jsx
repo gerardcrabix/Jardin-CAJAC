@@ -6,13 +6,13 @@ import { NUM_ORNEMENT } from '../donnees/inventaire.js';
 import { estHaie, famille, normaliserEspece } from '../moteur/moteur.js';
 import * as base from '../donnees/base.js';
 
-const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
+const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager', 'en pot'];
 const GROUPES = { noyau: 'Fruits à noyau', pepins: 'Fruits à pépins', autre: 'Autres fruitiers' };
 const uniq = (a) => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
 
 export default function EditerArbre() {
   const { id } = useParams();
-  const { arbres, journal, agir } = useJardin();
+  const { tousArbres: arbres, journal, agir } = useJardin();
   const nav = useNavigate();
   const initial = arbres.find((a) => String(a.id) === id);
   const [f, setF] = useState(() => initial ?? { espece: '', variete: '', zone: '', position: 'mur sud', forme: 'libre', plantation: '' });
@@ -30,7 +30,7 @@ export default function EditerArbre() {
     if (await agir(() => base.ecrire('arbres', a), 'Enregistré')) nav(`/arbres/${nid}`, { replace: true });
   }
   async function supprimer() {
-    if (!confirm(`Supprimer ${f.espece} ${f.variete} (n° ${initial.id}) ? Ses notes restent dans le journal.`)) return;
+    if (!confirm(`Effacer ${f.espece} ${f.variete} pour de bon ? À garder pour une erreur de saisie. Pour un arbre mort, utilise plutôt « Retirer du jardin » sur sa fiche.`)) return;
     if (await agir(() => base.effacer('arbres', initial.id), 'Arbre supprimé', () => agir(() => base.ecrire('arbres', initial)))) nav('/arbres', { replace: true });
   }
   return (
@@ -45,10 +45,11 @@ export default function EditerArbre() {
         <label htmlFor="f-position">Position<select {...champ('position')}>{uniq([...POSITIONS, f.position]).map((p) => <option key={p}>{p}</option>)}</select></label>
         <label htmlFor="f-forme">Forme<select {...champ('forme')}>{['libre', 'palissé', 'à préciser'].map((p) => <option key={p}>{p}</option>)}</select></label>
         <label htmlFor="f-plantation">Année de plantation<input {...champ('plantation')} placeholder="2026 ou >20 ans" pattern="\s*(\d{4}|>\s?\d+ ans)\s*" title="Une année (2026) ou un âge (>20 ans)" /></label>
+        <label className="coche"><input type="checkbox" checked={!!f.aPlanter} onChange={(e) => setF({ ...f, aPlanter: e.target.checked })} /><span>Pas encore planté</span></label>
         <div className="actions">
           <button className="plein">Enregistrer</button>
           <Link className="bouton" to={initial ? `/arbres/${initial.id}` : '/arbres'}>Annuler</Link>
-          {initial && <button type="button" className="danger" onClick={supprimer}>Supprimer</button>}
+          {initial && <button type="button" className="danger" onClick={supprimer}>Supprimer (erreur de saisie)</button>}
         </div>
       </form>
     </main>

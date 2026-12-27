@@ -6,7 +6,7 @@ import { assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi } from '../s
 import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
-import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX, HAIES_AJOUTEES } from '../src/donnees/inventaire.js';
+import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX, HAIES_AJOUTEES, POTS_AJOUTES } from '../src/donnees/inventaire.js';
 import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
 import { lireReponse, urlMeteo, picto } from '../src/moteur/meteo.js';
 import { ajouterJours, ecartJours } from '../src/moteur/dates.js';
@@ -19,8 +19,8 @@ const de = (plan, id) => plan.find((p) => p.regle.id === id);
 test('données : reprise complète et cohérente', () => {
   assert.equal(ARBRES_INITIAUX.length, 42);
   assert.equal(new Set(ARBRES_INITIAUX.map((a) => a.id)).size, 42);
-  assert.equal(REGLES.length, 59);
-  assert.equal(new Set(REGLES.map((r) => r.id)).size, 59);
+  assert.equal(REGLES.length, 63);
+  assert.equal(new Set(REGLES.map((r) => r.id)).size, 63);
   assert.equal(PARASITES.length, 20);
   assert.equal(Object.keys(TRAVAUX).length, 12);
   for (const r of [...REGLES, ...PARASITES]) {
@@ -40,8 +40,8 @@ const CHEZ_MOI = { miennes: clesDuJardin(ARBRES_INITIAUX, [...PLANTES_INITIALES,
 const cherche = (f) => chercher(FICHES, f, CHEZ_MOI);
 
 test('bibliothèque : fiches complètes, sans chemin privé', () => {
-  assert.equal(FICHES.length, 1044);
-  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1044);
+  assert.equal(FICHES.length, 1051);
+  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1051);
   for (const f of FICHES) {
     assert.ok(f.titre && f.geste && f.methode && f.sources.length, f.id);
     for (const s of f.sources) assert.ok(documents[s.doc]?.titre === s.titre && s.page && s.resume, f.id);
@@ -99,7 +99,7 @@ test('recherche : mots, filtres et ordre', () => {
   const r = cherche({ q: 'bouture figuier' });
   assert.ok(r.length >= 4 && r.slice(0, 4).every((f) => f.cles.includes('figuier')));
   assert.deepEqual(cherche({ q: 'BOUTURAGE figuiers' }).map((f) => f.id), r.map((f) => f.id));
-  assert.equal(cherche({ mois: 12 }).length, 114);
+  assert.equal(cherche({ mois: 12 }).length, 118);
   assert.ok(cherche({ geste: 'Greffe', plante: 'pommier' }).every((f) => f.geste === 'Greffe' && f.cles.includes('pommier')));
   assert.equal(cherche({ q: 'zzzz' }).length, 0);
   const tout = cherche({});
@@ -126,8 +126,25 @@ test('buis et haies : une seule cible, nids respectés, pages web signalées', (
   assert.equal(de(plan('2027-08-10'), 'W20').statut, 'attente');
   assert.equal(de(plan('2027-08-20'), 'W20').statut, 'faire');
   const web = FICHES.filter((f) => f.id.startsWith('W'));
-  assert.equal(web.length, 14);
+  assert.equal(web.length, 21);
   for (const f of web) assert.ok(f.sources.every((s) => s.url?.startsWith('https://')) && /pas de tes livres/.test(f.limites), f.id);
+});
+
+test('agrumes en pot et arbres à planter', () => {
+  const o = { arbres: [...ARBRES_INITIAUX, ...POTS_AJOUTES] };
+  const r = (id) => REGLES.find((x) => x.id === id);
+  // Chaque agrume est une cible, sans doublon avec la ligne « Agrumes ».
+  assert.equal(ciblesDe(r('R01'), { ...ctx('2027-10-20'), ...o }).length, 7);
+  assert.deepEqual(ciblesDe(r('R01'), ctx('2027-10-20')).map((c) => c.cle), ['p:Agrumes (9 pots)']);
+  // Un travail déjà coché pour tous les agrumes reste fait.
+  const faits = [{ regleId: 'R01', cle: 'p:Agrumes (9 pots)', date: '2027-10-16' }];
+  assert.equal(de(planifier(REGLES, ctx('2027-10-20', { ...o, faits })), 'R01').statut, 'fait');
+  // À planter : une tâche de plantation, mais ni récolte ni protection.
+  assert.equal(ciblesDe(r('W31'), { ...ctx('2027-03-20'), ...o }).length, 2);
+  assert.equal(ciblesDe(r('W33'), { ...ctx('2027-09-20'), ...o }).length, 0);
+  const plante = o.arbres.map((a) => (a.id === 9111 ? { ...a, aPlanter: false } : a));
+  assert.equal(ciblesDe(r('W35'), { ...ctx('2027-01-20'), arbres: plante }).length, 1);
+  assert.ok([...clesDuJardin(POTS_AJOUTES.slice(0, 7), [])].every((k) => k === 'agrume'));
 });
 
 test('travaux généraux : chaque ligne ouvre des fiches qui existent', () => {

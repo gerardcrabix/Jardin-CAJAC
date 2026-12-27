@@ -5,7 +5,7 @@ import * as base from './donnees/base.js';
 import * as nuage from './donnees/nuage.js';
 import { REGLES } from './donnees/regles.js';
 import { PARASITES } from './donnees/parasites.js';
-import { planifier, surveiller } from './moteur/moteur.js';
+import { couvre, planifier, surveiller } from './moteur/moteur.js';
 import { chargerMeteo, LIEU_DEFAUT } from './moteur/meteo.js';
 import { ajouterJours, iso } from './moteur/dates.js';
 
@@ -116,10 +116,11 @@ export function FournisseurJardin({ children }) {
   const valeur = useMemo(() => {
     if (!d) return null;
     const regles = [...REGLES, ...d.taches.map((t) => ({ ...t, perso: true, type: 'perso' }))];
-    const ctx = { auj, jours: d.meteo?.jours ?? [], arbres: d.arbres, plantes: d.plantes, faits: d.faits, offsets: d.offsets, reports: d.reports };
+    const ctx = { auj, jours: d.meteo?.jours ?? [], arbres: d.arbres.filter((a) => !a.fin), plantes: d.plantes, faits: d.faits, offsets: d.offsets, reports: d.reports };
     return {
       ...d,
       ...ctx,
+      tousArbres: d.arbres,
       lieu: d.lieu ?? LIEU_DEFAUT,
       regles,
       ctx,
@@ -142,9 +143,9 @@ export function FournisseurJardin({ children }) {
       },
       demarquer(tache, cible) {
         // Remplace un éventuel fait « global » par ses équivalents par cible.
-        const global = d.faits.filter((f) => f.regleId === tache.regle.id && !f.cle);
+        const global = d.faits.filter((f) => f.regleId === tache.regle.id && f.cle !== cible.cle && couvre(f, cible));
         const reste = global.flatMap((f) => tache.cibles.filter((c) => c.cle !== cible.cle).map((c) => ({ ...f, id: base.nouvelId(), cle: c.cle })));
-        const aOter = d.faits.filter((f) => f.regleId === tache.regle.id && (!f.cle || f.cle === cible.cle));
+        const aOter = d.faits.filter((f) => f.regleId === tache.regle.id && couvre(f, cible));
         return agir(async () => {
           if (reste.length) await base.ecrire('faits', ...reste);
           await base.effacer('faits', ...aOter.map((f) => f.id));

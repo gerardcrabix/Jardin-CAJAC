@@ -218,3 +218,6 @@ summary::-webkit-details-marker { display: none; }
 .eviter { display: block; color: var(--rouge); font-size: .94rem; }
 .savoir ol { list-style: decimal; padding-left: 22px; }
 .savoir div > ul { list-style: disc; padding-left: 22px; }
+
+.formulaire .coche { display: flex; font-weight: 400; }
+.retrait { padding: 4px 0 16px; }
