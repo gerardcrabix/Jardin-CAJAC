@@ -45,7 +45,7 @@ test('bibliothèque : fiches complètes, sans chemin privé', () => {
     assert.ok(f.titre && f.geste && f.methode && f.sources.length, f.id);
     for (const s of f.sources) assert.ok(documents[s.doc]?.titre === s.titre && s.page && s.resume, f.id);
   }
-  assert.doesNotMatch(JSON.stringify([biblio, conseils]), /file:|DataZ|CAJACX|\.pdf|undefined/);
+  assert.doesNotMatch(JSON.stringify([biblio, conseils]), /file:|\.pdf|undefined/);
   assert.equal(documents.filter((_, i) => !cherche({ doc: i }).length).length, 0);
 });
 

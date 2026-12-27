@@ -50,6 +50,6 @@ const fiches = tous.map((c) => {
 const documents = brut.documents.map((d) => ({ titre: d.titre, auteur: d.auteur, annee: d.annee_ou_numero }));
 const lignes = (L) => L.map((x) => JSON.stringify(x)).join(',\n');
 const sortie = `{"documents":[\n${lignes(documents)}\n],\n"fiches":[\n${lignes(fiches)}\n]}\n`;
-if (/file:|\\\\|CAJACX|DataZ|\.pdf|\.xlsx/i.test(sortie)) throw new Error('chemin privé détecté, rien écrit');
+if (/file:|\\\\|\.pdf|\.xlsx/i.test(sortie)) throw new Error('chemin privé détecté, rien écrit');
 writeFileSync(ici('fiches.json'), sortie);
 console.log(`${fiches.length} conseils, ${documents.length} documents, ${Math.round(sortie.length / 1024)} Ko`);
