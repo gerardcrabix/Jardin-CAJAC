@@ -105,7 +105,7 @@ try {
   await cap(p, 'calendrier');
 
   await p.getByRole('link', { name: 'Arbres' }).click();
-  await p.getByRole('heading', { name: '49 arbres' }).waitFor();
+  await p.getByRole('heading', { name: '52 arbres' }).waitFor();
   await p.getByRole('heading', { name: 'Buis et haies' }).waitFor();
   await sansDebord(p, 'plan');
   await cap(p, 'plan');
@@ -175,7 +175,7 @@ try {
   await q.getByRole('link', { name: 'Journal', exact: true }).click();
   await q.getByAltText('Photo jointe à la note').waitFor();
   await q.getByRole('link', { name: 'Arbres' }).click();
-  await q.getByRole('heading', { name: '50 arbres' }).waitFor();
+  await q.getByRole('heading', { name: '53 arbres' }).waitFor();
   await cap(q, 'sombre-plan');
   await q.getByRole('link', { name: "Aujourd'hui" }).click();
   await cap(q, 'sombre-accueil');
@@ -200,9 +200,9 @@ try {
     (await attendre(q)).close();
   });
   await v3.goto(`${URL_APP}#/arbres`);
-  await v3.getByRole('heading', { name: '8 arbres' }).waitFor();
+  await v3.getByRole('heading', { name: '11 arbres' }).waitFor();
   for (const t of ['Témoin', 'Buis', 'Charmille']) await v3.getByText(t, { exact: true }).first().waitFor();
-  assert.equal(await v3.locator('a.arbre').count(), 13);
+  assert.equal(await v3.locator('a.arbre').count(), 15);
   await v3.goto(`${URL_APP}#/arbres/9001`);
   await v3.getByText('Tailler le buis').first().waitFor();
   await cap(v3, 'buis');
@@ -224,7 +224,7 @@ try {
   await v3.getByLabel('Explication').fill('Racines noyées');
   await cap(v3, 'retirer');
   await v3.getByRole('button', { name: 'Retirer cet arbre' }).click();
-  await v3.getByRole('heading', { name: '7 arbres' }).waitFor();
+  await v3.getByRole('heading', { name: '10 arbres' }).waitFor();
   await v3.getByRole('heading', { name: 'Disparus' }).waitFor();
   await v3.getByText(/mort le .*4 octobre.*Racines noyées/).waitFor();
   await sansDebord(v3, 'disparus');
@@ -232,6 +232,29 @@ try {
   await v3.getByRole('link', { name: 'Pommier Témoin' }).click();
   await v3.getByRole('button', { name: 'Remettre dans le jardin' }).click();
   await v3.getByText('Son année').waitFor();
+  // Version 5 déjà installée : le palmier passe de « à planter » à planté.
+  const { p: v5 } = await ouvrir();
+  await v5.route('**/ancienne', (r) => r.fulfill({ contentType: 'text/html', body: 'x' }));
+  await v5.goto(`${URL_APP}ancienne`);
+  await v5.evaluate(async () => {
+    const attendre = (q) => new Promise((ok, ko) => { q.onsuccess = () => ok(q.result); q.onerror = ko; });
+    await attendre(indexedDB.deleteDatabase('cajac-jardin'));
+    const q = indexedDB.open('cajac-jardin', 5);
+    q.onupgradeneeded = () => {
+      for (const s of ['arbres', 'faits', 'journal', 'taches', 'fiches']) q.result.createObjectStore(s, { keyPath: 'id' });
+      q.result.createObjectStore('synchro', { keyPath: 'cle' });
+      q.result.createObjectStore('kv').put([], 'plantes');
+      q.transaction.objectStore('arbres').put({ id: 9111, espece: 'Palmier', variete: '', zone: 'à préciser', position: 'à préciser', forme: 'libre', plantation: '', aPlanter: true });
+    };
+    (await attendre(q)).close();
+  });
+  await v5.goto(`${URL_APP}#/arbres`);
+  await v5.getByRole('heading', { name: '3 arbres' }).waitFor();
+  await v5.getByRole('heading', { name: 'Devant' }).waitFor();
+  await cap(v5, 'plan-v5');
+  await v5.getByText('Palmier').click();
+  await v5.getByText('Plus de 20 ans.').waitFor();
+  await cap(v5, 'palmier');
   await v3.goto(`${URL_APP}#/calendrier`);
   await v3.getByRole('button', { name: /^septembre/ }).click();
   await v3.locator('.depliable > summary', { hasText: 'Tailler les haies persistantes' }).click();

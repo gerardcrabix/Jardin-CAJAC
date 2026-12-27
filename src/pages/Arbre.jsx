@@ -85,7 +85,7 @@ export default function Arbre() {
         <div>
           <h1>{nomCourt(a.espece)}</h1>
           <p>{a.variete || (estHaie(a) ? 'Essence à préciser' : 'Variété inconnue')}</p>
-          <p className="discret">{a.aPlanter ? 'À planter. Une fois en terre, touche Modifier : indique où, et décoche « Pas encore planté ».' : estHaie(a) && a.zone === 'à préciser' ? 'Touche Modifier pour indiquer où, quoi et depuis quand.' : `${lieuDe(a)}. Forme : ${a.forme}.`} {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
+          <p className="discret">{a.aPlanter ? 'À planter. Une fois en terre, touche Modifier : indique où, et décoche « Pas encore planté ».' : a.zone === 'à préciser' ? `Touche Modifier pour indiquer ${estHaie(a) ? 'où, quoi et depuis quand' : "où il est et son espèce"}.` : `${lieuDe(a)}. Forme : ${a.forme}.`} {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
         </div>
       </header>
       <LienConseils filtre={{ plante: cleDe(a.espece) }} suite={`pour : ${nomCourt(a.espece).toLowerCase()}`} />

@@ -6,7 +6,7 @@ import { NUM_ORNEMENT } from '../donnees/inventaire.js';
 import { estHaie, famille, normaliserEspece } from '../moteur/moteur.js';
 import * as base from '../donnees/base.js';
 
-const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager', 'en pot'];
+const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'centre', 'isolé', 'potager', 'en pot'];
 const GROUPES = { noyau: 'Fruits à noyau', pepins: 'Fruits à pépins', autre: 'Autres fruitiers' };
 const uniq = (a) => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'fr'));
 

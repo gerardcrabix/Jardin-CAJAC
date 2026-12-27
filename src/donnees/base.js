@@ -12,7 +12,7 @@ const marquer = async (tx, store, id) => {
   await s.put({ ...(await s.get(cle)), cle, store, id, attente: nouvelId() });
 };
 
-const ouvrir = openDB('cajac-jardin', 5, {
+const ouvrir = openDB('cajac-jardin', 6, {
   async upgrade(db, ancienne, _nouvelle, tx) {
     if (ancienne < 3) {
       db.createObjectStore('synchro', { keyPath: 'cle' });
@@ -27,7 +27,10 @@ const ouvrir = openDB('cajac-jardin', 5, {
       // Non marqués pour l'envoi : chaque appareil crée les mêmes, et une
       // version déjà complétée ailleurs ne doit pas être écrasée.
       const s = tx.objectStore('arbres');
-      for (const a of [...(ancienne < 4 ? HAIES_AJOUTEES : []), ...POTS_AJOUTES]) if (!(await s.get(a.id))) await s.put(a);
+      for (const a of [...(ancienne < 4 ? HAIES_AJOUTEES : []), ...POTS_AJOUTES.filter((a) => ancienne < 5 || a.id === 9108 || a.id === 9109)]) if (!(await s.get(a.id))) await s.put(a);
+      // La version 5 croyait le palmier à planter : il a plus de 20 ans.
+      const palmier = await s.get(9111);
+      if (palmier?.aPlanter && palmier.zone === 'à préciser') await s.put(POTS_AJOUTES.find((a) => a.id === 9111));
       if (ancienne < 3) return marquerModifs(tx);
       return ancienne < 4 ? marquer(tx, 'kv', 'plantes') : undefined;
     }

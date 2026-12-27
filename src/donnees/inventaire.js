@@ -57,7 +57,8 @@ const aPlanter = (id, espece) => ({espece,forme:"libre",groupe:"À planter",id,p
 export const POTS_AJOUTES = [
   pot(9101, "Citronnier", "4 saisons"), pot(9102, "Citronnier", "Meyer"), pot(9103, "Citron caviar"),
   pot(9104, "Bergamotier"), pot(9105, "Kumquat"), pot(9106, "Calamondin"), pot(9107, "Clémentinier", "Satsuma"),
-  aPlanter(9111, "Palmier"), aPlanter(9112, "Poivrier de Sichuan"), aPlanter(9113, "Poivrier Timut"),
+  pot(9108, "Citronnier", "Eureka"), pot(9109, "Limettier"),
+  {espece:"Palmier",forme:"libre",groupe:"Autres",id:9111,plantation:">20 ans",position:"centre",variete:"",zone:"Devant"}, aPlanter(9112, "Poivrier de Sichuan"), aPlanter(9113, "Poivrier Timut"),
 ];
 
 export const PLANTES_INITIALES = [

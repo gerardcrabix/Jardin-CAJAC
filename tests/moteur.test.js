@@ -134,7 +134,7 @@ test('agrumes en pot et arbres à planter', () => {
   const o = { arbres: [...ARBRES_INITIAUX, ...POTS_AJOUTES] };
   const r = (id) => REGLES.find((x) => x.id === id);
   // Chaque agrume est une cible, sans doublon avec la ligne « Agrumes ».
-  assert.equal(ciblesDe(r('R01'), { ...ctx('2027-10-20'), ...o }).length, 7);
+  assert.equal(ciblesDe(r('R01'), { ...ctx('2027-10-20'), ...o }).length, 9);
   assert.deepEqual(ciblesDe(r('R01'), ctx('2027-10-20')).map((c) => c.cle), ['p:Agrumes (9 pots)']);
   // Un travail déjà coché pour tous les agrumes reste fait.
   const faits = [{ regleId: 'R01', cle: 'p:Agrumes (9 pots)', date: '2027-10-16' }];
@@ -142,9 +142,9 @@ test('agrumes en pot et arbres à planter', () => {
   // À planter : une tâche de plantation, mais ni récolte ni protection.
   assert.equal(ciblesDe(r('W31'), { ...ctx('2027-03-20'), ...o }).length, 2);
   assert.equal(ciblesDe(r('W33'), { ...ctx('2027-09-20'), ...o }).length, 0);
-  const plante = o.arbres.map((a) => (a.id === 9111 ? { ...a, aPlanter: false } : a));
-  assert.equal(ciblesDe(r('W35'), { ...ctx('2027-01-20'), arbres: plante }).length, 1);
-  assert.ok([...clesDuJardin(POTS_AJOUTES.slice(0, 7), [])].every((k) => k === 'agrume'));
+  assert.equal(ciblesDe(r('W35'), { ...ctx('2027-01-20'), ...o }).length, 1);
+  assert.equal(ciblesDe(r('W34'), { ...ctx('2027-03-20'), ...o }).length, 0);
+  assert.ok([...clesDuJardin(POTS_AJOUTES.slice(0, 9), [])].every((k) => k === 'agrume'));
 });
 
 test('travaux généraux : chaque ligne ouvre des fiches qui existent', () => {

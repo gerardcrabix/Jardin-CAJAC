@@ -139,12 +139,12 @@ try {
   await b.getByText('note de A').waitFor({ state: 'detached' });
   await aller(b, 'arbres/42/modifier');
   await b.getByRole('button', { name: /Supprimer/ }).click();
-  await b.getByRole('heading', { name: '48 arbres' }).waitFor();
+  await b.getByRole('heading', { name: '51 arbres' }).waitFor();
   await pousser(b);
   assert.equal(photos.size, 0);
   await pousser(a);
   await aller(a, 'arbres');
-  await a.getByRole('heading', { name: '48 arbres' }).waitFor();
+  await a.getByRole('heading', { name: '51 arbres' }).waitFor();
   await aller(a, 'journal');
   await a.getByText('note de B').waitFor();
   assert.equal(await a.getByText('note de A').count(), 0);
