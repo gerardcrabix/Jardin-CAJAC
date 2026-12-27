@@ -1,6 +1,7 @@
 /* global __VERSION_BUILD__ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import Synchro from '../composants/Synchro.jsx';
 import { useJardin } from '../Jardin.jsx';
 import { PLANTES_AJOUTEES, PLANTES_INITIALES } from '../donnees/inventaire.js';
 import { dateLongue, ecartJours, iso } from '../moteur/dates.js';
@@ -9,7 +10,7 @@ import * as base from '../donnees/base.js';
 const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
 
 export default function Reglages() {
-  const { plantes, offsets, agir, meteo, lieu, auj, sauvegardeLe, journal } = useJardin();
+  const { plantes, offsets, agir, meteo, lieu, auj, sauvegardeLe, journal, nuageEtat } = useJardin();
   const [o, setO] = useState(() => Object.fromEntries(POSITIONS.map((p) => [p, String(offsets[p] ?? 0).replace('.', ',')])));
   const [msg, setMsg] = useState('');
 
@@ -33,7 +34,7 @@ export default function Reglages() {
     if (!f) return;
     try {
       const d = base.lireSauvegarde(await f.text());
-      if (!confirm(`Remplacer les données de cet appareil par cette sauvegarde (${d.arbres.length} arbres, ${d.journal.length} notes) ?`)) return;
+      if (!confirm(`Remplacer les données de cet appareil${nuageEtat.connecte ? ' et de la base en ligne' : ''} par cette sauvegarde (${d.arbres.length} arbres, ${d.journal.length} notes) ?`)) return;
       if (await agir(() => base.restaurer(d), 'Sauvegarde restaurée')) location.reload();
     } catch (err) {
       setMsg(`Rien n'a été modifié : ${err.message}.`);
@@ -46,9 +47,10 @@ export default function Reglages() {
   return (
     <main className="page">
       <h1>Réglages</h1>
+      <Synchro />
       <section>
         <h2>Sauvegarde</h2>
-        <p>Les données restent sur cet appareil. Elles ne sont ni partagées ni copiées ailleurs : une sauvegarde sert à les garder ou à les passer sur un autre téléphone.</p>
+        <p>Un fichier avec tes arbres, tes notes et tes photos, à garder en lieu sûr.</p>
         <p className={!sauvegardeLe || ecartJours(sauvegardeLe, auj) > 60 ? 'condition' : 'discret'}>{sauvegardeLe ? `Dernière sauvegarde : ${dateLongue(sauvegardeLe)}.` : journal.length ? 'Jamais sauvegardé.' : 'Aucune sauvegarde pour le moment.'}</p>
         <div className="actions">
           <button className="plein" onClick={sauvegarder}>Sauvegarder</button>

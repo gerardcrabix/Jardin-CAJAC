@@ -1,4 +1,6 @@
 // Méthode, limites, désaccords et sources d'un conseil.
+import { useEffect, useState } from 'react';
+import * as base from '../donnees/base.js';
 import savoir from '../donnees/conseils.json';
 
 export const CONSEILS = savoir.conseils;
@@ -6,13 +8,28 @@ export const conseil = (id) => savoir.conseils[id] ?? { sources: [] };
 const page = (p) => (/^\d/.test(p) ? `p.\u00a0${p}` : p.charAt(0).toLowerCase() + p.slice(1));
 
 export default function Savoir({ id, taille }) {
-  return <Contenu c={conseil(id)} taille={taille} />;
+  const [detail, setDetail] = useState(null);
+  useEffect(() => {
+    base.lireFiche(id).then((f) => setDetail(f ?? null), () => {});
+  }, [id]);
+  return <Contenu c={detail ?? conseil(id)} taille={taille} />;
 }
+
+const Liste = ({ titre, L, ordre }) => {
+  const B = ordre ? 'ol' : 'ul';
+  return L?.length > 0 && <div><b>{titre}</b><B>{L.map((x) => <li key={x}>{x}</li>)}</B></div>;
+};
 
 export function Contenu({ c, taille }) {
   return (
     <div className="savoir">
       {c.methode && <p>{c.methode}</p>}
+      {c.pourquoi && <p><b>Pourquoi.</b> {c.pourquoi}</p>}
+      <Liste titre="Matériel" L={c.materiel} />
+      <Liste titre="Étapes" L={c.etapes} ordre />
+      <Liste titre="Doses et mesures" L={c.doses} />
+      <Liste titre="À éviter" L={c.erreurs} />
+      {c.suivi && <p><b>Ensuite.</b> {c.suivi}</p>}
       {c.condition && <p><b>Condition.</b> {c.condition}.</p>}
       {c.delai && <p><b>Délai.</b> {c.delai.replace(/\.$/, '')}.</p>}
       {taille && <p>Avant de couper : lames propres et désinfectées à l'alcool, et de nouveau entre deux arbres.</p>}
@@ -22,7 +39,7 @@ export function Contenu({ c, taille }) {
         <details className="sources">
           <summary>{c.sources.length > 1 ? `${c.sources.length} passages dans tes livres` : '1 passage dans tes livres'}<span className="chevron" aria-hidden="true" /></summary>
           <ul>
-            {c.sources.map((s) => <li key={s.titre + s.page + s.resume}><cite>{s.titre}</cite>, {page(s.page)}{s.article && ` (${s.article})`}<span className="discret">{s.resume}</span></li>)}
+            {c.sources.map((s) => <li key={s.titre + s.page + s.resume}><cite>{s.titre}</cite>, {page(s.page)}{s.article && ` (${s.article})`}<span className="discret">{s.resume}{s.citation && ` « ${s.citation} »`}</span></li>)}
           </ul>
         </details>
       ) : <p className="condition">Non trouvé dans tes livres : simple connaissance générale.</p>}

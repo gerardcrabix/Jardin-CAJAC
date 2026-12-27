@@ -24,19 +24,31 @@ export function cleDe(plante) {
 }
 const GENERIQUES = new Set(['toute plante', 'toute bouture', 'fruitier', 'fruitier a noyau', 'arbre', 'verger', 'potager', 'legume', 'compost', 'aromatique', 'semis', 'jeune plant', 'pot', 'plante en pot', 'terre libre', 'veranda', 'engrais vert']);
 
+// Ajoute à la bibliothèque de l'app les fiches détaillées reçues de la base.
+export function fusionner(locale, distante) {
+  if (!distante.fiches.length) return locale;
+  const connus = new Set(locale.documents.map((d) => d.titre));
+  const recues = new Map(distante.fiches.map((f) => [f.id, f]));
+  const ids = new Set(locale.fiches.map((f) => f.id));
+  return {
+    documents: [...locale.documents, ...distante.documents.filter((d) => !connus.has(d.titre))],
+    fiches: [...locale.fiches.map((f) => recues.get(f.id) ?? f), ...distante.fiches.filter((f) => !ids.has(f.id))],
+  };
+}
+
 // Assemble le plan de l'app et la bibliothèque. Les conseils du plan gardent
 // leur texte dans conseils.json ; la bibliothèque n'en a que le titre.
 export function assembler({ documents, fiches }, conseils) {
   const rang = new Map(documents.map((d, i) => [d.titre, i]));
   return fiches.map((f) => {
-    const c = conseils[f.id];
-    const sources = c
-      ? c.sources.map((s) => ({ ...s, doc: rang.get(s.titre) }))
+    const c = f.distante ? null : conseils[f.id];
+    const sources = c || f.distante
+      ? (c ?? f).sources.map((s) => ({ ...s, doc: rang.get(s.titre) }))
       : f.sources.map(([doc, page, resume, article]) => ({ doc, titre: documents[doc].titre, page, resume, article }));
     const x = { ...f, ...c, sources, cles: [...new Set(f.plantes.map(cleDe))] };
     x.radTitre = mots(f.titre).map(radical);
     x.radSujet = mots(`${f.geste} ${f.plantes.join(' ')}`).map(radical);
-    x.radCorps = [...new Set(mots(`${x.methode ?? ''} ${x.condition ?? ''} ${x.reconnaitre ?? ''} ${x.traiter ?? ''}`).map(radical))];
+    x.radCorps = [...new Set(mots(`${x.methode ?? ''} ${x.condition ?? ''} ${x.reconnaitre ?? ''} ${x.traiter ?? ''} ${(x.etapes ?? []).join(' ')}`).map(radical))];
     return x;
   });
 }

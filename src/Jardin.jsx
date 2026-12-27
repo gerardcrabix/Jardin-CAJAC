@@ -2,6 +2,7 @@
 // base puis relit, pour que l'écran ne montre jamais une donnée non enregistrée.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as base from './donnees/base.js';
+import * as nuage from './donnees/nuage.js';
 import { REGLES } from './donnees/regles.js';
 import { PARASITES } from './donnees/parasites.js';
 import { planifier, surveiller } from './moteur/moteur.js';
@@ -18,9 +19,29 @@ export function FournisseurJardin({ children }) {
   const [auj, setAuj] = useState(() => iso(new Date()));
   const [meteoEtat, setMeteoEtat] = useState({ occupe: false, erreur: '' });
   const [toast, setToast] = useState(null);
+  const [nuageEtat, setNuageEtat] = useState(() => ({ connecte: nuage.connecte(), occupe: false, erreur: '' }));
   const enCours = useRef(false);
+  const minuterie = useRef(null);
 
   const relire = useCallback(async () => setD(await base.toutLire()), []);
+
+  const synchroniser = useCallback(async () => {
+    if (!nuage.connecte()) return;
+    setNuageEtat({ connecte: true, occupe: true, erreur: '' });
+    let erreur = '';
+    try {
+      await nuage.synchroniser();
+    } catch (e) {
+      erreur = e.message;
+    }
+    await relire();
+    setNuageEtat({ connecte: nuage.connecte(), occupe: false, erreur });
+  }, [relire]);
+  // Petit délai : plusieurs gestes d'affilée partent ensemble.
+  const bientot = useCallback(() => {
+    clearTimeout(minuterie.current);
+    minuterie.current = setTimeout(synchroniser, 1500);
+  }, [synchroniser]);
 
   // Toute action passe ici : un échec d'écriture est montré, jamais avalé.
   const agir = useCallback(
@@ -29,13 +50,14 @@ export function FournisseurJardin({ children }) {
         await fn();
         await relire();
         if (message) setToast({ message, annuler, id: Date.now() });
+        bientot();
         return true;
       } catch (e) {
         setToast({ message: `Échec de l'enregistrement : ${e.message}`, id: Date.now() });
         return false;
       }
     },
-    [relire],
+    [relire, bientot],
   );
 
   const actualiserMeteo = useCallback(
@@ -72,6 +94,7 @@ export function FournisseurJardin({ children }) {
       setAuj(iso(new Date()));
       const { meteo, lieu } = ref.current;
       if (!meteo || Date.now() - meteo.releveLe > PERIME) actualiserMeteo(lieu ?? LIEU_DEFAUT);
+      synchroniser();
     };
     verifier();
     document.addEventListener('visibilitychange', verifier);
@@ -82,7 +105,7 @@ export function FournisseurJardin({ children }) {
       window.removeEventListener('online', verifier);
       clearInterval(t);
     };
-  }, [pret, actualiserMeteo]);
+  }, [pret, actualiserMeteo, synchroniser]);
 
   useEffect(() => {
     if (!toast) return;
@@ -103,6 +126,12 @@ export function FournisseurJardin({ children }) {
       plan: planifier(regles, ctx),
       alertes: surveiller(PARASITES, ctx),
       meteoEtat,
+      nuageEtat,
+      synchroniser,
+      async deconnecter() {
+        await nuage.deconnecter();
+        setNuageEtat({ connecte: false, occupe: false, erreur: '' });
+      },
       actualiserMeteo,
       agir,
       marquerFait(tache, cibles) {
@@ -126,7 +155,7 @@ export function FournisseurJardin({ children }) {
         return agir(() => base.regler('reports', { ...avant, [tache.regle.id]: ajouterJours(auj, 7) }), 'Reporté de 7 jours', () => agir(() => base.regler('reports', avant)));
       },
     };
-  }, [d, auj, meteoEtat, actualiserMeteo, agir]);
+  }, [d, auj, meteoEtat, actualiserMeteo, agir, nuageEtat, synchroniser]);
 
   if (erreur)
     return (

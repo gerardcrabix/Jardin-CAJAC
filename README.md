@@ -16,13 +16,14 @@ Elle remplace l'artifact Claude « Jardin Sannois ».
   ajout de tâches personnelles.
 - **Arbres** : plan schématique, liste par espèce, fiche de chaque arbre.
 - **Journal** : observations, photos, récoltes en kg.
-- **Réglages** : sauvegarde, plantes présentes, microclimat.
+- **Réglages** : synchronisation, sauvegarde, plantes présentes, microclimat.
 
 ## À savoir
 
-- **Les données restent sur l'appareil** (IndexedDB). Deux téléphones ont
-  deux jardins indépendants. Le passage de l'un à l'autre se fait par
-  sauvegarde et restauration.
+- **Les données sont sur l'appareil** (IndexedDB) et l'app marche hors ligne.
+  Une fois connecté dans Réglages, elles sont copiées dans Supabase et
+  partagées entre appareils (`src/donnees/nuage.js`, voir `supabase/`). Si
+  deux appareils modifient la même chose, le dernier envoi l'emporte.
 - `src/donnees/inventaire.js` contient l'inventaire de départ. Il devient
   lisible par tous si le dépôt est rendu public ou si l'app est publiée.
 - La météo vient directement d'[Open-Meteo](https://open-meteo.com/), sans

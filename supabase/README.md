@@ -1,7 +1,7 @@
 # Base Supabase
 
 `0001_jardin.sql` crée la bibliothèque (documents, fiches, passages), les
-données du jardin et l'espace photos. L'app ne l'utilise pas encore.
+données du jardin et l'espace photos. L'app s'y connecte depuis Réglages.
 
 1. Coller `0001_jardin.sql` dans SQL Editor, puis Run.
 2. Authentication, Users : créer le compte du jardinier.
@@ -17,4 +17,6 @@ returning user_id;
 Une ligne doit s'afficher. Aucune ligne : l'adresse ne correspond à aucun compte.
 
 La fonction `jardin_importer(lot)` charge un lot de fiches, tout ou rien.
+Dans l'app : Réglages, Importer des fiches (envoi par paquets de 100).
+Test complet avec un vrai Postgres : voir l'en-tête de `tests/supabase.mjs`.
 Ne jamais mettre la clé `service_role` (ou `sb_secret_`) dans l'app ou ici.

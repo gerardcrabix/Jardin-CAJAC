@@ -215,3 +215,5 @@ summary::-webkit-details-marker { display: none; }
 .alerte-meteo .oui li::marker { content: '✓  '; color: #14603a; font-weight: 700; }
 .t-gel { stroke: #0b4f96; }
 .eviter { display: block; color: var(--rouge); font-size: .94rem; }
+.savoir ol { list-style: decimal; padding-left: 22px; }
+.savoir div > ul { list-style: disc; padding-left: 22px; }

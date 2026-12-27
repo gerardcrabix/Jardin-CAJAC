@@ -1,16 +1,26 @@
-// Stockage local (IndexedDB). Tout reste sur l'appareil.
+// Stockage local (IndexedDB). « synchro » retient ce qui doit partir vers la
+// copie en ligne : elle est écrite dans la même transaction que la donnée.
 import { openDB } from 'idb';
 import { ARBRES_INITIAUX, PLANTES_INITIALES, PLANTES_AJOUTEES, FAITS_INITIAUX } from './inventaire.js';
 
 const STORES = ['arbres', 'faits', 'journal', 'taches'];
 
-const ouvrir = openDB('cajac-jardin', 2, {
+const REGLAGES = ['plantes', 'offsets', 'reports', 'lieu'];
+const marquer = async (tx, store, id) => {
+  const s = tx.objectStore('synchro');
+  const cle = `${store}/${id}`;
+  await s.put({ ...(await s.get(cle)), cle, store, id, attente: nouvelId() });
+};
+
+const ouvrir = openDB('cajac-jardin', 3, {
   async upgrade(db, ancienne, _nouvelle, tx) {
+    db.createObjectStore('synchro', { keyPath: 'cle' });
+    db.createObjectStore('fiches', { keyPath: 'id' });
     if (ancienne === 1) {
       const kv = tx.objectStore('kv');
       await kv.put([...new Set([...((await kv.get('plantes')) ?? []), ...PLANTES_AJOUTEES])], 'plantes');
-      return;
     }
+    if (ancienne) return marquerModifs(tx);
     for (const s of STORES) db.createObjectStore(s, { keyPath: 'id' });
     db.createObjectStore('kv');
     // Amorçage dans la transaction de création : une seule fois, tout ou rien.
@@ -20,28 +30,127 @@ const ouvrir = openDB('cajac-jardin', 2, {
   },
 });
 
+// Appareil déjà utilisé : tout ce qui diffère du jardin de départ doit partir.
+async function marquerModifs(tx) {
+  const depart = {
+    arbres: ARBRES_INITIAUX,
+    faits: FAITS_INITIAUX.map((f) => ({ ...f, id: `repris-${f.regleId}` })),
+    journal: [],
+    taches: [],
+  };
+  for (const s of STORES) {
+    const ici = new Map((await tx.objectStore(s).getAll()).map((o) => [o.id, o]));
+    const avant = new Map(depart[s].map((o) => [o.id, o]));
+    for (const id of new Set([...ici.keys(), ...avant.keys()])) if (!ici.has(id) || JSON.stringify(ici.get(id)) !== JSON.stringify(avant.get(id))) await marquer(tx, s, id);
+  }
+  for (const k of REGLAGES) {
+    const v = await tx.objectStore('kv').get(k);
+    if (v !== undefined && !(k === 'plantes' && JSON.stringify(v) === JSON.stringify([...PLANTES_INITIALES, ...PLANTES_AJOUTEES]))) await marquer(tx, 'kv', k);
+  }
+}
+
 export const nouvelId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 export async function toutLire() {
   const db = await ouvrir;
-  const [arbres, faits, journal, taches, plantes, offsets, reports, lieu, meteo, sauvegardeLe] = await Promise.all([
+  const [arbres, faits, journal, taches, plantes, offsets, reports, lieu, meteo, sauvegardeLe, nuageLe, fichesLe, synchro] = await Promise.all([
     ...STORES.map((s) => db.getAll(s)),
-    ...['plantes', 'offsets', 'reports', 'lieu', 'meteo', 'sauvegardeLe'].map((k) => db.get('kv', k)),
+    ...['plantes', 'offsets', 'reports', 'lieu', 'meteo', 'sauvegardeLe', 'nuageLe', 'fichesCurseur'].map((k) => db.get('kv', k)),
+    db.getAll('synchro'),
   ]);
-  return { arbres, faits, journal, taches, plantes: plantes ?? [], offsets: offsets ?? {}, reports: reports ?? {}, lieu, meteo, sauvegardeLe };
+  return { arbres, faits, journal, taches, plantes: plantes ?? [], offsets: offsets ?? {}, reports: reports ?? {}, lieu, meteo, sauvegardeLe, nuageLe, fichesLe, nbAttente: synchro.filter((x) => x.attente).length };
 }
 
 export async function ecrire(store, ...objets) {
-  const tx = (await ouvrir).transaction(store, 'readwrite');
-  objets.forEach((o) => tx.store.put(o));
+  const tx = (await ouvrir).transaction([store, 'synchro'], 'readwrite');
+  for (const o of objets) {
+    tx.objectStore(store).put(o);
+    await marquer(tx, store, o.id);
+  }
   await tx.done;
 }
 export async function effacer(store, ...ids) {
-  const tx = (await ouvrir).transaction(store, 'readwrite');
-  ids.forEach((i) => tx.store.delete(i));
+  const tx = (await ouvrir).transaction([store, 'synchro'], 'readwrite');
+  for (const i of ids) {
+    tx.objectStore(store).delete(i);
+    await marquer(tx, store, i);
+  }
   await tx.done;
 }
-export const regler = async (cle, valeur) => (await ouvrir).put('kv', valeur, cle);
+export async function regler(cle, valeur) {
+  const tx = (await ouvrir).transaction(['kv', 'synchro'], 'readwrite');
+  tx.objectStore('kv').put(valeur, cle);
+  if (REGLAGES.includes(cle)) await marquer(tx, 'kv', cle);
+  await tx.done;
+}
+export const lireCle = async (cle) => (await ouvrir).get('kv', cle);
+
+// --- Échanges avec la copie en ligne (nuage.js) ---
+const idLocal = (store, id) => (store === 'arbres' ? Number(id) : id);
+
+// Base en ligne encore vide : cet appareil envoie tout.
+export async function toutEnvoyer() {
+  const tx = (await ouvrir).transaction([...STORES, 'kv', 'synchro'], 'readwrite');
+  for (const s of STORES) for (const id of await tx.objectStore(s).getAllKeys()) await marquer(tx, s, id);
+  for (const k of REGLAGES) if ((await tx.objectStore('kv').get(k)) !== undefined) await marquer(tx, 'kv', k);
+  tx.objectStore('kv').put('1970-01-02T00:00:00Z', 'nuageCurseur');
+  await tx.done;
+}
+
+export async function enAttente() {
+  const db = await ouvrir;
+  const L = (await db.getAll('synchro')).filter((x) => x.attente);
+  return Promise.all(L.map(async (x) => ({ ...x, objet: await db.get(x.store, x.id) })));
+}
+
+// Un changement fait pendant l'envoi a un autre numéro : il reste en attente.
+export async function envoyes(lot, versions) {
+  const tx = (await ouvrir).transaction('synchro', 'readwrite');
+  for (const { cle, store, id, attente } of lot) {
+    const x = await tx.store.get(cle);
+    if (!versions.has(cle)) continue;
+    await tx.store.put({ cle, store, id, version: versions.get(cle), ...(x.attente === attente ? {} : { attente: x.attente }) });
+  }
+  await tx.done;
+}
+
+export async function nonRecues(lignes) {
+  const deja = new Map((await (await ouvrir).getAll('synchro')).map((x) => [x.cle, x]));
+  return lignes.filter((l) => {
+    const x = deja.get(`${l.magasin}/${l.id}`);
+    return !x?.attente && x?.version !== l.modifie_le;
+  });
+}
+
+// Ce qui a été modifié ici et pas encore envoyé n'est jamais écrasé.
+export async function recevoir(lignes, curseur) {
+  const tx = (await ouvrir).transaction([...STORES, 'kv', 'synchro'], 'readwrite');
+  for (const l of lignes) {
+    const cle = `${l.magasin}/${l.id}`;
+    if ((await tx.objectStore('synchro').get(cle))?.attente) continue;
+    const id = idLocal(l.magasin, l.id);
+    const s = tx.objectStore(l.magasin);
+    if (l.supprime) s.delete(id);
+    else if (l.magasin === 'kv') s.put(l.contenu, id);
+    else s.put(l.contenu);
+    tx.objectStore('synchro').put({ cle, store: l.magasin, id, version: l.modifie_le });
+  }
+  if (curseur) tx.objectStore('kv').put(curseur, 'nuageCurseur');
+  await tx.done;
+}
+
+export async function recevoirFiches(fiches, documents, curseur) {
+  const tx = (await ouvrir).transaction(['fiches', 'kv'], 'readwrite');
+  fiches.forEach((f) => tx.objectStore('fiches').put(f));
+  tx.objectStore('kv').put(documents.map(({ titre, auteur, annee }) => ({ titre, auteur, annee })), 'documents');
+  tx.objectStore('kv').put(curseur, 'fichesCurseur');
+  await tx.done;
+}
+export const lireFiche = async (id) => (await ouvrir).get('fiches', id);
+export async function lireBiblio() {
+  const db = await ouvrir;
+  return { fiches: await db.getAll('fiches'), documents: (await db.get('kv', 'documents')) ?? [] };
+}
 
 const versDataURL = (blob) =>
   new Promise((ok, ko) => {
@@ -58,7 +167,7 @@ function versBlob(dataURL) {
 }
 
 export async function exporter() {
-  const { meteo: _m, sauvegardeLe: _s, ...d } = await toutLire();
+  const { meteo: _m, sauvegardeLe: _s, nuageLe: _n, fichesLe: _f, nbAttente: _a, ...d } = await toutLire();
   d.journal = await Promise.all(d.journal.map(async (j) => (j.photo ? { ...j, photo: await versDataURL(j.photo) } : j)));
   return JSON.stringify({ app: 'cajac-jardin', version: 1, exporteLe: new Date().toISOString(), ...d });
 }
@@ -82,11 +191,17 @@ export function lireSauvegarde(texte) {
 }
 
 export async function restaurer(d) {
-  const tx = (await ouvrir).transaction([...STORES, 'kv'], 'readwrite');
+  const tx = (await ouvrir).transaction([...STORES, 'kv', 'synchro'], 'readwrite');
   for (const s of STORES) {
+    const ids = new Set([...(await tx.objectStore(s).getAllKeys()), ...d[s].map((o) => o.id)]);
+    for (const id of ids) await marquer(tx, s, id);
     tx.objectStore(s).clear();
     d[s].forEach((o) => tx.objectStore(s).put(o));
   }
-  for (const k of ['plantes', 'offsets', 'reports', 'lieu']) if (d[k] != null) tx.objectStore('kv').put(d[k], k);
+  for (const k of REGLAGES) {
+    if (d[k] == null) continue;
+    tx.objectStore('kv').put(d[k], k);
+    await marquer(tx, 'kv', k);
+  }
   await tx.done;
 }

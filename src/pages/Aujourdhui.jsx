@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import Ciel from '../composants/Ciel.jsx';
 import Alertes from '../composants/Alertes.jsx';
@@ -13,7 +14,7 @@ const Bloc = ({ titre, n, children }) => (
 );
 
 export default function Aujourdhui() {
-  const { plan, alertes, regles, ctx, auj } = useJardin();
+  const { plan, alertes, regles, ctx, auj, nuageEtat } = useJardin();
   const par = (s) => plan.filter((p) => p.statut === s);
   const [faire, attente, interdit, fait] = ['faire', 'attente', 'interdit', 'fait'].map(par);
   const m = Number(auj.slice(5, 7));
@@ -24,6 +25,7 @@ export default function Aujourdhui() {
     <>
       <Ciel />
       <main className="page">
+        {nuageEtat.erreur && nuageEtat.erreur !== 'hors ligne' && <p className="condition" role="alert">Synchronisation impossible : {nuageEtat.erreur}. <Link to="/reglages">Réglages</Link></p>}
         <Alertes />
         {faire.length ? <section aria-label="À faire">{liste(faire)}</section> : <p className="vide">Aucune tâche ne réunit les bonnes conditions pour l'instant. Regarde ce qui attend, plus bas.</p>}
         {alertes.length > 0 && (
