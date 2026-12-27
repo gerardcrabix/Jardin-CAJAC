@@ -199,3 +199,19 @@ summary::-webkit-details-marker { display: none; }
 .ciel-texte { position: relative; }
 .ciel-reglages { position: absolute; right: calc(var(--gouttiere) - 10px); top: -10px; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; }
 .ciel-texte > p:first-of-type { padding-right: 44px; }
+
+.alertes { display: grid; gap: 10px; }
+.alerte-meteo { border-radius: 18px; padding: 4px 14px; color: #10301f; background: #e3ebef; }
+.alerte-meteo.gel, .alerte-meteo.neige { background: #d6ecff; color: #0b3559; }
+.alerte-meteo.chaud { background: #ffe2b8; color: #5a2c00; }
+.alerte-meteo .chevron { border-color: currentColor; }
+.alerte-meteo summary { padding: 8px 0; }
+.alerte-meteo summary > span:not(.chevron) { flex: 1; display: grid; }
+.alerte-meteo .temps { width: 34px; height: 34px; flex: none; }
+.alerte-meteo h3 { font-size: 1rem; margin: 4px 0; }
+.alerte-meteo ul { padding-left: 20px; display: grid; gap: 6px; padding-bottom: 12px; }
+.alerte-meteo a { color: inherit; font-size: .9rem; }
+.alerte-meteo .non li::marker { content: '✕  '; color: #a3171f; font-weight: 700; }
+.alerte-meteo .oui li::marker { content: '✓  '; color: #14603a; font-weight: 700; }
+.t-gel { stroke: #0b4f96; }
+.eviter { display: block; color: var(--rouge); font-size: .94rem; }

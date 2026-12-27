@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { resumeCibles } from '../moteur/moteur.js';
+import { joursAEviter } from '../moteur/alertes.js';
 import { Icone } from './Icone.jsx';
 import Savoir, { conseil } from './Savoir.jsx';
 
 export default function Tache({ t }) {
-  const { marquerFait, demarquer, reporter } = useJardin();
+  const { marquerFait, demarquer, reporter, ctx } = useJardin();
   const [ouvert, setOuvert] = useState(false);
   const { regle, cibles, restantes, statut } = t;
   const faites = cibles.length - restantes.length;
   const actif = statut === 'faire' || statut === 'attente';
+  const eviter = statut === 'faire' ? joursAEviter(regle, ctx) : [];
   const idd = `detail-${regle.id}`;
   return (
     <article className={`tache ${statut} ${t.urgent ? 'urgent' : ''}`}>
@@ -22,6 +24,7 @@ export default function Tache({ t }) {
           <span className="discret">{resumeCibles(restantes.length ? restantes : cibles)}</span>
           {statut === 'attente' && <span className="discret">{t.why}</span>}
           {statut === 'faire' && regle.stade && <span className="condition">À vérifier sur place : {regle.stade}</span>}
+          {eviter.length > 0 && <span className="eviter">Pas ces jours-là : {eviter.map((x) => `${x.quand} (${x.raison})`).join(' ; ')}</span>}
         </span>
         <span className="chevron" aria-hidden="true" />
       </button>

@@ -31,8 +31,8 @@ export function Contenu({ c, taille }) {
   );
 }
 
-export const Depliable = ({ tete, children }) => (
-  <details className="depliable">
+export const Depliable = ({ tete, ouvert, children }) => (
+  <details className="depliable" open={ouvert}>
     <summary>{tete}<span className="chevron" aria-hidden="true" /></summary>
     {children}
   </details>

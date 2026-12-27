@@ -13,6 +13,8 @@ const DESSINS = {
   brouillard: <><Nuage y={-5} /><path className="t-trait" d="M7 23h18M10 27.500h12" /></>,
   pluie: <><Nuage y={-5} sombre /><path className="t-goutte" d="M11 23l-1.500 5M16.500 23l-1.500 5M22 23l-1.500 5" /></>,
   neige: <><Nuage y={-5} /><path className="t-flocon" d="M10.500 24.500h.01M16 27.500h.01M21.500 24.500h.01" /></>,
+  gel: <path className="t-gel" d="M16 4v24M5.600 10l20.800 12M26.400 10L5.600 22M13 6l3 3 3-3M13 26l3-3 3 3M6 14l4-1.500L9 8.500M26 18l-4 1.500 1 4M6 18l4 1.500-1 4M26 14l-4-1.500 1-4" />,
+  vent: <path className="t-trait" d="M4 12h14a4 4 0 1 0-4-4M4 17h20a4 4 0 1 1-4 4M4 22h9a3 3 0 1 1-3 3" />,
   orage: <><Nuage y={-5} sombre /><path className="t-eclair" d="M17 18l-5 7h3.500L14 31l6-8h-3.500z" /></>,
 };
 export default function Temps({ nom }) {

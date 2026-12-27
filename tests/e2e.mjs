@@ -43,10 +43,13 @@ try {
   const carte = (t) => p.locator('article.tache', { hasText: t });
   await p.getByText('Gel prévu mer. 30 déc.').waitFor();
   assert.equal(await p.getByText('Rentrer les agrumes en véranda').isVisible(), false);
-  assert.deepEqual(await p.locator('.temps').evaluateAll((L) => L.map((x) => x.dataset.temps)), ['nuage', 'soleil', 'eclaircies', 'brouillard', 'neige', 'pluie', 'orage', 'pluie', 'nuage', 'soleil']);
+  assert.deepEqual(await p.locator('.previsions .temps').evaluateAll((L) => L.map((x) => x.dataset.temps)), ['nuage', 'soleil', 'eclaircies', 'brouillard', 'neige', 'pluie', 'orage', 'pluie', 'nuage', 'soleil']);
   const [rq] = await Promise.all([p.waitForRequest(/open-meteo/), p.getByRole('button', { name: 'Actualiser' }).click()]);
   assert.ok(rq);
   await p.getByText('Météo reçue à 10:00').waitFor();
+  await p.getByText("Gel, jusqu'à −3 °C").waitFor();
+  await p.getByText('Ne taille aucun arbre.').waitFor();
+  await p.getByText(/^Pas ces jours-là : du mer\. 30 déc\. au ven\. 1 janv\. \(gel\)/).first().waitFor();
   await sansDebord(p, 'accueil');
   await cap(p, 'accueil');
 
@@ -73,7 +76,7 @@ try {
   await p.getByText('Déjà fait').click();
   await kiwi.locator('.tache-tete').click();
   await kiwi.getByRole('checkbox').click();
-  await p.locator('main > section').first().getByText("Taille d'hiver du kiwi").waitFor();
+  await p.getByRole('region', { name: 'À faire', exact: true }).getByText("Taille d'hiver du kiwi").waitFor();
 
   await p.getByRole('link', { name: 'Calendrier' }).click();
   await p.getByRole('button', { name: /^avril/ }).click();
@@ -133,6 +136,8 @@ try {
   await sansBulle();
   await sansDebord(p, 'conseils');
   await cap(p, 'conseils');
+  await p.goto(`${URL_APP}#/conseils?id=N432`);
+  await p.getByText(/^Un sol gorgé d'eau gèle/).waitFor();
   await p.getByRole('link', { name: 'Documents' }).click();
   await p.getByText('Jean-Yves Prat et Denis Retournard').waitFor();
   await sansDebord(p, 'documents');

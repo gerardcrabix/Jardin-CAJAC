@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
 import { readFileSync } from 'node:fs';
 import { assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi } from '../src/moteur/fiches.js';
+import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
 import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
@@ -53,6 +54,45 @@ test('météo : un pictogramme pour chaque code WMO', () => {
   const attendu = { 0: 'soleil', 2: 'eclaircies', 3: 'nuage', 45: 'brouillard', 51: 'pluie', 63: 'pluie', 75: 'neige', 81: 'pluie', 86: 'neige', 95: 'orage' };
   for (const [c, p] of Object.entries(attendu)) assert.equal(picto(Number(c)), p, c);
   assert.equal(picto(null), null);
+});
+
+test('alertes : gel, pluie, chaleur, vent', () => {
+  const plantes = [...PLANTES_INITIALES, ...PLANTES_AJOUTEES];
+  const al = (auj, f, plus) => alertesMeteo(ctx(auj, { plantes, jours: serie(auj, 16, f), ...plus }));
+  const un = (L, t) => L.find((x) => x.type === t);
+  const dit = (L, re) => L.some((c) => re.test(c.texte));
+
+  const g = al('2026-12-27', (i) => ({ tmin: i === 3 || i === 4 ? -5 : 4, tmax: 8, pluie: 0 }));
+  assert.deepEqual(g.map((x) => x.type), ['gel']);
+  assert.equal(g[0].quand, 'mer. 30 déc. et jeu. 31 déc.');
+  assert.ok(dit(g[0].eviter, /taille/) && dit(g[0].eviter, /pulv/) && dit(g[0].faire, /figuier/) && dit(g[0].faire, /véranda/));
+  assert.ok(!dit(g[0].faire, /fleur|tomates/));
+  assert.ok(dit(un(al('2027-03-20', { tmin: -1, tmax: 9, pluie: 0 }), 'gel').faire, /fleur/));
+  assert.ok(!dit(un(al('2026-12-27', { tmin: -6, tmax: 2, pluie: 0 }, { arbres: [], plantes: [] }), 'gel').faire, /agrumes|figuier/));
+
+  const c = al('2027-07-10', (i) => ({ tmin: 18, tmax: i < 3 ? 34 : 25, pluie: 0 }));
+  assert.deepEqual(c.map((x) => x.type), ['chaud']);
+  assert.ok(dit(c[0].faire, /Arrose au pied/) && dit(c[0].eviter, /taille/));
+  assert.equal(c[0].quand, "jusqu'au lun. 12 juil.");
+
+  const p = al('2027-05-10', (i) => ({ tmin: 9, tmax: 16, pluie: i === 1 ? 25 : 0 }));
+  assert.deepEqual(p.map((x) => x.type), ['pluie']);
+  assert.ok(dit(p[0].eviter, /pulvérisation/) && dit(p[0].eviter, /argileuse/));
+  assert.equal(un(al('2027-05-10', { tmin: 9, tmax: 16, pluie: 0, vent: 60 }), 'vent').quand, "jusqu'au dim. 16 mai");
+  assert.deepEqual(al('2027-05-10', { tmin: 9, tmax: 20, pluie: 0 }), []);
+  assert.deepEqual(alertesMeteo(ctx('2027-05-10', { plantes, jours: [] })), []);
+
+  // Chaque source citée existe.
+  const tout = [...g, ...c, ...p].flatMap((x) => [...x.eviter, ...x.faire]).filter((x) => x.src);
+  for (const x of tout) assert.ok(FICHES.some((f) => f.id === x.src), x.src);
+});
+
+test('jours à éviter sur une tâche', () => {
+  const r = (id) => REGLES.find((x) => x.id === id);
+  const k = ctx('2026-12-27', { jours: serie('2026-12-27', 16, (i) => ({ tmin: i === 2 ? -3 : 4, tmax: 9, pluie: i === 5 ? 6 : 0 })) });
+  assert.deepEqual(joursAEviter(r('R50'), k).map((x) => [x.raison, x.quand]), [['gel', 'mar. 29 déc.']]);
+  assert.deepEqual(joursAEviter(r('R140'), k).map((x) => x.raison), ['gel', 'pluie', 'pluie le lendemain']);
+  assert.deepEqual(joursAEviter(r('R70'), k), []);
 });
 
 test('recherche : mots, filtres et ordre', () => {

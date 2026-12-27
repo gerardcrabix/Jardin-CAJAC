@@ -1,5 +1,6 @@
 import { useJardin } from '../Jardin.jsx';
 import Ciel from '../composants/Ciel.jsx';
+import Alertes from '../composants/Alertes.jsx';
 import Tache, { Parasite } from '../composants/Tache.jsx';
 import { ciblesDe } from '../moteur/moteur.js';
 import { MOIS } from '../moteur/dates.js';
@@ -23,6 +24,7 @@ export default function Aujourdhui() {
     <>
       <Ciel />
       <main className="page">
+        <Alertes />
         {faire.length ? <section aria-label="À faire">{liste(faire)}</section> : <p className="vide">Aucune tâche ne réunit les bonnes conditions pour l'instant. Regarde ce qui attend, plus bas.</p>}
         {alertes.length > 0 && (
           <section>

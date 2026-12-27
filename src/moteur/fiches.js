@@ -46,10 +46,11 @@ export const estAMoi = (f, miennes) => f.cles.some((k) => miennes.has(k));
 
 // Mots cherchés d'abord dans le titre, le geste et la plante, puis dans le
 // texte. À égalité : les plantes du jardin, puis le mois en cours.
-export function chercher(fiches, { q = '', geste, plante, mois, doc }, { miennes, moisActuel }) {
+export function chercher(fiches, { q = '', geste, plante, mois, doc, id }, { miennes, moisActuel }) {
   const R = mots(q).filter((m) => m.length > 2 || /\d/.test(m) || mots(q).length === 1).map(radical);
   const trouve = [];
   for (const f of fiches) {
+    if (id && f.id !== id) continue;
     if (geste && f.geste !== geste) continue;
     if (plante && !f.cles.includes(plante)) continue;
     if (mois && !f.mois.includes(mois)) continue;
