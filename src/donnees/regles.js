@@ -77,6 +77,10 @@ export const REGLES = [
   {id:"W33",titre:"Récolter le poivre",especes:["Poivrier de Sichuan","Poivrier Timut"],mois:[9,10],stade:"baies mûres, pied de 3 à 4 ans",type:"recolte"},
   {id:"W34",titre:"Planter le palmier",especes:["Palmier"],aPlanter:true,mois:[3,4,9,10],decl:{k:"sansgel"},stade:"sol bien drainé",type:"plantation"},
   {id:"W35",titre:"Protéger le palmier du gel",especes:["Palmier"],mois:[11,12,1,2],decl:{k:"tmin_le",v:-5,h:6},type:"abri"},
+  // jardin : tâche pour tout le jardin, sans plante.
+  {id:"W40",titre:"Fermer les cuves contre le moustique tigre",jardin:"Cuves et gouttières",mois:[3,4],type:"soin"},
+  {id:"W41",titre:"Vider les eaux stagnantes",jardin:"Soucoupes, seaux, bâches, cuves",mois:[4,5,6,7,8,9,10,11],type:"soin",rythme:7},
+  {id:"W42",titre:"Chercher les petits nids de frelon asiatique",jardin:"Abri, avant-toits, buissons",mois:[4,5,6],type:"soin",rythme:14},
 ];
 
 // f : fiches ouvertes par la ligne, choisies à la main.
@@ -106,7 +110,9 @@ export const TRAVAUX = {
     {t:"Pièges à phéromone pour le carpocapse",f:["N391"]},
     {t:"Premier éclaircissage : pêchers, abricotiers (fin avril)",f:["R52N"]},
     {t:"Pelouse : reprendre la tonte, haute",f:["W05"]},
-    {t:"Haies : ne pas tailler, les oiseaux nichent",f:["W23"]}
+    {t:"Haies : ne pas tailler, les oiseaux nichent",f:["W23"]},
+    {t:"Moustique tigre : cuves fermées, eaux vidées",f:["W40","W41","P21"]},
+    {t:"Frelon asiatique : chercher les petits nids",f:["W42","P22"]}
   ],
   "5": [
     {t:"Légumes d'été après la mi-mai, sol à 18 °C",f:["R130"]},
@@ -118,19 +124,22 @@ export const TRAVAUX = {
     {t:"Éclaircissage des pommiers",f:["R52","N305"]},
     {t:"Pincements des palissés",f:["R51","N303"]},
     {t:"Ensachage des fruits",f:["N05"]},
-    {t:"Arrosage des arbres de moins de 3 ans",f:["R57","N176","N471"]}
+    {t:"Arrosage des arbres de moins de 3 ans",f:["R57","N176","N471"]},
+    {t:"Moustique tigre et frelon : contrôle chaque semaine",f:["W41","W42"]}
   ],
   "7": [
     {t:"Taille après récolte : cerisiers, abricotiers",f:["R40","R20","N371"]},
     {t:"Taille d'été du kiwi",f:["N06"]},
     {t:"Arrosage selon pluie",f:["N78","N77"]},
-    {t:"Paillage épais anti-sécheresse",f:["N90"]}
+    {t:"Paillage épais anti-sécheresse",f:["N90"]},
+    {t:"Moustique tigre : vider les eaux stagnantes",f:["W41"]}
   ],
   "8": [
     {t:"Taille après récolte : pruniers",f:["R30","N371"]},
     {t:"Deuxième taille d'été du kiwi",f:["N06"]},
     {t:"Arrosage selon pluie",f:["N78","N77"]},
-    {t:"Repiquage des stolons de fraisiers",f:["M11","N352","N164"]}
+    {t:"Repiquage des stolons de fraisiers",f:["M11","N352","N164"]},
+    {t:"Moustique tigre : vider les eaux stagnantes",f:["W41"]}
   ],
   "9": [
     {t:"Gourmands du noyer",f:["R80"]},

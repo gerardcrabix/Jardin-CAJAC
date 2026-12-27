@@ -34,6 +34,7 @@ export function normaliserEspece(saisie, connues) {
 }
 
 export function ciblesDe(regle, { arbres, plantes, auj }) {
+  if (regle.jardin) return [{ cle: 'jardin', label: regle.jardin }];
   const annee = Number(auj.slice(0, 4));
   if (regle.perso && !regle.arbreId) return [{ cle: 'jardin', label: 'Jardin' }];
   // La règle « Agrumes » ou « Buis » vise aussi les arbres saisis un par un.

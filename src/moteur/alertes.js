@@ -114,6 +114,7 @@ export function alertesMeteo(ctx) {
     [pousse, "N'arrose pas la pleine terre."],
   ], [
     [ai('Agrumes'), "Pots : vide les soucoupes. Vérifie quand même la terre au doigt, la pluie ne suffit pas toujours.", 'N39'],
+    [pousse, 'Après la pluie, vide seaux, soucoupes et bâches : le moustique tigre y pond.', 'W41'],
     [ai('Kaki') && kaki, 'Cueille les kakis bien orange avant la pluie.', 'N423'],
   ]);
   // Ordre ci-dessus : de la plus grave à la plus courante.

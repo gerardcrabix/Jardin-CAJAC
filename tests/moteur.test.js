@@ -19,12 +19,12 @@ const de = (plan, id) => plan.find((p) => p.regle.id === id);
 test('données : reprise complète et cohérente', () => {
   assert.equal(ARBRES_INITIAUX.length, 42);
   assert.equal(new Set(ARBRES_INITIAUX.map((a) => a.id)).size, 42);
-  assert.equal(REGLES.length, 63);
-  assert.equal(new Set(REGLES.map((r) => r.id)).size, 63);
-  assert.equal(PARASITES.length, 20);
+  assert.equal(REGLES.length, 66);
+  assert.equal(new Set(REGLES.map((r) => r.id)).size, 66);
+  assert.equal(PARASITES.length, 26);
   assert.equal(Object.keys(TRAVAUX).length, 12);
   for (const r of [...REGLES, ...PARASITES]) {
-    assert.ok(r.especes || r.plantes, r.id);
+    assert.ok(r.especes || r.plantes || r.jardin, r.id);
     assert.ok([...r.mois, ...(r.interdit ?? [])].every((m) => m >= 1 && m <= 12), r.id);
     assert.ok(!r.mois.some((m) => r.interdit?.includes(m)), `${r.id} : mois à la fois conseillé et interdit`);
     assert.doesNotMatch(evaluer(r.decl, serie('2026-12-27', 16), '2026-12-27').why, /inconnu|NaN|undefined/, r.id);
@@ -40,8 +40,8 @@ const CHEZ_MOI = { miennes: clesDuJardin(ARBRES_INITIAUX, [...PLANTES_INITIALES,
 const cherche = (f) => chercher(FICHES, f, CHEZ_MOI);
 
 test('bibliothèque : fiches complètes, sans chemin privé', () => {
-  assert.equal(FICHES.length, 1051);
-  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1051);
+  assert.equal(FICHES.length, 1060);
+  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1060);
   for (const f of FICHES) {
     assert.ok(f.titre && f.geste && f.methode && f.sources.length, f.id);
     for (const s of f.sources) assert.ok(documents[s.doc]?.titre === s.titre && s.page && s.resume, f.id);
@@ -125,9 +125,19 @@ test('buis et haies : une seule cible, nids respectés, pages web signalées', (
   assert.equal(de(plan('2027-05-25'), 'W20').statut, 'interdit');
   assert.equal(de(plan('2027-08-10'), 'W20').statut, 'attente');
   assert.equal(de(plan('2027-08-20'), 'W20').statut, 'faire');
-  const web = FICHES.filter((f) => f.id.startsWith('W'));
-  assert.equal(web.length, 21);
+  const web = FICHES.filter((f) => f.id.startsWith('W') || f.id > 'P20' && f.id < 'P27');
+  assert.equal(web.length, 30);
   for (const f of web) assert.ok(f.sources.every((s) => s.url?.startsWith('https://')) && /pas de tes livres/.test(f.limites), f.id);
+});
+
+test('insectes récents : tout le jardin, palmier, rythme', () => {
+  const s = (auj, o) => surveiller(PARASITES, ctx(auj, o)).map((x) => x.p.id);
+  assert.ok(['P21', 'P22', 'P25', 'P26'].every((i) => s('2027-07-10').includes(i)) && !s('2027-07-10').includes('P23'));
+  assert.ok(s('2027-07-10', { arbres: POTS_AJOUTES }).includes('P23'));
+  assert.ok(!s('2027-01-10').some((i) => i > 'P20'));
+  const faits = [{ regleId: 'W41', cle: 'jardin', date: '2027-07-05' }];
+  assert.equal(de(planifier(REGLES, ctx('2027-07-10', { faits })), 'W41').statut, 'fait');
+  assert.equal(de(planifier(REGLES, ctx('2027-07-13', { faits })), 'W41').statut, 'faire');
 });
 
 test('agrumes en pot et arbres à planter', () => {

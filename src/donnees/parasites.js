@@ -21,4 +21,11 @@ export const PARASITES = [
   {id:"P18",nom:"Otiorhynque",type:"insecte",plantes:["Rhododendrons","Camelias"],mois:[5,6,7,8]},
   {id:"P19",nom:"Chlorose (sol calcaire)",type:"carence",plantes:["Rhododendrons","Camelias","Myrtillier","Hortensias"],mois:[4,5,6,7,8]},
   {id:"P20",fond:true,nom:"Gommose",type:"physiologique",especes:["Cerisier","Prunier","Abricotier","Pêcher"],mois:[1,2,3,4,5,6,7,8,9,10,11,12]},
+  // Insectes arrivés récemment. jardin : pas liés à une plante.
+  {id:"P21",nom:"Moustique tigre",type:"insecte",jardin:"Cuves, soucoupes, gouttières",mois:[4,5,6,7,8,9,10,11]},
+  {id:"P22",nom:"Frelon asiatique",type:"insecte",jardin:"Abris, avant-toits, haies",mois:[2,3,4,5,6,7,8,9,10,11]},
+  {id:"P23",nom:"Papillon palmivore",type:"insecte",especes:["Palmier"],mois:[4,5,6,7,8,9,10]},
+  {id:"P24",nom:"Charançon rouge du palmier",type:"insecte",especes:["Palmier"],mois:[2,3,4,5,6,7,8,9,10,11]},
+  {id:"P25",nom:"Punaise diabolique",type:"insecte",especes:["Pommier","Poirier","Pêcher","Abricotier","Cerisier","Prunier"],mois:[5,6,7,8,9,10]},
+  {id:"P26",nom:"Scarabée japonais",type:"insecte",jardin:"Vigne, fruitiers, pelouse",mois:[6,7,8,9]},
 ];

@@ -182,7 +182,7 @@ try {
   await b.getByText('« mot du livre »').waitFor();
   if (process.env.CAPTURES) await b.screenshot({ path: `${process.env.CAPTURES}/fiche-detaillee.png` });
   await aller(b, 'conseils');
-  await b.getByText('1051 conseils', { exact: true }).waitFor();
+  await b.getByText('1060 conseils', { exact: true }).waitFor();
   await aller(b, 'journal');
   await b.getByText('pendant la panne').waitFor();
 

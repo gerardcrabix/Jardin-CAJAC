@@ -139,7 +139,7 @@ try {
   await p.locator('#c-plante').waitFor();
   assert.equal(await p.locator('#c-plante').inputValue(), 'pommier');
   await p.getByRole('button', { name: 'Tout effacer' }).click();
-  await p.getByText('1051 conseils', { exact: true }).waitFor();
+  await p.getByText('1060 conseils', { exact: true }).waitFor();
   await p.locator('#c-q').fill('bouture figuier');
   await p.locator('.depliable > summary', { hasText: "Figuier : bouture à crossette d'hiver" }).click();
   await p.locator('.depliable[open] .sources > summary').click();
@@ -232,6 +232,14 @@ try {
   await v3.getByRole('link', { name: 'Pommier Témoin' }).click();
   await v3.getByRole('button', { name: 'Remettre dans le jardin' }).click();
   await v3.getByText('Son année').waitFor();
+  // Insectes récents, avec leurs liens
+  await v3.goto(`${URL_APP}#/calendrier`);
+  await v3.getByRole('button', { name: /^juillet/ }).click();
+  await v3.getByText('Vider les eaux stagnantes').first().waitFor();
+  await v3.locator('details.parasite', { hasText: 'Moustique tigre' }).locator('summary').first().click();
+  await v3.getByText(/Bacillus thuringiensis israelensis/).first().waitFor();
+  await sansDebord(v3, 'insectes');
+  await cap(v3, 'insectes');
   // Version 5 déjà installée : le palmier passe de « à planter » à planté.
   const { p: v5 } = await ouvrir();
   await v5.route('**/ancienne', (r) => r.fulfill({ contentType: 'text/html', body: 'x' }));
