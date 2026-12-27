@@ -6,7 +6,8 @@ import { ciblesDe, resumeCibles } from '../moteur/moteur.js';
 import { MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Parasite } from '../composants/Tache.jsx';
 import { Icone } from '../composants/Icone.jsx';
-import Savoir from '../composants/Savoir.jsx';
+import Savoir, { Depliable } from '../composants/Savoir.jsx';
+import LienConseils from '../composants/LienConseils.jsx';
 import * as base from '../donnees/base.js';
 
 const Entete = ({ r, c }) => (
@@ -17,12 +18,6 @@ const Entete = ({ r, c }) => (
       <span className="discret">{resumeCibles(c)}{r.stade && ` · ${r.stade}`}</span>
     </span>
   </>
-);
-const Depliable = ({ tete, children }) => (
-  <details className="depliable">
-    <summary>{tete}<span className="chevron" aria-hidden="true" /></summary>
-    {children}
-  </details>
 );
 
 function AjouterTache({ mois }) {
@@ -73,6 +68,7 @@ export default function Calendrier() {
         ))}
       </div>
       <h2 className="mois">{MOIS[m - 1]}</h2>
+      <LienConseils filtre={{ mois: m }} suite={`${/^[ao]/.test(MOIS[m - 1]) ? "d'" : 'de '}${MOIS[m - 1]}`} />
       <section>
         <ul className="liste">
           {faire.map(({ r, c }) => (

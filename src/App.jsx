@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { FournisseurJardin } from './Jardin.jsx';
@@ -11,12 +11,15 @@ import EditerArbre from './pages/EditerArbre.jsx';
 import Journal from './pages/Journal.jsx';
 import Reglages from './pages/Reglages.jsx';
 
+const Conseils = lazy(() => import('./pages/Conseils.jsx'));
+const Documents = lazy(() => import('./pages/Documents.jsx'));
+
 const ONGLETS = [
   ['/', 'soleil', "Aujourd'hui"],
   ['/calendrier', 'calendrier', 'Calendrier'],
   ['/arbres', 'arbre', 'Arbres'],
+  ['/conseils', 'livre', 'Conseils'],
   ['/journal', 'carnet', 'Journal'],
-  ['/reglages', 'reglages', 'Réglages'],
 ];
 
 function HautDePage() {
@@ -53,6 +56,7 @@ export default function App() {
       <MiseAJour />
       <FournisseurJardin>
         <HautDePage />
+        <Suspense fallback={<main className="page" aria-busy="true"><p>Ouverture des conseils…</p></main>}>
         <Routes>
           <Route path="/" element={<Aujourdhui />} />
           <Route path="/calendrier" element={<Calendrier />} />
@@ -60,10 +64,13 @@ export default function App() {
           <Route path="/arbres/nouveau" element={<EditerArbre />} />
           <Route path="/arbres/:id" element={<Arbre />} />
           <Route path="/arbres/:id/modifier" element={<EditerArbre />} />
+          <Route path="/conseils" element={<Conseils />} />
+          <Route path="/conseils/documents" element={<Documents />} />
           <Route path="/journal" element={<Journal />} />
           <Route path="/reglages" element={<Reglages />} />
           <Route path="*" element={<Aujourdhui />} />
         </Routes>
+        </Suspense>
         <nav className="onglets" aria-label="Sections">
           {ONGLETS.map(([to, icone, nom]) => (
             <NavLink key={to} to={to} end={to === '/'}>

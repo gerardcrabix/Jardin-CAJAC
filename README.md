@@ -28,9 +28,11 @@ Elle remplace l'artifact Claude « Jardin Sannois ».
 - La météo vient directement d'[Open-Meteo](https://open-meteo.com/), sans
   clé ni compte, pour un usage non commercial.
 - `src/donnees/conseils.json` contient la méthode, les désaccords entre
-  auteurs et les sources (titre, page, résumé) de chaque conseil, tirés de
-  onze documents. Un conseil absent des livres est signalé comme tel dans
-  l'app. Les seuils météo sont, sauf mention, des choix de l'app.
+  auteurs et les sources (titre, page, résumé) des conseils du plan.
+- `src/donnees/fiches.json` est la bibliothèque de l'onglet Conseils (1 030
+  conseils, 153 documents). Elle est produite par
+  `node outils/importer-conseils.mjs conseils-sources.json`, qui retire les
+  liens privés. Les seuils météo sont, sauf mention, des choix de l'app.
 
 ## Développement
 

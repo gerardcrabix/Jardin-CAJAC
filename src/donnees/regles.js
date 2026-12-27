@@ -138,7 +138,7 @@ export const TRAVAUX = {
 export const MULTIPLICATION = [
   {id:"M01",t:"Semis au chaud",m:[2,3,4],p:"Tomates, basilic",c:"Intérieur ≥ 18 °C"},
   {id:"M02",t:"Semis en pleine terre",m:[5,6],p:"Courgettes, potimarron",c:"Sol à 21 °C pendant 3 à 4 jours"},
-  {id:"M03",t:"Semis d'hiver en bouteille (winter sowing)",m:[12,1,2,3],p:"Vivaces et aromatiques rustiques : sauge, ciboulette, thym ; fleurs rustiques",c:"Bouteille coupée percée, terreau humide, dehors au froid ; ouvrir quand Tmin > 5 °C durable"},
+  {id:"M03",t:"Semis d'hiver en bouteille (winter sowing)",m:[12,1,2,3],p:"Vivaces et aromatiques rustiques : sauge, ciboulette, thym ; fleurs rustiques",c:"Bouteille coupée et percée, terreau humide. Dehors au froid : essai, pas dans tes livres"},
   {id:"M04",t:"Semis précoces en bouteille ou mini-serre",m:[2,3],p:"Tomates, basilic (à l'intérieur, lumineux), salades, pois (dehors sous bouteille)",c:"Bouteille = cloche : la retirer le jour si Tmax > 15 °C"},
   {id:"M05",t:"Stratifier des noyaux",m:[11,12,1,2],p:"Pêche de vigne, abricot, amande",c:"Sable humide au froid, semis au printemps"},
   {id:"M06",t:"Boutures de bois sec",m:[11,12,1,2,3],p:"Cassissiers, groseilliers, figuier, rosiers",c:"Feuilles tombées ; rameau de l'année de 20 cm, bois de 2 ans pour le figuier"},
@@ -146,7 +146,7 @@ export const MULTIPLICATION = [
   {id:"M08",t:"Boutures herbacées",m:[4,5,6],p:"Menthe, basilic dans l'eau",c:""},
   {id:"M09",t:"Marcottage par couchage",m:[11,12,3],p:"Rhododendrons, camélias, cassis, groseilliers, kiwi, figuier",c:"Rameau souple, proche du sol"},
   {id:"M10",t:"Drageons",m:[10,11],p:"Framboisiers, amélanchier",c:"Séparer avec racines"},
-  {id:"M11",t:"Stolons",m:[7,8],p:"Fraisiers",c:"Les plus vigoureux"},
+  {id:"M11",t:"Stolons",m:[6,7,8,9],p:"Fraisiers",c:"Les plus vigoureux"},
   {id:"M12",t:"Division de souche",m:[11,2,3],p:"Rhubarbe, ciboulette, menthe, estragon",c:"Hors gel"},
   {id:"M13",t:"Greffe en fente",m:[3,4],p:"Pommiers, poiriers, pruniers",c:"Greffon au repos, porte-greffe en début de sève"},
   {id:"M14",t:"Greffe en écusson à œil dormant",m:[7,8,9],p:"Fruits à noyau, pépins, rosiers",c:"Écorce qui se décolle"},

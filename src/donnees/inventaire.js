@@ -65,6 +65,19 @@ export const PLANTES_INITIALES = [
   "Camelias",
   "Myrtillier"
 ];
+// Ajoutées en décembre 2026 d'après l'inventaire du jardin.
+export const PLANTES_AJOUTEES = [
+  "Vigne",
+  "Rhubarbe",
+  "Thym",
+  "Romarin",
+  "Verveine citronnelle",
+  "Menthe",
+  "Sauge",
+  "Estragon",
+  "Ciboulette",
+  "Mélisse"
+];
 
 // Tâches déjà cochées dans l'ancienne app (la dernière date de chacune).
 export const FAITS_INITIAUX = [

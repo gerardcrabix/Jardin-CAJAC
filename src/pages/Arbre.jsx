@@ -6,6 +6,8 @@ import { age, ciblesDe, famille, nomCourt } from '../moteur/moteur.js';
 import { dateCourte, MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Silhouette } from '../composants/Icone.jsx';
 import { Parasite } from '../composants/Tache.jsx';
+import LienConseils from '../composants/LienConseils.jsx';
+import { cleDe } from '../moteur/fiches.js';
 import { Entree, SaisieJournal } from '../composants/Carnet.jsx';
 
 function Question({ a, regles }) {
@@ -65,6 +67,7 @@ export default function Arbre() {
           <p className="discret">n° {a.id}, {a.zone}, {a.position}. Forme : {a.forme}. {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
         </div>
       </header>
+      <LienConseils filtre={{ plante: cleDe(a.espece) }} suite={`pour : ${nomCourt(a.espece).toLowerCase()}`} />
       {now.length > 0 && <section><h2>En ce moment</h2><ul className="liste simple">{now.map((t) => <li key={t.regle.id}><Link to="/">{t.regle.titre}</Link>{t.quand && ` : ${t.quand.toLowerCase()}`}</li>)}</ul></section>}
       <section>
         <h2>Son année</h2>

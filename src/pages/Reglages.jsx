@@ -1,9 +1,9 @@
 /* global __VERSION_BUILD__ */
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
-import { PLANTES_INITIALES } from '../donnees/inventaire.js';
+import { PLANTES_AJOUTEES, PLANTES_INITIALES } from '../donnees/inventaire.js';
 import { dateLongue, ecartJours, iso } from '../moteur/dates.js';
-import { DOCUMENTS } from '../composants/Savoir.jsx';
 import * as base from '../donnees/base.js';
 
 const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
@@ -60,7 +60,7 @@ export default function Reglages() {
         <h2>Mes autres plantes</h2>
         <p>Décoche ce que tu n'as pas : les conseils correspondants disparaissent.</p>
         <div className="coches">
-          {PLANTES_INITIALES.map((p) => (
+          {[...PLANTES_INITIALES, ...PLANTES_AJOUTEES].map((p) => (
             <label key={p} className="coche"><input type="checkbox" checked={plantes.includes(p)} onChange={(e) => agir(() => base.regler('plantes', e.target.checked ? [...plantes, p] : plantes.filter((x) => x !== p)))} /><span>{p}</span></label>
           ))}
         </div>
@@ -81,8 +81,8 @@ export default function Reglages() {
       </section>
       <section>
         <h2>D'où viennent les conseils</h2>
-        <p>De tes documents, relus par Claude en décembre 2026. Chaque conseil cite son passage, ou dit qu'il n'y figure pas. Les seuils météo sont pour la plupart des choix de l'app.</p>
-        <ul className="liste simple">{DOCUMENTS.map((d) => <li key={d.titre}><cite>{d.titre}</cite><span className="discret">{d.auteur}. {d.annee_ou_numero}</span></li>)}</ul>
+        <p>De tes documents, relus par Claude en décembre 2026. Chaque conseil cite ses passages. Les seuils météo sont pour la plupart des choix de l'app.</p>
+        <Link to="/conseils/documents" className="bouton">Voir les documents</Link>
       </section>
       <p className="discret">Version du {new Date(__VERSION_BUILD__).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}</p>
     </main>

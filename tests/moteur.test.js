@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
 import { readFileSync } from 'node:fs';
+import { assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi } from '../src/moteur/fiches.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
-import { ARBRES_INITIAUX, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
+import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
 import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
 import { lireReponse, urlMeteo } from '../src/moteur/meteo.js';
 import { ajouterJours, ecartJours } from '../src/moteur/dates.js';
@@ -29,7 +30,45 @@ test('données : reprise complète et cohérente', () => {
   }
 });
 
-const { documents, conseils } = JSON.parse(readFileSync(new URL('../src/donnees/conseils.json', import.meta.url), 'utf8'));
+const lire = (f) => JSON.parse(readFileSync(new URL(`../src/donnees/${f}`, import.meta.url), 'utf8'));
+const { conseils } = lire('conseils.json');
+const biblio = lire('fiches.json');
+const { documents } = biblio;
+const FICHES = assembler(biblio, conseils);
+const CHEZ_MOI = { miennes: clesDuJardin(ARBRES_INITIAUX, [...PLANTES_INITIALES, ...PLANTES_AJOUTEES]), moisActuel: 12 };
+const cherche = (f) => chercher(FICHES, f, CHEZ_MOI);
+
+test('bibliothèque : fiches complètes, sans chemin privé', () => {
+  assert.equal(FICHES.length, 1030);
+  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1030);
+  for (const f of FICHES) {
+    assert.ok(f.titre && f.geste && f.methode && f.sources.length, f.id);
+    for (const s of f.sources) assert.ok(documents[s.doc]?.titre === s.titre && s.page && s.resume, f.id);
+  }
+  assert.doesNotMatch(JSON.stringify([biblio, conseils]), /file:|DataZ|CAJACX|\.pdf|undefined/);
+  assert.equal(documents.filter((_, i) => !cherche({ doc: i }).length).length, 0);
+});
+
+test('recherche : mots, filtres et ordre', () => {
+  const r = cherche({ q: 'bouture figuier' });
+  assert.ok(r.length >= 4 && r.slice(0, 4).every((f) => f.cles.includes('figuier')));
+  assert.deepEqual(cherche({ q: 'BOUTURAGE figuiers' }).map((f) => f.id), r.map((f) => f.id));
+  assert.equal(cherche({ mois: 12 }).length, 112);
+  assert.ok(cherche({ geste: 'Greffe', plante: 'pommier' }).every((f) => f.geste === 'Greffe' && f.cles.includes('pommier')));
+  assert.equal(cherche({ q: 'zzzz' }).length, 0);
+  const tout = cherche({});
+  assert.ok(estAMoi(tout[0], CHEZ_MOI.miennes) && tout[0].mois.includes(12));
+  assert.ok(!estAMoi(tout.at(-1), CHEZ_MOI.miennes));
+  assert.equal(cleDe('Rosiers'), cleDe('Rosier grimpant'));
+  assert.equal(cleDe('Kaki (plaqueminier)'), cleDe('Plaqueminier (kaki)'));
+});
+
+test('bibliothèque : une taille contraire au calendrier est signalée', () => {
+  const f = (id) => conflit(FICHES.find((x) => x.id === id));
+  assert.deepEqual(f('N425')[0].mois, [1, 2]);
+  assert.ok(f('N308').length >= 3);
+  assert.equal(f('N182').length, 0);
+});
 
 test('sources : chaque conseil a sa fiche, chaque citation un document et une page', () => {
   const titres = new Set(documents.map((d) => d.titre));

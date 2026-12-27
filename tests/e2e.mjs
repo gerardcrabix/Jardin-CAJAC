@@ -80,8 +80,9 @@ try {
   await p.locator('.depliable > summary', { hasText: 'Éclaircir les poires' }).click();
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").waitFor();
-  await p.locator('.depliable > summary', { hasText: 'Filets contre les mouches' }).click();
-  await p.getByText('Non trouvé dans tes livres').first().waitFor();
+  await p.getByRole('button', { name: /^décembre/ }).click();
+  await p.getByRole('link', { name: 'Les 112 conseils de décembre' }).waitFor();
+  await p.getByRole('button', { name: /^mai/ }).click();
   await sansBulle();
   await sansDebord(p, 'calendrier');
   await cap(p, 'calendrier');
@@ -114,13 +115,33 @@ try {
   await p.getByAltText('Photo jointe à la note').waitFor();
   await sansDebord(p, 'fiche');
   await cap(p, 'fiche');
+
+  // Bibliothèque : depuis un arbre, recherche, document, filtres
+  await p.getByRole('link', { name: /^Les \d+ conseils pour : pommier/ }).click();
+  await p.locator('#c-plante').waitFor();
+  assert.equal(await p.locator('#c-plante').inputValue(), 'pommier');
+  await p.getByRole('button', { name: 'Tout effacer' }).click();
+  await p.getByText('1030 conseils', { exact: true }).waitFor();
+  await p.locator('#c-q').fill('bouture figuier');
+  await p.locator('.depliable > summary', { hasText: "Figuier : bouture à crossette d'hiver" }).click();
+  await p.locator('.depliable[open] .sources > summary').click();
+  await sansBulle();
+  await sansDebord(p, 'conseils');
+  await cap(p, 'conseils');
+  await p.getByRole('link', { name: 'Documents' }).click();
+  await p.getByText('Jean-Yves Prat et Denis Retournard').waitFor();
+  await sansDebord(p, 'documents');
+  await cap(p, 'documents');
+  await p.locator('#d-q').fill('2971');
+  await p.getByRole('link', { name: 'Rustica n° 2971' }).click();
+  await p.getByText('Tirés de Rustica n° 2971').waitFor();
   await p.getByRole('link', { name: 'Journal', exact: true }).click();
   await p.getByText('2026 : Pommier 2,5 kg').waitFor();
   await cap(p, 'journal');
 
   // Sauvegarde, puis restauration sur un « autre appareil »
+  await p.getByRole('link', { name: "Aujourd'hui" }).click();
   await p.getByRole('link', { name: 'Réglages' }).click();
-  await p.getByText('Jean-Yves Prat et Denis Retournard').waitFor();
   await sansBulle();
   await sansDebord(p, 'réglages');
   await cap(p, 'reglages');

@@ -181,3 +181,13 @@ summary::-webkit-details-marker { display: none; }
 .depliable > summary .pastille { flex: none; }
 .depliable > summary .discret { display: block; }
 .depliable > .savoir, .parasite > .savoir { padding-bottom: 14px; }
+.trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.vers-conseils { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.amoi { color: var(--feuille); margin-right: 8px; }
+.soins { display: grid; gap: 2px; padding-bottom: 10px; }
+.soins dt { font-weight: 650; }
+.alerte { padding-bottom: 10px; }
+.page section > button { justify-self: start; margin-top: 12px; }
+.ciel-texte { position: relative; }
+.ciel-reglages { position: absolute; right: calc(var(--gouttiere) - 10px); top: -10px; width: 44px; height: 44px; display: grid; place-items: center; color: inherit; }
+.ciel-texte > p:first-of-type { padding-right: 44px; }

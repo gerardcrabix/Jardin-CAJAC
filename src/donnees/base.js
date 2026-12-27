@@ -1,17 +1,22 @@
 // Stockage local (IndexedDB). Tout reste sur l'appareil.
 import { openDB } from 'idb';
-import { ARBRES_INITIAUX, PLANTES_INITIALES, FAITS_INITIAUX } from './inventaire.js';
+import { ARBRES_INITIAUX, PLANTES_INITIALES, PLANTES_AJOUTEES, FAITS_INITIAUX } from './inventaire.js';
 
 const STORES = ['arbres', 'faits', 'journal', 'taches'];
 
-const ouvrir = openDB('cajac-jardin', 1, {
-  upgrade(db, _ancienne, _nouvelle, tx) {
+const ouvrir = openDB('cajac-jardin', 2, {
+  async upgrade(db, ancienne, _nouvelle, tx) {
+    if (ancienne === 1) {
+      const kv = tx.objectStore('kv');
+      await kv.put([...new Set([...((await kv.get('plantes')) ?? []), ...PLANTES_AJOUTEES])], 'plantes');
+      return;
+    }
     for (const s of STORES) db.createObjectStore(s, { keyPath: 'id' });
     db.createObjectStore('kv');
     // Amorçage dans la transaction de création : une seule fois, tout ou rien.
     ARBRES_INITIAUX.forEach((a) => tx.objectStore('arbres').put(a));
     FAITS_INITIAUX.forEach((f) => tx.objectStore('faits').put({ ...f, id: `repris-${f.regleId}` }));
-    tx.objectStore('kv').put(PLANTES_INITIALES, 'plantes');
+    tx.objectStore('kv').put([...PLANTES_INITIALES, ...PLANTES_AJOUTEES], 'plantes');
   },
 });
 

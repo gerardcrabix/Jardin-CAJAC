@@ -1,5 +1,7 @@
 // En-tête : les températures des 10 prochains jours dessinent le relief.
 // Colline lointaine = maximales, premier plan = minimales.
+import { Link } from 'react-router-dom';
+import { Icone } from './Icone.jsx';
 import { useJardin } from '../Jardin.jsx';
 import { ciel } from '../moteur/meteo.js';
 import { prochainGel } from '../moteur/moteur.js';
@@ -55,6 +57,7 @@ export default function Ciel() {
   return (
     <header className="ciel">
       <div className="ciel-texte">
+        <Link to="/reglages" className="ciel-reglages" aria-label="Réglages"><Icone nom="reglages" /></Link>
         <p>{jourSemaine(auj)} {versDate(auj).getDate()} {dateLongue(auj).split(' ')[1]}, {lieu.nom}{j0 && ` : ${ciel(j0.code)}`}</p>
         <h1>{n === 0 ? 'Rien à faire au jardin' : n === 1 ? 'Une tâche possible' : `${n} tâches possibles`}</h1>
         {gel && <p className="alerte-gel">Gel prévu {dateCourte(gel.jour)} : {signe(gel.tmin)} °C</p>}

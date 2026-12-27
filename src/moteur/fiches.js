@@ -1,0 +1,82 @@
+// Recherche dans les conseils tirés des livres. Fonctions pures.
+import { REGLES } from '../donnees/regles.js';
+
+export const sansAccent = (s) => s.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const mots = (s) => sansAccent(s).split(/[^a-z0-9]+/).filter(Boolean);
+// « bouture », « boutures » et « bouturage » ont le même radical.
+const radical = (m) => {
+  const x = m.replace(/[sx]$/, '');
+  const y = x.replace(/(age|ement|er|ee|e)$/, '');
+  return y.length >= 4 ? y : x;
+};
+
+// Un même végétal porte plusieurs noms dans les livres.
+const MEMES = {
+  mirabellier: 'prunier', quetschier: 'prunier', pluot: 'prunier', 'prunier reine claude': 'prunier',
+  plaqueminier: 'kaki', myrtille: 'myrtillier', 'groseillier a grappe': 'groseillier', 'groseillier a maquereau': 'groseillier',
+  tulipe: 'tulipe', camelia: 'camelia', citronnier: 'agrume', oranger: 'agrume', 'cerisier acide': 'cerisier',
+  'rosier grimpant': 'rosier', 'rosier tige': 'rosier', 'courge courgette patisson': 'courgette',
+  'sauge officinale': 'sauge', 'verveine citronnee': 'verveine citronnelle',
+};
+export function cleDe(plante) {
+  const k = mots(plante.replace(/\s*\(.*\)$/, '')).map((m) => (m.length > 3 ? m.replace(/[sx]$/, '') : m)).join(' ');
+  return MEMES[k] ?? k;
+}
+const GENERIQUES = new Set(['toute plante', 'toute bouture', 'fruitier', 'fruitier a noyau', 'arbre', 'verger', 'potager', 'legume', 'compost', 'aromatique', 'semis', 'jeune plant', 'pot', 'plante en pot', 'terre libre', 'veranda', 'engrais vert']);
+
+// Assemble le plan de l'app et la bibliothèque. Les conseils du plan gardent
+// leur texte dans conseils.json ; la bibliothèque n'en a que le titre.
+export function assembler({ documents, fiches }, conseils) {
+  const rang = new Map(documents.map((d, i) => [d.titre, i]));
+  return fiches.map((f) => {
+    const c = conseils[f.id];
+    const sources = c
+      ? c.sources.map((s) => ({ ...s, doc: rang.get(s.titre) }))
+      : f.sources.map(([doc, page, resume, article]) => ({ doc, titre: documents[doc].titre, page, resume, article }));
+    const x = { ...f, ...c, sources, cles: [...new Set(f.plantes.map(cleDe))] };
+    x.radTitre = mots(f.titre).map(radical);
+    x.radSujet = mots(`${f.geste} ${f.plantes.join(' ')}`).map(radical);
+    x.radCorps = [...new Set(mots(`${x.methode ?? ''} ${x.condition ?? ''} ${x.reconnaitre ?? ''} ${x.traiter ?? ''}`).map(radical))];
+    return x;
+  });
+}
+
+export const clesDuJardin = (arbres, plantes) => new Set([...arbres.map((a) => a.espece), ...plantes].map(cleDe));
+export const estAMoi = (f, miennes) => f.cles.some((k) => miennes.has(k));
+
+// Mots cherchés d'abord dans le titre, le geste et la plante, puis dans le
+// texte. À égalité : les plantes du jardin, puis le mois en cours.
+export function chercher(fiches, { q = '', geste, plante, mois, doc }, { miennes, moisActuel }) {
+  const R = mots(q).filter((m) => m.length > 2 || /\d/.test(m) || mots(q).length === 1).map(radical);
+  const trouve = [];
+  for (const f of fiches) {
+    if (geste && f.geste !== geste) continue;
+    if (plante && !f.cles.includes(plante)) continue;
+    if (mois && !f.mois.includes(mois)) continue;
+    if (doc != null && !f.sources.some((s) => s.doc === doc)) continue;
+    let texte = 0;
+    const ok = R.every((r) => {
+      if (f.radTitre.some((x) => x.startsWith(r))) return (texte += 12);
+      if (f.radSujet.some((x) => x.startsWith(r))) return (texte += 10);
+      return f.radCorps.some((x) => x.startsWith(r));
+    });
+    if (!ok) continue;
+    const general = f.cles.some((k) => GENERIQUES.has(k));
+    trouve.push([f, texte + (estAMoi(f, miennes) ? 4 : general ? 2 : 0) + (f.mois.includes(moisActuel) ? 1 : 0)]);
+  }
+  return trouve.sort((a, b) => b[1] - a[1]).map(([f]) => f);
+}
+
+// Interdictions du plan que ce conseil de taille contredit.
+export function conflit(f) {
+  const taille = f.geste === 'Taille' || (f.geste === 'Calendrier' && /taill|élagu/i.test(`${f.titre} ${f.methode}`));
+  const res = [];
+  if (!taille || /sans couper/i.test(f.titre)) return res;
+  for (const r of REGLES) {
+    if (r.id === f.id || r.type !== 'taille' || !r.interdit) continue;
+    const especes = (r.especes ?? r.plantes ?? []).filter((e) => f.cles.includes(cleDe(e)));
+    const mois = r.interdit.filter((m) => f.mois.includes(m)).sort((a, b) => a - b);
+    if (especes.length && mois.length) res.push({ regle: r, especes, mois });
+  }
+  return res;
+}
