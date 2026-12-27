@@ -26,7 +26,7 @@ export default function Documents() {
       </form>
       {Groupe({ titre: 'Livres et fiches', L: docs.filter((d) => !revue(d) && !d.url) })}
       {Groupe({ titre: 'Rustica', L: docs.filter(revue) })}
-      {Groupe({ titre: 'Pages web, hors de tes livres', L: docs.filter((d) => d.url) })}
+      {Groupe({ titre: 'Pages web, hors de tes livres', L: docs.filter((d) => d.url && d.n) })}
       {biblio && !docs.length && <p className="vide">Aucun document ne correspond.</p>}
     </main>
   );

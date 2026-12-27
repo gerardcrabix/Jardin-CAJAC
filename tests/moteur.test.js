@@ -99,7 +99,7 @@ test('recherche : mots, filtres et ordre', () => {
   const r = cherche({ q: 'bouture figuier' });
   assert.ok(r.length >= 4 && r.slice(0, 4).every((f) => f.cles.includes('figuier')));
   assert.deepEqual(cherche({ q: 'BOUTURAGE figuiers' }).map((f) => f.id), r.map((f) => f.id));
-  assert.equal(cherche({ mois: 12 }).length, 112);
+  assert.equal(cherche({ mois: 12 }).length, 114);
   assert.ok(cherche({ geste: 'Greffe', plante: 'pommier' }).every((f) => f.geste === 'Greffe' && f.cles.includes('pommier')));
   assert.equal(cherche({ q: 'zzzz' }).length, 0);
   const tout = cherche({});

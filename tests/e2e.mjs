@@ -89,7 +89,7 @@ try {
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").first().waitFor();
   await p.getByRole('button', { name: /^décembre/ }).click();
-  await p.getByRole('link', { name: 'Les 112 conseils de décembre' }).waitFor();
+  await p.getByRole('link', { name: 'Les 114 conseils de décembre' }).waitFor();
   // Travaux généraux : une ligne à plusieurs fiches, une ligne à une fiche
   await p.getByRole('button', { name: /^janvier/ }).click();
   await p.locator('.travaux > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();

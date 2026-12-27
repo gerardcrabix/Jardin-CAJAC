@@ -62,15 +62,16 @@ export const REGLES = [
   {id:"N17",titre:"Supprimer les rejets du porte-greffe des rosiers",plantes:["Rosiers"],mois:[4,5,6,7,8,9],type:"taille",rythme:30},
   {id:"N18",titre:"Tailler le feijoa",especes:["Feijoa (goyavier du Brésil)"],mois:[3],decl:{k:"sansgel"},type:"taille"},
   {id:"N19",titre:"Couper les rameaux de pêcher qui ont porté",especes:["Pêcher"],mois:[7,8,9],stade:"récolte terminée",type:"taille"},
-  // W : pelouse, buis et haies, d'après des pages web (absents des livres).
-  {id:"W01",titre:"Scarifier la pelouse",plantes:["Pelouse"],mois:[3,4,9,10],decl:{k:"sansgel"},stade:"terre un peu humide",type:"soin"},
-  {id:"W02",titre:"Regarnir la pelouse",plantes:["Pelouse"],mois:[9,10],stade:"pelouse scarifiée, jusqu'à la mi-octobre",type:"plantation"},
-  {id:"W03",titre:"Étaler du compost fin sur la pelouse",plantes:["Pelouse"],mois:[2,3],decl:{k:"sansgel"},type:"soin"},
-  {id:"W04",titre:"Chauler la pelouse, seulement si la terre est acide",plantes:["Pelouse"],mois:[10,11],stade:"pH mesuré sous 5,5",type:"soin"},
+  // W : pelouse, buis et haies. Mois des livres, sauf les tailles de printemps
+  // des haies, écartées à cause des nids (Rustica n° 2942, 2837).
+  {id:"W01",titre:"Scarifier la pelouse",plantes:["Pelouse"],mois:[3,4,5,9,10],decl:{k:"sansgel"},stade:"terre ni sèche ni détrempée",type:"soin"},
+  {id:"W02",titre:"Regarnir la pelouse",plantes:["Pelouse"],mois:[3,4,9,10],decl:{k:"sansgel"},stade:"de préférence en automne",type:"plantation"},
+  {id:"W03",titre:"Étaler du compost fin sur la pelouse",plantes:["Pelouse"],mois:[3,4,5,9,10,11],decl:{k:"sansgel"},type:"soin"},
+  {id:"W04",titre:"Chauler la pelouse, seulement si la terre est acide",plantes:["Pelouse"],mois:[10,11,12,2,3],decl:{k:"sansgel"},stade:"seulement après un test de pH",type:"soin"},
   {id:"W07",titre:"Nourrir la pelouse en automne",plantes:["Pelouse"],mois:[9,10],type:"soin"},
-  {id:"W10",titre:"Tailler le buis",especes:["Buis"],plantes:["Buis"],mois:[5,6,8,9],des:"05-20",decl:{k:"sansgel"},interdit:[11,12,1,2],stade:"temps couvert, pas de nid",type:"taille"},
+  {id:"W10",titre:"Tailler le buis",especes:["Buis"],plantes:["Buis"],mois:[5,6,8,9],des:"05-20",decl:{k:"sansgel"},interdit:[12,1,2],stade:"temps couvert, sans pluie, pas de nid",type:"taille"},
   {id:"W20",titre:"Tailler les haies persistantes",especes:["Haie"],mois:[8,9],des:"08-16",interdit:[4,5,6,7],stade:"pas de nid occupé",type:"taille"},
-  {id:"W21",titre:"Tailler les haies à feuilles caduques",especes:["Haie"],mois:[2,3],decl:{k:"sansgel"},stade:"avant les feuilles et avant la mi-mars",type:"taille"},
+  {id:"W21",titre:"Tailler les haies à feuilles caduques",especes:["Haie"],mois:[8,9,11,12,1,2],des:"08-16",decl:{k:"sansgel"},stade:"en été : pas de nid occupé ; en hiver : feuilles tombées",type:"taille"},
 ];
 
 // f : fiches ouvertes par la ligne, choisies à la main.

@@ -37,7 +37,7 @@ export function Contenu({ c, taille }) {
       <Liste titre="Doses et mesures" L={c.doses} />
       <Liste titre="À éviter" L={c.erreurs} />
       {c.suivi && <p><b>Ensuite.</b> {c.suivi}</p>}
-      {c.condition && <p><b>Condition.</b> {c.condition}.</p>}
+      {c.condition && <p><b>Condition.</b> {c.condition.replace(/\.$/, '')}.</p>}
       {c.delai && <p><b>Délai.</b> {c.delai.replace(/\.$/, '')}.</p>}
       {taille && <p>Avant de couper : lames propres et désinfectées à l'alcool, et de nouveau entre deux arbres.</p>}
       {c.produit && <p className="condition">Produit : une partie des livres est ancienne. Vérifie sur l'étiquette l'autorisation actuelle, l'usage et la dose.</p>}
