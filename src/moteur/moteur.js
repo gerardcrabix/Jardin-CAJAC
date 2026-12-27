@@ -1,11 +1,13 @@
 // Moteur de conseils : fonctions pures, sans accès réseau ni stockage.
 // Entrée : règles + inventaire + météo + ce qui a déjà été fait.
 import { NOYAU, PEPINS } from '../donnees/regles.js';
+import { ORNEMENT } from '../donnees/inventaire.js';
 import { ajouterJours, dateCourte, dateLongue, ecartJours } from './dates.js';
 
 const deg = (v) => `${v.toFixed(1).replace('.', ',').replace('-', '−')} °C`;
 const seuil = (v) => `${String(v).replace('-', '−')} °C`;
 
+export const estHaie = (a) => ORNEMENT.includes(a.espece);
 export const nomCourt = (espece) => espece.replace(/\s*\(.*\)$/, '');
 
 export function famille(espece) {
@@ -37,7 +39,8 @@ export function ciblesDe(regle, { arbres, plantes, auj }) {
     .filter((a) => !regle.filtre?.forme || a.forme === regle.filtre.forme)
     .map((a) => ({ cle: `a${a.id}`, label: `${nomCourt(a.espece)} ${a.variete || ''}`.trim(), arbre: a }));
   const parPlante = (regle.plantes ?? [])
-    .filter((p) => plantes.includes(p))
+    // Une plante aussi saisie comme arbre (le buis) ne compte qu'une fois.
+    .filter((p) => plantes.includes(p) && !parArbre.some((c) => c.arbre.espece === p))
     .map((p) => ({ cle: `p:${p}`, label: p }));
   return [...parArbre, ...parPlante];
 }

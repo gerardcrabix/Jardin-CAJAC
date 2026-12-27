@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useJardin } from '../Jardin.jsx';
-import { TRAVAUX, MULTIPLICATION } from '../donnees/regles.js';
+import { REGLES, TRAVAUX, MULTIPLICATION } from '../donnees/regles.js';
 import { PARASITES } from '../donnees/parasites.js';
 import { ciblesDe, resumeCibles } from '../moteur/moteur.js';
 import { MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Parasite } from '../composants/Tache.jsx';
 import { Icone } from '../composants/Icone.jsx';
-import Savoir, { Depliable } from '../composants/Savoir.jsx';
+import Savoir, { Depliable, conseil } from '../composants/Savoir.jsx';
+import Fiche, { TexteFiche } from '../composants/Fiche.jsx';
+import { useFiches } from '../composants/fiches.js';
 import LienConseils from '../composants/LienConseils.jsx';
 import * as base from '../donnees/base.js';
 
@@ -46,8 +48,21 @@ function AjouterTache({ mois }) {
   );
 }
 
+// Une ligne des travaux généraux s'ouvre sur ses fiches. Celles du plan qui ne
+// sont pas dans la bibliothèque viennent de conseils.json.
+function Travail({ x, biblio }) {
+  const fiches = x.f.map((id) => biblio.get(id) ?? { ...conseil(id), ...REGLES.find((r) => r.id === id), geste: 'Conseil du plan' });
+  return (
+    <Depliable tete={<span>{x.t}</span>}>
+      {fiches.length > 1 ? <ul className="liste imbriquee">{fiches.map((f) => <Fiche key={f.id} f={f} />)}</ul> : <TexteFiche f={fiches[0]} />}
+    </Depliable>
+  );
+}
+
 export default function Calendrier() {
   const { regles, ctx, auj, agir, taches } = useJardin();
+  const { biblio, erreur } = useFiches();
+  const parId = useMemo(() => new Map(biblio?.fiches.map((f) => [f.id, f])), [biblio]);
   const [m, setM] = useState(Number(auj.slice(5, 7)));
   const du = regles.map((r) => ({ r, c: ciblesDe(r, ctx) })).filter((x) => x.c.length);
   const total = MOIS.map((_, i) => du.filter((x) => x.r.mois.includes(i + 1)).length);
@@ -82,7 +97,7 @@ export default function Calendrier() {
       {interdit.length > 0 && (
         <section><h2>À éviter</h2><ul className="liste">{interdit.map(({ r, c }) => <li key={r.id}><Depliable tete={<Entete r={{ ...r, stade: '' }} c={c} />}><Savoir id={r.id} /></Depliable></li>)}</ul></section>
       )}
-      <section><h2>Travaux généraux</h2><ul className="liste simple">{TRAVAUX[m].map((t) => <li key={t}>{t}</li>)}</ul><div className="liste"><Depliable tete={<span>Méthode et sources</span>}><Savoir id={`C${String(m).padStart(2, '0')}`} /></Depliable></div></section>
+      <section><h2>Travaux généraux</h2><ul className={biblio ? 'liste travaux' : 'liste simple travaux'}>{TRAVAUX[m].map((x) => <li key={x.t}>{biblio ? <Travail x={x} biblio={parId} /> : x.t}</li>)}</ul>{erreur && <p className="condition">Les fiches ne se chargent pas. Rouvre l'app avec du réseau.</p>}<div className="liste"><Depliable tete={<span>Méthode et sources</span>}><Savoir id={`C${String(m).padStart(2, '0')}`} /></Depliable></div></section>
       {multi.length > 0 && (
         <section><h2>Semer, planter, greffer</h2>
           <ul className="liste">{multi.map((x) => <li key={x.id}><Depliable tete={<span><strong>{x.t}</strong><span className="discret">{x.p}</span>{x.c && <span className="discret">{x.c}</span>}</span>}><Savoir id={x.id} /></Depliable></li>)}</ul>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { PARASITES } from '../donnees/parasites.js';
-import { age, ciblesDe, famille, nomCourt } from '../moteur/moteur.js';
+import { age, ciblesDe, estHaie, famille, nomCourt } from '../moteur/moteur.js';
 import { dateCourte, MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { Silhouette } from '../composants/Icone.jsx';
 import { Parasite } from '../composants/Tache.jsx';
@@ -63,8 +63,8 @@ export default function Arbre() {
         <Silhouette famille={famille(a.espece)} age={age(a, Number(auj.slice(0, 4)))} taille={92} />
         <div>
           <h1>{nomCourt(a.espece)}</h1>
-          <p>{a.variete || 'Variété inconnue'}</p>
-          <p className="discret">n° {a.id}, {a.zone}, {a.position}. Forme : {a.forme}. {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
+          <p>{a.variete || (estHaie(a) ? 'Essence à préciser' : 'Variété inconnue')}</p>
+          <p className="discret">{estHaie(a) && a.zone === 'à préciser' ? 'Touche Modifier pour indiquer où, quoi et depuis quand.' : `n° ${a.id}, ${a.zone}, ${a.position}. Forme : ${a.forme}.`} {a.plantation ? (String(a.plantation).startsWith('>') ? `Plus de ${String(a.plantation).slice(1)}.` : `Planté en ${a.plantation}.`) : ''}</p>
         </div>
       </header>
       <LienConseils filtre={{ plante: cleDe(a.espece) }} suite={`pour : ${nomCourt(a.espece).toLowerCase()}`} />

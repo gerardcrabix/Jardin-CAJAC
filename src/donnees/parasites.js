@@ -1,7 +1,7 @@
 // Quand surveiller, et sur quoi. Reconnaître, prévenir, traiter et sources sont
 // dans conseils.json, sous le même identifiant.
 export const PARASITES = [
-  {id:"P01",nom:"Pyrale du buis",type:"insecte",plantes:["Buis"],mois:[4,5,6,7,8,9,10],decl:{k:"doux_sec",v:15}},
+  {id:"P01",nom:"Pyrale du buis",type:"insecte",especes:["Buis"],plantes:["Buis"],mois:[4,5,6,7,8,9,10],decl:{k:"doux_sec",v:15}},
   {id:"P02",nom:"Cochenilles",type:"insecte",plantes:["Agrumes (9 pots)"],mois:[1,2,3,4,10,11,12]},
   {id:"P03",nom:"Araignée rouge (acarien)",type:"acarien",plantes:["Agrumes (9 pots)"],mois:[1,2,3,11,12,6,7,8]},
   {id:"P04",nom:"Cloque du pêcher",type:"champignon",especes:["Pêcher"],mois:[2,3,4],decl:{k:"pluie_doux",v:5,n:2}},

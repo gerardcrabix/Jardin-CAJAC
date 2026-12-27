@@ -44,6 +44,11 @@ export const ARBRES_INITIAUX = [
   {espece:"Pommier",forme:"libre",groupe:"Fruits à pépins",id:41,plantation:2023,position:"mur nord",variete:"Jaune",zone:"milieu jardin"},
   {espece:"Prunier",forme:"libre",groupe:"Fruits à noyau",id:42,plantation:2025,position:"mur sud",variete:"Goutte de miel",zone:"Devant"},
 ];
+// Buis et haies, ajoutés en décembre 2026. Numéros à part : ils ne prennent
+// pas la suite des arbres, et chaque appareil crée les mêmes.
+export const ORNEMENT = ["Buis", "Haie"];
+export const NUM_ORNEMENT = 9001;
+export const HAIES_AJOUTEES = ORNEMENT.map((espece, i) => ({espece,forme:"à préciser",groupe:"Buis et haies",id:NUM_ORNEMENT + i,plantation:"",position:"à préciser",variete:"",zone:"à préciser"}));
 
 export const PLANTES_INITIALES = [
   "Agrumes (9 pots)",
@@ -76,7 +81,8 @@ export const PLANTES_AJOUTEES = [
   "Sauge",
   "Estragon",
   "Ciboulette",
-  "Mélisse"
+  "Mélisse",
+  "Pelouse"
 ];
 
 // Tâches déjà cochées dans l'ancienne app (la dernière date de chacune).

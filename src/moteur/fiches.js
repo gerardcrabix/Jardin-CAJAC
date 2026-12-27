@@ -44,7 +44,7 @@ export function assembler({ documents, fiches }, conseils) {
     const c = f.distante ? null : conseils[f.id];
     const sources = c || f.distante
       ? (c ?? f).sources.map((s) => ({ ...s, doc: rang.get(s.titre) }))
-      : f.sources.map(([doc, page, resume, article]) => ({ doc, titre: documents[doc].titre, page, resume, article }));
+      : f.sources.map(([doc, page, resume, article]) => ({ doc, titre: documents[doc].titre, url: documents[doc].url, page, resume, article }));
     const x = { ...f, ...c, sources, cles: [...new Set(f.plantes.map(cleDe))] };
     x.radTitre = mots(f.titre).map(radical);
     x.radSujet = mots(`${f.geste} ${f.plantes.join(' ')}`).map(radical);

@@ -179,7 +179,8 @@ summary::-webkit-details-marker { display: none; }
 .maj { top: calc(10px + env(safe-area-inset-top)); }
 :is(.toast, .maj) button { background: none; border: 0; color: inherit; text-decoration: underline; }
 
-.liste.simple + .liste { margin-top: 10px; }
+.travaux + .liste, .travaux + .condition { margin-top: 10px; }
+.imbriquee { margin-bottom: 14px; background: none; border-radius: 12px; }
 .savoir { display: grid; gap: 10px; }
 .savoir ul { list-style: none; padding: 0; display: grid; gap: 10px; }
 .savoir li .discret, .liste.simple li > .discret { display: block; }

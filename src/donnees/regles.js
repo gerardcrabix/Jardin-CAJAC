@@ -62,76 +62,90 @@ export const REGLES = [
   {id:"N17",titre:"Supprimer les rejets du porte-greffe des rosiers",plantes:["Rosiers"],mois:[4,5,6,7,8,9],type:"taille",rythme:30},
   {id:"N18",titre:"Tailler le feijoa",especes:["Feijoa (goyavier du Brésil)"],mois:[3],decl:{k:"sansgel"},type:"taille"},
   {id:"N19",titre:"Couper les rameaux de pêcher qui ont porté",especes:["Pêcher"],mois:[7,8,9],stade:"récolte terminée",type:"taille"},
+  // W : pelouse, buis et haies, d'après des pages web (absents des livres).
+  {id:"W01",titre:"Scarifier la pelouse",plantes:["Pelouse"],mois:[3,4,9,10],decl:{k:"sansgel"},stade:"terre un peu humide",type:"soin"},
+  {id:"W02",titre:"Regarnir la pelouse",plantes:["Pelouse"],mois:[9,10],stade:"pelouse scarifiée, jusqu'à la mi-octobre",type:"plantation"},
+  {id:"W03",titre:"Étaler du compost fin sur la pelouse",plantes:["Pelouse"],mois:[2,3],decl:{k:"sansgel"},type:"soin"},
+  {id:"W04",titre:"Chauler la pelouse, seulement si la terre est acide",plantes:["Pelouse"],mois:[10,11],stade:"pH mesuré sous 5,5",type:"soin"},
+  {id:"W07",titre:"Nourrir la pelouse en automne",plantes:["Pelouse"],mois:[9,10],type:"soin"},
+  {id:"W10",titre:"Tailler le buis",especes:["Buis"],plantes:["Buis"],mois:[5,6,8,9],des:"05-20",decl:{k:"sansgel"},interdit:[11,12,1,2],stade:"temps couvert, pas de nid",type:"taille"},
+  {id:"W20",titre:"Tailler les haies persistantes",especes:["Haie"],mois:[8,9],des:"08-16",interdit:[4,5,6,7],stade:"pas de nid occupé",type:"taille"},
+  {id:"W21",titre:"Tailler les haies à feuilles caduques",especes:["Haie"],mois:[2,3],decl:{k:"sansgel"},stade:"avant les feuilles et avant la mi-mars",type:"taille"},
 ];
 
+// f : fiches ouvertes par la ligne, choisies à la main.
 export const TRAVAUX = {
   "1": [
-    "Taille pommiers, poiriers, kiwi (hors gel)",
-    "Traitement d'hiver, brossage des troncs (T > 5 °C, sec)",
-    "Prélever les greffons pour mars",
-    "Outils, commande des semences"
+    {t:"Taille pommiers, poiriers, kiwi (hors gel)",f:["R50","R71"]},
+    {t:"Traitement d'hiver, brossage des troncs (T > 5 °C, sec)",f:["R140"]},
+    {t:"Prélever les greffons pour mars",f:["N213","N368"]},
+    {t:"Outils, commande des semences",f:["N02","N275","N284"]}
   ],
   "2": [
-    "Fin de taille pommiers, poiriers",
-    "2e cuivre pêchers (bourgeons gonflés)",
-    "Plantation en racines nues (sol ni gelé ni détrempé)",
-    "Compost au pied des arbres",
-    "Voile sur pêchers, abricotiers, amandier en fleur si gel"
+    {t:"Fin de taille pommiers, poiriers",f:["R50"]},
+    {t:"2e cuivre pêchers (bourgeons gonflés)",f:["R10","P04"]},
+    {t:"Plantation en racines nues (sol ni gelé ni détrempé)",f:["N12","N439","N452"]},
+    {t:"Compost au pied des arbres",f:["N186"]},
+    {t:"Voile sur pêchers, abricotiers, amandier en fleur si gel",f:["R12","N383"]}
   ],
   "3": [
-    "Taille rosiers, hortensias, figuier, aromatiques ligneuses",
-    "Taille de formation des jeunes fruits à noyau",
-    "Désherbage, griffage"
+    {t:"Taille rosiers, hortensias, figuier, aromatiques ligneuses",f:["R113","R114","R60","N81"]},
+    {t:"Taille de formation des jeunes fruits à noyau",f:["R32"]},
+    {t:"Désherbage, griffage",f:["N449","N186"]},
+    {t:"Pelouse : mousse",f:["W06"]},
+    {t:"Haies et vieux buis : rajeunir avant les nids",f:["W22","W11","W23"]}
   ],
   "4": [
-    "Paillage une fois le sol réchauffé",
-    "Pièges à phéromone pour le carpocapse",
-    "Premier éclaircissage : pêchers, abricotiers (fin avril)"
+    {t:"Paillage une fois le sol réchauffé",f:["N90","N465"]},
+    {t:"Pièges à phéromone pour le carpocapse",f:["N391"]},
+    {t:"Premier éclaircissage : pêchers, abricotiers (fin avril)",f:["R52N"]},
+    {t:"Pelouse : reprendre la tonte, haute",f:["W05"]},
+    {t:"Haies : ne pas tailler, les oiseaux nichent",f:["W23"]}
   ],
   "5": [
-    "Légumes d'été après la mi-mai, sol à 18 °C",
-    "Sortie des agrumes après la mi-mai, par temps couvert",
-    "Éclaircissage des poiriers",
-    "Filet contre les oiseaux sur les cerisiers"
+    {t:"Légumes d'été après la mi-mai, sol à 18 °C",f:["R130"]},
+    {t:"Sortie des agrumes après la mi-mai, par temps couvert",f:["R02"]},
+    {t:"Éclaircissage des poiriers",f:["R52P","N470"]},
+    {t:"Filet contre les oiseaux sur les cerisiers",f:["N07","N170"]}
   ],
   "6": [
-    "Éclaircissage des pommiers",
-    "Pincements des palissés",
-    "Ensachage des fruits",
-    "Arrosage des arbres de moins de 3 ans"
+    {t:"Éclaircissage des pommiers",f:["R52","N305"]},
+    {t:"Pincements des palissés",f:["R51","N303"]},
+    {t:"Ensachage des fruits",f:["N05"]},
+    {t:"Arrosage des arbres de moins de 3 ans",f:["R57","N176","N471"]}
   ],
   "7": [
-    "Taille après récolte : cerisiers, abricotiers",
-    "Taille d'été du kiwi",
-    "Arrosage selon pluie",
-    "Paillage épais anti-sécheresse"
+    {t:"Taille après récolte : cerisiers, abricotiers",f:["R40","R20","N371"]},
+    {t:"Taille d'été du kiwi",f:["N06"]},
+    {t:"Arrosage selon pluie",f:["N78","N77"]},
+    {t:"Paillage épais anti-sécheresse",f:["N90"]}
   ],
   "8": [
-    "Taille après récolte : pruniers",
-    "Deuxième taille d'été du kiwi",
-    "Arrosage selon pluie",
-    "Repiquage des stolons de fraisiers"
+    {t:"Taille après récolte : pruniers",f:["R30","N371"]},
+    {t:"Deuxième taille d'été du kiwi",f:["N06"]},
+    {t:"Arrosage selon pluie",f:["N78","N77"]},
+    {t:"Repiquage des stolons de fraisiers",f:["M11","N352","N164"]}
   ],
   "9": [
-    "Gourmands du noyer",
-    "Division des vivaces, engrais vert",
-    "Plantation des fraisiers"
+    {t:"Gourmands du noyer",f:["R80"]},
+    {t:"Division des vivaces, engrais vert",f:["N49","N88"]},
+    {t:"Plantation des fraisiers",f:["N70","N161"]}
   ],
   "10": [
-    "Rentrer les gélives (agrumes, citronnelle, basilic)",
-    "Arracher les glaïeuls après les premières gelées",
-    "Planter les tulipes"
+    {t:"Rentrer les gélives (agrumes, citronnelle, basilic)",f:["R01","R121"]},
+    {t:"Arracher les glaïeuls après les premières gelées",f:["R111"]},
+    {t:"Planter les tulipes",f:["R110"]}
   ],
   "11": [
-    "Feuilles : saines en paillage, malades évacuées",
-    "Fruits momifiés",
-    "Plantation en racines nues (meilleure période)",
-    "Paillage d'hiver : pied du figuier, rhubarbe, verveine",
-    "Arracher les cultures d'été"
+    {t:"Feuilles : saines en paillage, malades évacuées",f:["R53","N483","N90"]},
+    {t:"Fruits momifiés",f:["R31","N109"]},
+    {t:"Plantation en racines nues (meilleure période)",f:["N12","N108","N439"]},
+    {t:"Paillage d'hiver : pied du figuier, rhubarbe, verveine",f:["N01","N400"]},
+    {t:"Arracher les cultures d'été",f:["R120"]}
   ],
   "12": [
-    "Début de la taille d'hiver : pommiers, poiriers, kiwi",
-    "Contrôle de la véranda (5 à 12 °C)"
+    {t:"Début de la taille d'hiver : pommiers, poiriers, kiwi",f:["R50","R71"]},
+    {t:"Contrôle de la véranda (5 à 12 °C)",f:["N397"]}
   ]
 };
 

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { REGLES } from '../donnees/regles.js';
-import { famille, normaliserEspece } from '../moteur/moteur.js';
+import { NUM_ORNEMENT } from '../donnees/inventaire.js';
+import { estHaie, famille, normaliserEspece } from '../moteur/moteur.js';
 import * as base from '../donnees/base.js';
 
 const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
@@ -23,9 +24,9 @@ export default function EditerArbre() {
     e.preventDefault();
     const espece = normaliserEspece(f.espece, connues);
     // Le numéro d'un arbre supprimé n'est pas réutilisé tant que le journal le cite.
-    const nid = initial?.id ?? Math.max(0, ...arbres.map((a) => a.id), ...journal.map((j) => j.arbreId ?? 0)) + 1;
+    const nid = initial?.id ?? Math.max(0, ...[...arbres.map((a) => a.id), ...journal.map((j) => j.arbreId ?? 0)].filter((n) => n < NUM_ORNEMENT)) + 1;
     const fam = famille(espece);
-    const a = { ...f, id: nid, espece, groupe: initial?.espece === espece ? initial.groupe : GROUPES[fam], variete: f.variete.trim(), zone: normaliserEspece(f.zone, zones), plantation: String(f.plantation).trim() };
+    const a = { ...f, id: nid, espece, groupe: initial?.espece === espece ? initial.groupe : estHaie({ espece }) ? 'Buis et haies' : GROUPES[fam], variete: f.variete.trim(), zone: normaliserEspece(f.zone, zones), plantation: String(f.plantation).trim() };
     if (await agir(() => base.ecrire('arbres', a), 'Enregistré')) nav(`/arbres/${nid}`, { replace: true });
   }
   async function supprimer() {
@@ -38,7 +39,7 @@ export default function EditerArbre() {
       <form className="formulaire" onSubmit={valider}>
         <label htmlFor="f-espece">Espèce<input {...champ('espece')} list="especes" required autoComplete="off" /></label>
         <datalist id="especes">{connues.map((e) => <option key={e} value={e} />)}</datalist>
-        <label htmlFor="f-variete">Variété<input {...champ('variete')} /></label>
+        <label htmlFor="f-variete">{estHaie(f) ? 'Essence ou variété (laurier, thuya, charmille…)' : 'Variété'}<input {...champ('variete')} /></label>
         <label htmlFor="f-zone">Zone<input {...champ('zone')} list="zones" required autoComplete="off" /></label>
         <datalist id="zones">{zones.map((z) => <option key={z} value={z} />)}</datalist>
         <label htmlFor="f-position">Position<select {...champ('position')}>{uniq([...POSITIONS, f.position]).map((p) => <option key={p}>{p}</option>)}</select></label>

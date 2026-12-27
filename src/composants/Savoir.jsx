@@ -7,6 +7,12 @@ export const CONSEILS = savoir.conseils;
 export const conseil = (id) => savoir.conseils[id] ?? { sources: [] };
 const page = (p) => (/^\d/.test(p) ? `p.\u00a0${p}` : p.charAt(0).toLowerCase() + p.slice(1));
 
+const compter = (S) => {
+  const w = S.filter((s) => s.url).length;
+  const l = S.length - w;
+  return [l && `${l} passage${l > 1 ? 's' : ''} dans tes livres`, w && `${w} page${w > 1 ? 's' : ''} web, hors de tes livres`].filter(Boolean).join(', ');
+};
+
 export default function Savoir({ id, taille }) {
   const [detail, setDetail] = useState(null);
   useEffect(() => {
@@ -38,9 +44,9 @@ export function Contenu({ c, taille }) {
       {c.desaccord && <p><b>Les auteurs divergent.</b> {c.desaccord}</p>}
       {c.sources.length > 0 ? (
         <details className="sources">
-          <summary>{c.sources.length > 1 ? `${c.sources.length} passages dans tes livres` : '1 passage dans tes livres'}<span className="chevron" aria-hidden="true" /></summary>
+          <summary>{compter(c.sources)}<span className="chevron" aria-hidden="true" /></summary>
           <ul>
-            {c.sources.map((s) => <li key={s.titre + s.page + s.resume}><cite>{s.titre}</cite>, {page(s.page)}{s.article && ` (${s.article})`}<span className="discret">{s.resume}{s.citation && ` « ${s.citation} »`}</span></li>)}
+            {c.sources.map((s) => <li key={s.titre + s.page + s.resume}>{s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.titre}</a> : <cite>{s.titre}</cite>}, {page(s.page)}{s.article && ` (${s.article})`}<span className="discret">{s.resume}{s.citation && ` « ${s.citation} »`}</span></li>)}
           </ul>
         </details>
       ) : <p className="condition">Non trouvé dans tes livres : simple connaissance générale.</p>}

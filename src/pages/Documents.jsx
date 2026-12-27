@@ -24,8 +24,9 @@ export default function Documents() {
       <form className="formulaire" role="search" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="d-q">Chercher un titre, un auteur ou un numéro<input id="d-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" /></label>
       </form>
-      {Groupe({ titre: 'Livres et fiches', L: docs.filter((d) => !revue(d)) })}
+      {Groupe({ titre: 'Livres et fiches', L: docs.filter((d) => !revue(d) && !d.url) })}
       {Groupe({ titre: 'Rustica', L: docs.filter(revue) })}
+      {Groupe({ titre: 'Pages web, hors de tes livres', L: docs.filter((d) => d.url) })}
       {biblio && !docs.length && <p className="vide">Aucun document ne correspond.</p>}
     </main>
   );

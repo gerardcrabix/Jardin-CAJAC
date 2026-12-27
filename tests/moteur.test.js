@@ -6,7 +6,7 @@ import { assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi } from '../s
 import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
-import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX } from '../src/donnees/inventaire.js';
+import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX, HAIES_AJOUTEES } from '../src/donnees/inventaire.js';
 import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
 import { lireReponse, urlMeteo, picto } from '../src/moteur/meteo.js';
 import { ajouterJours, ecartJours } from '../src/moteur/dates.js';
@@ -19,8 +19,8 @@ const de = (plan, id) => plan.find((p) => p.regle.id === id);
 test('données : reprise complète et cohérente', () => {
   assert.equal(ARBRES_INITIAUX.length, 42);
   assert.equal(new Set(ARBRES_INITIAUX.map((a) => a.id)).size, 42);
-  assert.equal(REGLES.length, 51);
-  assert.equal(new Set(REGLES.map((r) => r.id)).size, 51);
+  assert.equal(REGLES.length, 59);
+  assert.equal(new Set(REGLES.map((r) => r.id)).size, 59);
   assert.equal(PARASITES.length, 20);
   assert.equal(Object.keys(TRAVAUX).length, 12);
   for (const r of [...REGLES, ...PARASITES]) {
@@ -40,13 +40,13 @@ const CHEZ_MOI = { miennes: clesDuJardin(ARBRES_INITIAUX, [...PLANTES_INITIALES,
 const cherche = (f) => chercher(FICHES, f, CHEZ_MOI);
 
 test('bibliothèque : fiches complètes, sans chemin privé', () => {
-  assert.equal(FICHES.length, 1030);
-  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1030);
+  assert.equal(FICHES.length, 1044);
+  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1044);
   for (const f of FICHES) {
     assert.ok(f.titre && f.geste && f.methode && f.sources.length, f.id);
     for (const s of f.sources) assert.ok(documents[s.doc]?.titre === s.titre && s.page && s.resume, f.id);
   }
-  assert.doesNotMatch(JSON.stringify([biblio, conseils]), /file:|\.pdf|undefined/);
+  assert.doesNotMatch(JSON.stringify([biblio, conseils]).replace(/"https:[^"]*"/g, ''), /file:|\.pdf|undefined/);
   assert.equal(documents.filter((_, i) => !cherche({ doc: i }).length).length, 0);
 });
 
@@ -114,6 +114,30 @@ test('bibliothèque : une taille contraire au calendrier est signalée', () => {
   assert.deepEqual(f('N425')[0].mois, [1, 2]);
   assert.ok(f('N308').length >= 3);
   assert.equal(f('N182').length, 0);
+});
+
+test('buis et haies : une seule cible, nids respectés, pages web signalées', () => {
+  const arbres = [...ARBRES_INITIAUX, ...HAIES_AJOUTEES];
+  const r = (id) => REGLES.find((x) => x.id === id);
+  assert.equal(ciblesDe(r('W10'), { ...ctx('2027-05-25'), arbres }).length, 1);
+  assert.equal(ciblesDe(r('W10'), ctx('2027-05-25')).length, 1);
+  const plan = (d) => planifier(REGLES, { ...ctx(d), arbres });
+  assert.equal(de(plan('2027-05-25'), 'W20').statut, 'interdit');
+  assert.equal(de(plan('2027-08-10'), 'W20').statut, 'attente');
+  assert.equal(de(plan('2027-08-20'), 'W20').statut, 'faire');
+  const web = FICHES.filter((f) => f.id.startsWith('W'));
+  assert.equal(web.length, 14);
+  for (const f of web) assert.ok(f.sources.every((s) => s.url?.startsWith('https://')) && /pas de tes livres/.test(f.limites), f.id);
+});
+
+test('travaux généraux : chaque ligne ouvre des fiches qui existent', () => {
+  for (const [m, lignes] of Object.entries(TRAVAUX)) for (const { t, f } of lignes) {
+    assert.ok(t && f.length, `${m} : ${t}`);
+    for (const id of f) {
+      const x = FICHES.find((y) => y.id === id);
+      assert.ok(x ? x.methode || x.sources.length : conseils[id]?.methode && REGLES.some((r) => r.id === id), `${t} : ${id}`);
+    }
+  }
 });
 
 test('sources : chaque conseil a sa fiche, chaque citation un document et une page', () => {
