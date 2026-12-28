@@ -1,4 +1,4 @@
-// Les bandes de couleur, communes aux pages Conseils, Calendrier et Arbres.
+// Les bandes de couleur, communes à toutes les pages.
 import { useState } from 'react';
 import { Icone } from './Icone.jsx';
 import { Depliable } from './Savoir.jsx';
@@ -29,7 +29,7 @@ export function Frise({ mois, non = [], ici }) {
   );
 }
 
-export function Bande({ theme: t, resume, L, rendre, ouverte = false, depart = PAGE }) {
+export function Bande({ theme: t, resume, L, n = L.length, rendre, ouverte = false, depart = PAGE }) {
   const [ouvert, setOuvert] = useState(ouverte);
   const [max, setMax] = useState(depart);
   const suite = L.length - max;
@@ -37,7 +37,7 @@ export function Bande({ theme: t, resume, L, rendre, ouverte = false, depart = P
   return (
     <section className={`bande b-${t.id}`}>
       <h2><button className="bande-tete" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
-        <Icone nom={t.icone} taille={26} /><span>{t.nom}{!ouvert && sous && <small>{sous}</small>}</span><b>{L.length}</b><span className="chevron" aria-hidden="true" />
+        <Icone nom={t.icone} taille={26} /><span>{t.nom}{!ouvert && sous && <small>{sous}</small>}</span><b>{n}</b><span className="chevron" aria-hidden="true" />
       </button></h2>
       {ouvert && <ul>{L.slice(0, max).map(rendre)}</ul>}
       {ouvert && suite > 0 && <button className="bande-tout" onClick={() => setMax(max + PAGE)}>{suite > PAGE ? `Voir ${PAGE} de plus (reste ${suite})` : suite > 1 ? `Voir les ${suite} autres` : 'Voir le dernier'}</button>}

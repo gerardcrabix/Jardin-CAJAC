@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { nomCourt, numero } from '../moteur/moteur.js';
 import { dateLongue } from '../moteur/dates.js';
+import { Icone } from './Icone.jsx';
 import * as base from '../donnees/base.js';
 
 export const TYPES = ['observation', 'récolte', 'taille', 'traitement', 'floraison', 'plantation', 'retrait'];
@@ -90,21 +91,40 @@ export function SaisieJournal({ arbreId, entree, fini }) {
   );
 }
 
+// Icône et couleur d'une note, celles des bandes.
+const SIGNE = { observation: ['loupe', 'entretien'], récolte: ['recolte', 'recolte'], taille: ['taille', 'taille'], traitement: ['soin', 'maladies'], floraison: ['soleil', 'multiplier'], plantation: ['plantation', 'plantation'], retrait: ['interdit', 'mensuel'] };
+
+// Une note dans une bande : l'essentiel sur la ligne, la photo en grand au toucher.
 export function Entree({ j, avecArbre }) {
   const { tousArbres, agir } = useJardin();
   const [edition, setEdition] = useState(false);
+  const [ouvert, setOuvert] = useState(false);
   const a = tousArbres.find((x) => x.id === j.arbreId);
-  if (edition) return <SaisieJournal entree={j} fini={() => setEdition(false)} />;
+  if (edition) return <li className="edition"><SaisieJournal entree={j} fini={() => { setEdition(false); setOuvert(false); }} /></li>;
+  const type = j.type[0].toUpperCase() + j.type.slice(1) + (j.kg ? ` de ${String(j.kg).replace('.', ',')} kg` : '');
+  const arbre = a ? `${nomCourt(a.espece)} ${a.variete ?? ''}`.trim() + numero(a) : j.arbreId != null ? `Arbre n° ${j.arbreId} (supprimé)` : 'Tout le jardin';
+  const [icone, couleur] = SIGNE[j.type] ?? SIGNE.observation;
   return (
-    <article className="entree">
-      <p className="discret">{dateLongue(j.date)}, {j.type}{j.kg && ` de ${String(j.kg).replace('.', ',')} kg`}</p>
-      {avecArbre && j.arbreId != null && <p>{a ? <Link to={`/arbres/${a.id}`}>{nomCourt(a.espece)} {a.variete}{numero(a)}</Link> : `Arbre n° ${j.arbreId} (supprimé)`}</p>}
-      {j.texte && <p className="texte">{j.texte}</p>}
-      {j.photo && <Photo blob={j.photo} />}
-      <div className="actions">
-        <button className="lien" onClick={() => setEdition(true)}>Modifier</button>
-        <button className="lien" onClick={() => agir(() => base.effacer('journal', j.id), 'Note supprimée', () => agir(() => base.ecrire('journal', j)))}>Supprimer</button>
-      </div>
-    </article>
+    <li>
+      <details className="depliable entree" onToggle={(e) => setOuvert(e.currentTarget.open)}>
+        <summary>
+          <span className={`pastille b-${couleur}`}><Icone nom={icone} taille={20} /></span>
+          <span>
+            <strong>{avecArbre ? arbre : type}</strong>
+            <span className="date">{avecArbre && `${type}, `}{dateLongue(j.date)}</span>
+            {j.texte && <span className="texte">{j.texte}</span>}
+          </span>
+          {j.photo && !ouvert && <Photo blob={j.photo} />}
+        </summary>
+        <div className="entree-suite">
+          {j.photo && ouvert && <Photo blob={j.photo} />}
+          <div className="actions">
+            {avecArbre && a && <Link className="lien-simple" to={`/arbres/${a.id}`}>Voir l'arbre ›</Link>}
+            <button className="lien" onClick={() => setEdition(true)}>Modifier</button>
+            <button className="lien" onClick={() => agir(() => base.effacer('journal', j.id), 'Note supprimée', () => agir(() => base.ecrire('journal', j)))}>Supprimer</button>
+          </div>
+        </div>
+      </details>
+    </li>
   );
 }

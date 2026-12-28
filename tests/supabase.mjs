@@ -105,7 +105,7 @@ try {
 
   // A a déjà une note avec photo et un arbre avant de se connecter.
   await aller(a, 'journal');
-  await a.getByRole('button', { name: 'Nouvelle note' }).click();
+  await a.getByRole('button', { name: '+ Note' }).click();
   await a.locator('#j-texte').fill('note de A');
   await a.locator('#j-photo').setInputFiles('public/icon-512.png');
   await a.getByRole('button', { name: 'Enregistrer' }).click();
@@ -119,7 +119,7 @@ try {
   // B a fait une note sans être connecté : les deux jardins se rejoignent.
   const b = await appareil();
   await aller(b, 'journal');
-  await b.getByRole('button', { name: 'Nouvelle note' }).click();
+  await b.getByRole('button', { name: '+ Note' }).click();
   await b.locator('#j-texte').fill('note de B');
   await b.getByRole('button', { name: 'Enregistrer' }).click();
   await b.getByText('note de B').waitFor();
@@ -135,7 +135,8 @@ try {
   await a.getByText('note de B').waitFor();
 
   // B supprime la note de A et un arbre ; A les perd, la photo disparaît.
-  await b.locator('li,article', { hasText: 'note de A' }).last().getByRole('button', { name: 'Supprimer' }).click();
+  await b.locator('.entree > summary', { hasText: 'note de A' }).click();
+  await b.locator('.entree[open]').getByRole('button', { name: 'Supprimer' }).click();
   await b.getByText('note de A').waitFor({ state: 'detached' });
   await aller(b, 'arbres/42/modifier');
   await b.getByRole('button', { name: /Supprimer/ }).click();
@@ -151,7 +152,7 @@ try {
 
   // Panne : le changement attend, l'erreur se voit, puis tout repart.
   panne = true;
-  await a.getByRole('button', { name: 'Nouvelle note' }).click();
+  await a.getByRole('button', { name: '+ Note' }).click();
   await a.locator('#j-texte').fill('pendant la panne');
   await a.getByRole('button', { name: 'Enregistrer' }).click();
   await aller(a, 'reglages');

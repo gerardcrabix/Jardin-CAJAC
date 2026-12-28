@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { lieuDe, numero, resumeCibles } from '../moteur/moteur.js';
 import { joursAEviter } from '../moteur/alertes.js';
-import { Icone } from './Icone.jsx';
 import Savoir, { conseil } from './Savoir.jsx';
 
-export default function Tache({ t }) {
+// Une tâche dans une bande : ses boutons restent visibles, sa méthode s'ouvre au toucher.
+export default function Tache({ t, frise }) {
   const { marquerFait, demarquer, reporter, ctx } = useJardin();
   const [ouvert, setOuvert] = useState(false);
   const { regle, cibles, restantes, statut } = t;
@@ -15,9 +15,8 @@ export default function Tache({ t }) {
   const eviter = statut === 'faire' ? joursAEviter(regle, ctx) : [];
   const idd = `detail-${regle.id}`;
   return (
-    <article className={`tache ${statut} ${t.urgent ? 'urgent' : ''}`}>
+    <article className="tache">
       <button className="tache-tete" aria-expanded={ouvert} aria-controls={idd} onClick={() => setOuvert(!ouvert)}>
-        <span className="pastille"><Icone nom={regle.type} /></span>
         <span>
           {t.quand && <span className="quand">{t.quand}</span>}
           <strong>{regle.titre}</strong>
@@ -26,7 +25,7 @@ export default function Tache({ t }) {
           {statut === 'faire' && regle.stade && <span className="condition">À vérifier sur place : {regle.stade}</span>}
           {eviter.length > 0 && <span className="eviter">Pas ces jours-là : {eviter.map((x) => `${x.quand} (${x.raison})`).join(' ; ')}</span>}
         </span>
-        <span className="chevron" aria-hidden="true" />
+        {frise ?? <span className="chevron" aria-hidden="true" />}
       </button>
       {faites > 0 && statut !== 'fait' && (
         <div className="avancement">
@@ -77,21 +76,5 @@ export function TexteParasite({ p, why }) {
       {why && <p className="discret">Pourquoi maintenant : {why}.</p>}
       <Savoir id={p.id} />
     </>
-  );
-}
-
-export function Parasite({ p, cibles, why, quand }) {
-  return (
-    <details className="parasite">
-      <summary>
-        <span>
-          {quand && <span className="quand">{quand}</span>}
-          <strong>{p.nom}</strong>
-          {cibles && <span className="discret">{resumeCibles(cibles)}</span>}
-        </span>
-        <span className="chevron" aria-hidden="true" />
-      </summary>
-      <TexteParasite p={p} why={why} />
-    </details>
   );
 }

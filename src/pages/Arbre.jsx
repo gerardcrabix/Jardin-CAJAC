@@ -50,6 +50,7 @@ function Question({ a, regles }) {
 }
 
 const MAINTENANT = { id: 'maintenant', nom: 'En ce moment', icone: 'soleil' };
+const NOTES = { id: 'annee', nom: 'Ses notes', icone: 'carnet' };
 const MALADIES = THEMES.find((t) => t.id === 'maladies');
 
 export default function Arbre() {
@@ -66,6 +67,7 @@ export default function Arbre() {
   const m = Number(auj.slice(5, 7));
   const jamais = siens.filter((r) => !r.mois.length);
   const regle = (r) => <Ligne key={r.id} titre={r.titre} sous={r.stade} frise={<Frise mois={r.mois} non={r.interdit} ici={m} />}>{r.perso ? <p className="discret">Ta tâche, à modifier dans le calendrier.</p> : <Savoir id={r.id} taille={r.type === 'taille'} />}</Ligne>;
+  const carnet = notes.length > 0 && <Bande theme={NOTES} L={notes} ouverte resume={dateLongue(notes[0].date)} rendre={(j) => <Entree key={j.id} j={j} />} />;
   const retirer = async (fin) => {
     if (await agir(() => base.ecrire('arbres', { ...a, fin }), 'Retiré du jardin', () => agir(() => base.ecrire('arbres', a)))) nav('/arbres', { replace: true });
   };
@@ -79,7 +81,7 @@ export default function Arbre() {
         <p className="condition">{fin.raison === 'autre' ? 'Retiré' : fin.raison[0].toUpperCase() + fin.raison.slice(1)} le {dateLongue(fin.date)}.</p>
         {fin.texte && <p className="texte">{fin.texte}</p>}
         <button onClick={() => agir(() => base.ecrire('arbres', vivant), 'Remis dans le jardin')}>Remettre dans le jardin</button>
-        <section><h2>Journal</h2>{notes.map((j) => <Entree key={j.id} j={j} />)}<SaisieJournal arbreId={a.id} /></section>
+        <section><h2>Journal</h2>{carnet}<SaisieJournal arbreId={a.id} /></section>
       </main>
     );
   }
@@ -118,7 +120,7 @@ export default function Arbre() {
           </>
         ) : <p className="vide">Aucune règle connue pour cette espèce. Tu peux ajouter tes propres tâches depuis le calendrier.</p>}
       </section>
-      <section><h2>Journal</h2>{notes.map((j) => <Entree key={j.id} j={j} />)}<SaisieJournal arbreId={a.id} /></section>
+      <section><h2>Journal</h2>{carnet}<SaisieJournal arbreId={a.id} /></section>
       <section><Question a={a} regles={siens} /></section>
       <section><div className="liste"><Depliable tete={<span><strong>Retirer du jardin</strong><span className="discret">Mort, arraché, donné : avec la date et l'explication</span></span>}><Retrait nom="cet arbre" valider={retirer} /></Depliable></div></section>
     </main>

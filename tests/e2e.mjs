@@ -192,6 +192,10 @@ try {
   await p.getByText('Tirés de Rustica n° 2971').waitFor();
   await p.getByRole('link', { name: 'Journal', exact: true }).click();
   await p.getByText('2026 : Pommier 2,5 kg').waitFor();
+  await p.locator('.entree > summary').click();
+  await p.getByRole('link', { name: "Voir l'arbre ›" }).waitFor();
+  assert.ok(await p.locator('.entree-suite img').evaluate((i) => i.decode().then(() => i.getBoundingClientRect().width > 250)), 'photo en grand');
+  await sansDebord(p, 'journal');
   await cap(p, 'journal');
 
   // Sauvegarde, puis restauration sur un « autre appareil »
