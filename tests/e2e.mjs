@@ -240,7 +240,7 @@ try {
   await sansBulle();
   // Payé : une touche, conservé après une correction et dans l'export
   await p.locator('.bande-tete', { hasText: 'novembre' }).click();
-  await p.getByRole('button', { name: 'Payé, sam. 14 nov.' }).click();
+  await p.getByRole('checkbox', { name: 'Payé, sam. 14 nov.' }).click();
   await p.locator('.bande.b-fait', { hasText: 'novembre' }).waitFor();
   await p.locator('.bande.b-vite', { hasText: 'décembre' }).waitFor();
   await p.locator('.passage summary', { hasText: 'Haie côté rue' }).click();
@@ -251,7 +251,47 @@ try {
   const [xls] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Export Excel' }).click()]);
   assert.equal(xls.suggestedFilename(), 'jardinier-2026-12-27.xlsx');
   if (dossier) await xls.saveAs(`${dossier}/jardinier.xlsx`);
+  // Prévision : saisie à l'avance, confirmée ou non le jour venu
+  for (const [d, nom] of [['2026-12-29', 'mar. 29 déc.'], ['2026-12-30', 'mer. 30 déc.'], ['2027-01-05', 'mar. 5 janv. 2027']]) {
+    await p.locator('#p-date').fill(d);
+    await p.getByRole('button', { name: `Prévoir ${nom}` }).click();
+    await p.getByText('Déjà noté ce jour-là : passage prévu.').waitFor();
+  }
+  await p.getByText('5 h 45 en 2 passages').waitFor();
+  assert.equal(await p.locator('.venu').count(), 0, 'rien à confirmer avant le jour');
+  await p.clock.setFixedTime(new Date('2026-12-30T18:00:00+01:00'));
+  await p.reload();
+  assert.equal(await p.locator('.venu').count(), 2);
+  await cap(p, 'jardinier-prevus');
+  // Par le formulaire du haut : la prévision du jour devient le passage
+  await p.locator('#p-heures').fill('4');
+  await p.getByRole('button', { name: 'Noter 4 h, mer. 30 déc.' }).click();
+  await p.getByText('9 h 45 en 3 passages').waitFor();
+  assert.equal(await p.locator('.b-prevus .passage').count(), 2);
+  await p.locator('.toast').getByRole('button', { name: 'Annuler' }).click();
+  await p.locator('.venu').nth(1).waitFor();
+  await p.getByRole('group', { name: 'Venu le mar. 29 déc. ?' }).getByRole('button', { name: 'Non' }).click();
+  await p.getByText('5 h 45 en 2 passages').waitFor();
+  await p.getByRole('group', { name: 'Venu le mer. 30 déc. ?' }).getByRole('button', { name: 'Oui' }).click();
+  await p.locator('.edition').getByLabel('Heures', { exact: true }).fill('4');
+  await p.locator('.edition').getByLabel('Déjà payé').check();
+  await cap(p, 'jardinier-venu');
+  await p.getByRole('button', { name: 'Enregistrer' }).click();
+  await p.getByText('9 h 45 en 3 passages').waitFor();
+  assert.ok(await p.getByRole('checkbox', { name: 'Payé, mer. 30 déc.' }).isChecked());
+  await p.getByText('Pas venu', { exact: true }).waitFor();
+  assert.equal(await p.locator('.b-prevus .etat').count(), 1);
+  // Remettre le jardinier et l'horloge comme avant pour la suite
   await sansBulle();
+  for (const t of ['Mer. 30 déc.', 'Mar. 29 déc.']) {
+    await p.locator('.passage summary', { hasText: t.toLowerCase() }).click();
+    await p.locator('.passage details[open]').getByRole('button', { name: 'Supprimer' }).click();
+    await p.locator('.passage summary', { hasText: t.toLowerCase() }).waitFor({ state: 'detached' });
+    await sansBulle();
+  }
+  await p.clock.setFixedTime(new Date('2026-12-27T10:00:00+01:00'));
+  await p.reload();
+  await p.getByText('5 h 45 en 2 passages').waitFor();
   await sansDebord(p, 'jardinier');
   await cap(p, 'jardinier');
   // Un passage d'une autre année : elle s'affiche, puis les flèches

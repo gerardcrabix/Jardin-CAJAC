@@ -16,7 +16,7 @@ Elle remplace l'artifact Claude « Jardin Sannois ».
   ajout de tâches personnelles.
 - **Arbres** : plan schématique, liste par espèce, fiche de chaque arbre.
 - **Journal** : observations, photos, récoltes en kg.
-- **Jardinier** : jour, heures et paiement de chaque passage, total par mois, export Excel
+- **Jardinier** : passages prévus puis confirmés, heures, paiement, total par mois, export Excel
   (depuis l'accueil ou le journal).
 - **Réglages** : synchronisation, sauvegarde, plantes présentes, microclimat.
 

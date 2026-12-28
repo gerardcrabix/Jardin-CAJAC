@@ -1,5 +1,6 @@
 // Passages du jardinier : notes du journal de type « jardinier », avec un
-// nombre d'heures. Elles suivent ainsi la synchronisation et la sauvegarde.
+// nombre d'heures ; « prevu » tant que tu n'as pas confirmé sa venue, puis
+// « absent » s'il n'est pas venu. Elles suivent ainsi la synchronisation et la sauvegarde.
 import { S, classeur, jourExcel } from './classeur.js';
 import { MOIS, versDate } from './dates.js';
 
@@ -26,14 +27,17 @@ export function direHeures(h) {
 const somme = (L) => L.reduce((t, j) => t + Math.round(j.heures * 60), 0) / 60;
 
 // Années puis mois, du plus récent au plus ancien. « du » : heures à payer.
+// Les absences sont dans « lignes », jamais dans les totaux ; les prévisions à part.
 export function recapituler(journal) {
-  const L = journal.filter((j) => j.type === JARDINIER).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+  const L = journal.filter((j) => j.type === JARDINIER && !j.prevu).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
   const groupes = (P, n) => [...new Set(P.map((j) => j.date.slice(0, n)))].map((cle) => {
-    const passages = P.filter((j) => j.date.startsWith(cle));
-    return { cle, passages, heures: somme(passages), du: somme(passages.filter((j) => !j.paye)) };
+    const lignes = P.filter((j) => j.date.startsWith(cle));
+    const passages = lignes.filter((j) => !j.absent);
+    return { cle, lignes, passages, heures: somme(passages), du: somme(passages.filter((j) => !j.paye)) };
   });
-  return groupes(L, 4).map((an) => ({ ...an, mois: groupes(an.passages, 7) }));
+  return groupes(L, 4).map((an) => ({ ...an, mois: groupes(an.lignes, 7) }));
 }
+export const prevus = (journal) => journal.filter((j) => j.type === JARDINIER && j.prevu).sort((a, b) => a.date.localeCompare(b.date));
 export const direPassages = (n) => `${n} passage${n > 1 ? 's' : ''}`;
 
 // Le classeur Excel : tous les passages, puis le total de chaque mois.
@@ -41,17 +45,18 @@ export function exporterPassages(journal) {
   const annees = recapituler(journal).reverse();
   const h = (v, s = S.heures) => [Math.round(v * 100) / 100, s];
   const tete = (...T) => T.map((t) => [t, S.titre]);
-  const passages = annees.flatMap((a) => a.passages.toReversed());
+  const passages = [...annees.flatMap((a) => a.lignes.toReversed()), ...prevus(journal)];
+  const etat = (j) => (j.prevu ? 'Prévu' : j.absent ? 'Pas venu' : j.paye ? ['Payé', S.paye] : ['À payer', S.du]);
   const total = (nom, L, ...autres) => [[nom, S.total], ...autres, ...[somme(L), somme(L.filter((j) => j.paye)), somme(L.filter((j) => !j.paye))].map((v) => h(v, S.totalHeures))];
   return classeur([
     { nom: 'Passages', largeurs: [13, 12, 10, 40, 11], lignes: [
-      tete('Date', 'Jour', 'Heures', 'Travail fait', 'Paiement'),
-      ...passages.map((j) => [[jourExcel(j.date), S.date], versDate(j.date).toLocaleDateString('fr-FR', { weekday: 'long' }), h(j.heures), j.texte, j.paye ? ['Payé', S.paye] : ['À payer', S.du]]),
+      tete('Date', 'Jour', 'Heures', 'Travail', 'État'),
+      ...passages.map((j) => [[jourExcel(j.date), S.date], versDate(j.date).toLocaleDateString('fr-FR', { weekday: 'long' }), j.heures ? h(j.heures) : '', j.texte, etat(j)]),
     ] },
     { nom: 'Par mois', largeurs: [18, 11, 11, 15, 16], lignes: [
       tete('Mois', 'Passages', 'Heures', 'Heures payées', 'Heures à payer'),
       ...annees.flatMap((a) => [
-        ...a.mois.toReversed().map((m) => [`${MOIS[Number(m.cle.slice(5)) - 1]} ${a.cle}`, m.passages.length, h(m.heures), h(m.heures - m.du), h(m.du)]),
+        ...a.mois.filter((m) => m.passages.length).toReversed().map((m) => [`${MOIS[Number(m.cle.slice(5)) - 1]} ${a.cle}`, m.passages.length, h(m.heures), h(m.heures - m.du), h(m.du)]),
         total(`Total ${a.cle}`, a.passages, [a.passages.length, S.total]),
       ]),
     ] },

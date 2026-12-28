@@ -4,72 +4,101 @@ import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { Bande } from '../composants/Bande.jsx';
 import { MOIS, dateCourte } from '../moteur/dates.js';
-import { JARDINIER, direHeures, direPassages, exporterPassages, lireHeures, recapituler } from '../moteur/passages.js';
+import { JARDINIER, direHeures, direPassages, exporterPassages, lireHeures, prevus, recapituler } from '../moteur/passages.js';
 import { remettre } from '../moteur/classeur.js';
 import * as base from '../donnees/base.js';
 
-function Saisie({ entree, defaut, fini, note }) {
+// Une date hors de l'année en cours porte son année.
+const jour = (d, auj) => `${dateCourte(d)}${d.slice(0, 4) === auj.slice(0, 4) ? '' : ` ${d.slice(0, 4)}`}`;
+
+// Un jour à venir est une prévision, sans heures. « confirme » : il est venu,
+// on complète les heures et le paiement.
+function Saisie({ entree, confirme, defaut, fini, note }) {
   const { agir, auj, journal } = useJardin();
-  const [f, setF] = useState({ date: entree?.date ?? auj, heures: entree ? direHeures(entree.heures) : defaut ? direHeures(defaut) : '', texte: entree?.texte ?? '' });
+  const [f, setF] = useState({ date: entree?.date ?? auj, heures: entree?.heures ? direHeures(entree.heures) : defaut ? direHeures(defaut) : '', texte: entree?.texte ?? '', paye: !!entree?.paye });
   const [occupe, setOccupe] = useState(false);
   const p = entree?.id ?? 'p';
+  const prevision = !confirme && (entree ? !!entree.prevu : f.date > auj);
   const h = lireHeures(f.heures);
   const deja = journal.filter((j) => j.type === JARDINIER && j.date === f.date && j.id !== entree?.id);
+  // Saisir un passage un jour prévu confirme la prévision, sans doublon.
+  const prevu = !entree && !prevision && deja.find((j) => j.prevu);
+  const autres = deja.filter((j) => j !== prevu);
+  const pret = f.date && (prevision ? !deja.some((j) => j.prevu) : h);
   const pas = (n) => setF({ ...f, heures: direHeures(Math.min(24, Math.max(0.5, (h ?? 0) + n))) });
   async function valider(e) {
     e.preventDefault();
-    if (!h) return;
+    if (!pret) return;
     setOccupe(true);
-    const id = entree?.id ?? base.nouvelId();
+    const avant = entree ?? prevu;
+    const id = avant ? avant.id : base.nouvelId();
+    const commun = { id, type: JARDINIER, date: f.date, texte: f.texte.trim() || (prevu ? prevu.texte : ''), arbreId: null };
     const ok = await agir(
-      () => base.ecrire('journal', { ...entree, id, type: JARDINIER, date: f.date, heures: h, texte: f.texte.trim(), arbreId: null }),
-      `Noté : ${direHeures(h)}, ${dateCourte(f.date)}`,
-      entree ? undefined : () => agir(() => base.effacer('journal', id)),
+      () => base.ecrire('journal', prevision ? { ...commun, prevu: true } : { ...commun, heures: h, paye: f.paye }),
+      prevision ? `Prévu : ${jour(f.date, auj)}` : `Noté : ${direHeures(h)}, ${dateCourte(f.date)}`,
+      () => agir(() => (avant ? base.ecrire('journal', avant) : base.effacer('journal', id))),
     );
     setOccupe(false);
     if (!ok) return;
-    note?.(f.date.slice(0, 4));
+    if (!prevision) note?.(f.date.slice(0, 4));
     if (fini) return fini();
-    setF({ ...f, date: auj, texte: '' });
+    // Après une prévision, la date reste : souvent, on en saisit plusieurs.
+    setF({ ...f, date: prevision ? f.date : auj, texte: '' });
   }
   return (
     <form className={`formulaire ${entree ? '' : 'carte'}`} onSubmit={valider}>
       <div className="deux">
-        <label htmlFor={`${p}-date`}>Jour<input id={`${p}-date`} type="date" value={f.date} max={auj} required onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
-        <div className="champ">
-          <label htmlFor={`${p}-heures`}>Heures</label>
-          <div className="pas">
-            <button type="button" aria-label="Une demi-heure de moins" onClick={() => pas(-0.5)}>−</button>
-            <input id={`${p}-heures`} value={f.heures} required placeholder="3 h 30" autoComplete="off" onChange={(e) => setF({ ...f, heures: e.target.value })} />
-            <button type="button" aria-label="Une demi-heure de plus" onClick={() => pas(0.5)}>+</button>
+        <label htmlFor={`${p}-date`}>Jour<input id={`${p}-date`} type="date" value={f.date} max={confirme || (entree && !entree.prevu) ? auj : undefined} required onChange={(e) => setF({ ...f, date: e.target.value })} /></label>
+        {prevision ? <p className="discret">Les heures seront demandées après sa venue.</p> : (
+          <div className="champ">
+            <label htmlFor={`${p}-heures`}>Heures</label>
+            <div className="pas">
+              <button type="button" aria-label="Une demi-heure de moins" onClick={() => pas(-0.5)}>−</button>
+              <input id={`${p}-heures`} value={f.heures} required placeholder="3 h 30" autoComplete="off" onChange={(e) => setF({ ...f, heures: e.target.value })} />
+              <button type="button" aria-label="Une demi-heure de plus" onClick={() => pas(0.5)}>+</button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
-      <label htmlFor={`${p}-texte`}>Travail fait (facultatif)<input id={`${p}-texte`} value={f.texte} placeholder="Tonte, haie…" autoComplete="off" onChange={(e) => setF({ ...f, texte: e.target.value })} /></label>
-      {f.heures && !h && <p className="condition" role="alert">Écris les heures comme 3, 3,5 ou 3 h 30.</p>}
-      {deja.length > 0 && <p className="condition">Déjà noté ce jour-là : {deja.map((j) => direHeures(j.heures)).join(' et ')}.</p>}
+      <label htmlFor={`${p}-texte`}>{prevision ? 'Travail prévu' : 'Travail fait'} (facultatif)<input id={`${p}-texte`} value={f.texte} placeholder="Tonte, haie…" autoComplete="off" onChange={(e) => setF({ ...f, texte: e.target.value })} /></label>
+      {confirme && <label className="coche"><input type="checkbox" checked={f.paye} onChange={(e) => setF({ ...f, paye: e.target.checked })} /><span>Déjà payé</span></label>}
+      {!prevision && f.heures && !h && <p className="condition" role="alert">Écris les heures comme 3, 3,5 ou 3 h 30.</p>}
+      {prevu && <p className="discret">Ce passage était prévu : l'enregistrer le confirme.</p>}
+      {autres.length > 0 && <p className="condition">Déjà noté ce jour-là : {autres.map((j) => (j.prevu ? 'passage prévu' : j.absent ? 'pas venu' : direHeures(j.heures))).join(' et ')}.</p>}
       <div className="actions">
-        <button className="plein" disabled={occupe || !h || !f.date}>{entree ? 'Enregistrer' : h && f.date ? `${deja.length ? 'Ajouter' : 'Noter'} ${direHeures(h)}, ${dateCourte(f.date)}` : 'Noter ce passage'}</button>
+        <button className="plein" disabled={occupe || !pret}>{entree ? 'Enregistrer' : prevision ? `Prévoir ${jour(f.date, auj)}` : h && f.date ? `${autres.length ? 'Ajouter' : 'Noter'} ${direHeures(h)}, ${dateCourte(f.date)}` : 'Noter ce passage'}</button>
         {fini && <button type="button" onClick={fini}>Annuler</button>}
       </div>
     </form>
   );
 }
 
-function Passage({ j }) {
-  const { agir } = useJardin();
-  const [edition, setEdition] = useState(false);
-  if (edition) return <li className="edition"><Saisie entree={j} fini={() => setEdition(false)} /></li>;
+// Une ligne : passage fait, absence, ou prévision à confirmer le jour venu.
+function Passage({ j, defaut, note }) {
+  const { agir, auj } = useJardin();
+  const [edition, setEdition] = useState('');
+  const ecrire = (o, message) => agir(() => base.ecrire('journal', o), message, message && (() => agir(() => base.ecrire('journal', j))));
+  if (edition) return <li className="edition"><Saisie entree={j} confirme={edition === 'venu'} defaut={defaut} note={note} fini={() => setEdition('')} /></li>;
+  const aConfirmer = j.prevu && j.date <= auj;
   return (
     <li className="passage">
       <details className="depliable">
-        <summary><span><strong className="majuscule">{dateCourte(j.date)}</strong>{j.texte && <span className="discret">{j.texte}</span>}</span><b>{direHeures(j.heures)}</b></summary>
+        <summary><span><strong className="majuscule">{j.prevu ? jour(j.date, auj) : dateCourte(j.date)}</strong>{j.texte && <span className="discret">{j.texte}</span>}</span>{j.heures > 0 && <b>{direHeures(j.heures)}</b>}</summary>
         <div className="actions">
-          <button className="lien" onClick={() => setEdition(true)}>Modifier</button>
+          {j.absent ? <button className="lien" onClick={() => setEdition('venu')}>Il est venu</button> : <button className="lien" onClick={() => setEdition('modifier')}>Modifier</button>}
           <button className="lien" onClick={() => agir(() => base.effacer('journal', j.id), 'Passage supprimé', () => agir(() => base.ecrire('journal', j)))}>Supprimer</button>
         </div>
       </details>
-      <button className={`paiement ${j.paye ? 'paye' : ''}`} aria-pressed={!!j.paye} aria-label={`Payé, ${dateCourte(j.date)}`} onClick={() => agir(() => base.ecrire('journal', { ...j, paye: !j.paye }))}><span aria-hidden="true">{j.paye ? 'Payé' : 'À payer'}</span></button>
+      {j.prevu || j.absent ? !aConfirmer && <span className="etat">{j.absent ? 'Pas venu' : 'Prévu'}</span> : (
+        <label className={`paiement ${j.paye ? 'paye' : ''}`}><input type="checkbox" checked={!!j.paye} aria-label={`Payé, ${dateCourte(j.date)}`} onChange={() => ecrire({ ...j, paye: !j.paye })} /><span aria-hidden="true">Payé</span></label>
+      )}
+      {aConfirmer && (
+        <div className="venu" role="group" aria-label={`Venu le ${dateCourte(j.date)} ?`}>
+          <span>Il est venu ?</span>
+          <button className="plein" onClick={() => setEdition('venu')}>Oui</button>
+          <button onClick={() => ecrire({ id: j.id, type: j.type, date: j.date, texte: j.texte, arbreId: null, absent: true }, `Pas venu : ${dateCourte(j.date)}`)}>Non</button>
+        </div>
+      )}
     </li>
   );
 }
@@ -79,16 +108,21 @@ const nomMois = (cle) => MOIS[Number(cle.slice(5)) - 1];
 export default function Jardinier() {
   const { journal, auj, agir } = useJardin();
   const annees = recapituler(journal);
+  const P = prevus(journal);
+  const aConfirmer = P.filter((j) => j.date <= auj).length;
+  const defaut = annees.flatMap((a) => a.passages)[0]?.heures;
+  const ligne = (j) => <Passage key={j.id} j={j} defaut={defaut} note={setChoix} />;
   const [choix, setChoix] = useState('');
   const an = annees.find((a) => a.cle === choix) ?? annees[0];
   const rang = annees.indexOf(an);
   const [avant, apres] = [annees[rang + 1], annees[rang - 1]];
   const parMois = MOIS.map((nom, i) => ({ nom, ...(an?.mois.find((m) => Number(m.cle.slice(5)) === i + 1) ?? { heures: 0, du: 0 }) }));
-  const haut = Math.max(...parMois.map((m) => m.heures));
+  const haut = Math.max(...parMois.map((m) => m.heures)) || 1;
   return (
     <main className="page bandeaux">
       <div className="titre"><h1>Jardinier</h1><Link to="/journal" className="retour">Journal</Link></div>
-      <Saisie defaut={annees[0]?.passages[0].heures} note={setChoix} />
+      <Saisie key={defaut ? 'suite' : 'debut'} defaut={defaut} note={setChoix} />
+      {P.length > 0 && <Bande theme={{ id: 'prevus', nom: 'Passages prévus', icone: 'horloge' }} L={P} ouverte resume={aConfirmer ? `${aConfirmer} à confirmer` : `le prochain ${jour(P[0].date, auj)}`} rendre={ligne} />}
       {an ? (
         <>
           <div className="compte bilan">
@@ -107,10 +141,10 @@ export default function Jardinier() {
             <button onClick={() => agir(() => remettre(exporterPassages(journal), `jardinier-${auj}.xlsx`))}>Export Excel</button>
           </div>
           <div className="bandes">
-            {an.mois.map((m, i) => <Bande key={m.cle} theme={{ id: m.du ? 'vite' : 'fait', nom: <span className="majuscule bloc">{nomMois(m.cle)} {an.cle}</span>, icone: 'calendrier' }} L={m.passages} n={direHeures(m.heures)} resume={`${direPassages(m.passages.length)}, ${m.du ? `${direHeures(m.du)} à payer` : 'tout payé'}`} ouverte={!i} rendre={(j) => <Passage key={j.id} j={j} />} />)}
+            {an.mois.map((m, i) => <Bande key={m.cle} theme={{ id: m.du ? 'vite' : m.passages.length ? 'fait' : 'mensuel', nom: <span className="majuscule bloc">{nomMois(m.cle)} {an.cle}</span>, icone: 'calendrier' }} L={m.lignes} n={direHeures(m.heures)} resume={m.passages.length ? `${direPassages(m.passages.length)}, ${m.du ? `${direHeures(m.du)} à payer` : 'tout payé'}` : 'pas venu'} ouverte={!i} rendre={ligne} />)}
           </div>
         </>
-      ) : <p className="vide">Note son premier passage : le total de chaque mois s'affichera ici.</p>}
+      ) : !P.length && <p className="vide">Note son premier passage : le total de chaque mois s'affichera ici.</p>}
     </main>
   );
 }

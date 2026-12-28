@@ -400,3 +400,15 @@ test('jardinier : heures payées et classeur Excel', async () => {
   const t = o.toString('utf8');
   for (const x of ['=A1 &amp; &lt;b&gt;', '<v>3.5</v>', 'Payé', 'À payer', 'décembre 2026', 'Total 2026']) assert.ok(t.includes(x), x);
 });
+
+test('jardinier : prévisions et absences ne comptent pas', async () => {
+  const { exporterPassages, prevus, recapituler } = await import('../src/moteur/passages.js');
+  const p = (id, date, x) => ({ id, type: 'jardinier', date, texte: '', ...x });
+  const J = [p('1', '2026-12-01', { heures: 2 }), p('2', '2026-12-08', { absent: true }), p('3', '2027-02-01', { prevu: true }), p('4', '2027-01-05', { prevu: true }), p('5', '2026-11-03', { absent: true })];
+  const L = recapituler(J);
+  assert.deepEqual(L.map((a) => [a.cle, a.heures, a.du, a.passages.length, a.lignes.length]), [['2026', 2, 2, 1, 3]]);
+  assert.deepEqual(L[0].mois.map((m) => [m.cle, m.heures, m.passages.length]), [['2026-12', 2, 1], ['2026-11', 0, 0]]);
+  assert.deepEqual(prevus(J).map((j) => j.id), ['4', '3']);
+  const t = Buffer.from(await exporterPassages(J).arrayBuffer()).toString('utf8');
+  assert.ok(t.includes('Prévu') && t.includes('Pas venu') && !t.includes('NaN') && !t.includes('novembre 2026'));
+});
