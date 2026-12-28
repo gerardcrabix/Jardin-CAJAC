@@ -5,7 +5,7 @@ import { lieuDe, numero, resumeCibles } from '../moteur/moteur.js';
 import { joursAEviter } from '../moteur/alertes.js';
 import Savoir, { conseil } from './Savoir.jsx';
 
-// Une tâche dans une bande : ses boutons restent visibles, sa méthode s'ouvre au toucher.
+// Une tâche dans une bande : « Fait » reste visible, le reste s'ouvre au toucher.
 export default function Tache({ t, frise }) {
   const { marquerFait, demarquer, reporter, ctx } = useJardin();
   const [ouvert, setOuvert] = useState(false);
@@ -18,28 +18,24 @@ export default function Tache({ t, frise }) {
     <article className="tache">
       <button className="tache-tete" aria-expanded={ouvert} aria-controls={idd} onClick={() => setOuvert(!ouvert)}>
         <span>
-          {t.quand && <span className="quand">{t.quand}</span>}
+          {t.quand && t.quand !== "Dès aujourd'hui" && <span className="quand">{t.quand}</span>}
           <strong>{regle.titre}</strong>
           <span className="discret">{resumeCibles(restantes.length ? restantes : cibles)}</span>
           {statut === 'attente' && <span className="discret">{t.why}</span>}
-          {statut === 'faire' && regle.stade && <span className="condition">À vérifier sur place : {regle.stade}</span>}
+          {statut === 'faire' && regle.stade && <span className="condition">À vérifier : {regle.stade}</span>}
           {eviter.length > 0 && <span className="eviter">Pas ces jours-là : {eviter.map((x) => `${x.quand} (${x.raison})`).join(' ; ')}</span>}
         </span>
-        {frise ?? <span className="chevron" aria-hidden="true" />}
+        {frise}
       </button>
+      {statut === 'faire' && <button className="plein" onClick={() => marquerFait(t, restantes)}>{restantes.length > 1 ? 'Tout fait' : 'Fait'}</button>}
       {faites > 0 && statut !== 'fait' && (
         <div className="avancement">
           <progress value={faites} max={cibles.length} aria-label="Avancement" /> {faites} sur {cibles.length}
         </div>
       )}
-      {statut === 'faire' && (
-        <div className="actions">
-          <button className="plein" onClick={() => marquerFait(t, restantes)}>{restantes.length > 1 ? 'Tout est fait' : 'Fait'}</button>
-          {!t.urgent && <button onClick={() => reporter(t)}>Dans 7 jours</button>}
-        </div>
-      )}
       {ouvert && (
         <div className="detail" id={idd}>
+          {statut === 'faire' && !t.urgent && <button onClick={() => reporter(t)}>Reporter de 7 jours</button>}
           {!regle.perso && <Savoir id={regle.id} taille={regle.type === 'taille'} />}
           {actif || statut === 'fait' ? (
             <fieldset>

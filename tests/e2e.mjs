@@ -41,17 +41,22 @@ const sansDebord = async (p, nom) => assert.ok(await p.evaluate(() => document.d
 try {
   const { c, p } = await ouvrir();
   const carte = (t) => p.locator('article.tache', { hasText: t });
-  await p.getByText('Gel prévu mer. 30 déc.').waitFor();
+  await p.getByText("Gel, jusqu'à −3 °C").waitFor();
   assert.equal(await p.getByText('Rentrer les agrumes en véranda').isVisible(), false);
-  assert.deepEqual(await p.locator('.previsions .temps').evaluateAll((L) => L.map((x) => x.dataset.temps)), ['nuage', 'soleil', 'eclaircies', 'brouillard', 'neige', 'pluie', 'orage', 'pluie', 'nuage', 'soleil']);
+  assert.deepEqual(await p.locator('.previsions .temps').evaluateAll((L) => L.map((x) => x.dataset.temps)), ['nuage', 'soleil', 'eclaircies', 'brouillard', 'neige', 'pluie', 'orage', 'pluie', 'nuage', 'soleil', 'nuage', 'soleil', 'eclaircies', 'brouillard', 'neige']);
   const [rq] = await Promise.all([p.waitForRequest(/open-meteo/), p.getByRole('button', { name: 'Actualiser' }).click()]);
   assert.ok(rq);
-  await p.getByText('Météo reçue à 10:00').waitFor();
+  await p.getByText(/météo reçue à 10:00/).waitFor();
   await p.getByText("Gel, jusqu'à −3 °C").waitFor();
+  await p.locator('.alerte-meteo.gel > summary').click();
   await p.getByText('Ne taille aucun arbre.').waitFor();
   await p.getByText(/^Pas ces jours-là : du mer\. 30 déc\. au ven\. 1 janv\. \(gel\)/).first().waitFor();
   await sansDebord(p, 'accueil');
   await cap(p, 'accueil');
+  await p.locator('.alerte-meteo.gel > summary').click();
+  // La première tâche doit se voir sans défiler, même avec quatre alertes.
+  assert.ok(await p.locator('.tache').first().evaluate((x) => x.getBoundingClientRect().top + scrollY) < 700, 'accueil trop long');
+  await cap(p, 'accueil-replie');
 
   // Avancement arbre par arbre, conservé après rechargement
   const taille = carte('Taille de fructification').first();
@@ -63,7 +68,7 @@ try {
   await p.reload();
   await taille.getByText(/1 sur \d+$/).waitFor();
   // Fait puis annuler
-  await taille.getByRole('button', { name: 'Tout est fait' }).click();
+  await taille.getByRole('button', { name: 'Tout fait' }).click();
   await p.getByRole('button', { name: 'Annuler' }).click();
   await taille.getByText(/1 sur \d+$/).waitFor();
   // Tâche faite, puis décochée depuis « Déjà fait »
@@ -316,7 +321,7 @@ try {
   await p.reload();
   await c.setOffline(true);
   await p.goto(URL_APP);
-  await p.getByText('Gel prévu mer. 30 déc.').waitFor();
+  await p.getByText("Gel, jusqu'à −3 °C").waitFor();
 
   // Météo en panne dès le premier lancement : message clair, app utilisable
   const { p: r } = await ouvrir({}, (x) => x.fulfill({ status: 500, json: { error: true, reason: 'panne' } }));
@@ -324,10 +329,10 @@ try {
   await r.getByRole('button', { name: 'Actualiser' }).waitFor();
   await cap(r, 'sans-meteo');
   const { p: g } = await ouvrir({ viewport: { width: 1200, height: 850 } });
-  await g.getByText('Gel prévu').waitFor();
+  await g.getByText(/^Gel, jusqu/).waitFor();
   await cap(g, 'bureau');
   const { p: s } = await ouvrir({ viewport: { width: 340, height: 700 } });
-  await s.getByText('Gel prévu').waitFor();
+  await s.getByText(/^Gel, jusqu/).waitFor();
   await sansDebord(s, 'accueil 340 px');
   assert.deepEqual(erreurs, []);
   console.log('Parcours complet : OK');

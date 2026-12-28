@@ -28,9 +28,10 @@ export default function Aujourdhui() {
   return (
     <>
       <Ciel />
-      <main className="page bandeaux">
+      <main className="page bandeaux accueil">
         {nuageEtat.erreur && nuageEtat.erreur !== 'hors ligne' && <p className="condition" role="alert">Synchronisation impossible : {nuageEtat.erreur}. <Link to="/reglages">Réglages</Link></p>}
         <Alertes />
+        <h1>{faire.length === 0 ? 'Rien à faire au jardin' : faire.length === 1 ? 'Une tâche possible' : `${faire.length} tâches possibles`}</h1>
         {interdit.length > 0 && <Bande theme={EVITER} L={interdit} resume={titres(interdit)} rendre={(t) => <li key={t.regle.id}><Tache t={t} frise={frise(t.regle)} /></li>} />}
         {faire.length ? (
           <section aria-label="À faire" className="bandes">

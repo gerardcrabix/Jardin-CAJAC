@@ -17,21 +17,21 @@ export default function Alertes() {
   if (!A.length) return null;
   return (
     <section aria-label="Alertes météo">
-      <h2>Alertes de la semaine</h2>
+      <h2 className="masque">Alertes de la semaine</h2>
       <div className="alertes">
-        {A.map((a, i) => (
-          <details key={a.type} className={`alerte-meteo ${a.type}`} open={i === 0}>
+        {A.map((a) => (
+          <details key={a.type} className={`alerte-meteo ${a.type}`}>
             <summary>
               <Temps nom={PICTO[a.type]} />
-              <span><strong>{a.titre}</strong><span>{a.quand}</span><span>{a.court}</span></span>
+              <span><strong>{a.titre}</strong><span>{a.quand}</span><span>{a.court}.</span></span>
               <span className="chevron" aria-hidden="true" />
             </summary>
             <Consignes titre="À ne pas faire" classe="non" L={a.eviter} />
             <Consignes titre="À faire" classe="oui" L={a.faire} />
+            <p className="sans-source">Sans lien « Source » : conseil de bon sens, absent de tes livres.</p>
           </details>
         ))}
       </div>
-      <p className="discret">Sans lien « Source » : conseil de bon sens, absent de tes livres.</p>
     </section>
   );
 }
