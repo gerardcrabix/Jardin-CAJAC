@@ -40,6 +40,22 @@ export function recapituler(journal) {
 export const prevus = (journal) => journal.filter((j) => j.type === JARDINIER && j.prevu).sort((a, b) => a.date.localeCompare(b.date));
 export const direPassages = (n) => `${n} passage${n > 1 ? 's' : ''}`;
 
+// Mois après mois, sans trou : un an avant et un an après au moins, plus loin
+// s'il y a des passages. « jours » : passages prévus, dont les heures sont inconnues.
+export function chronologie(journal, auj) {
+  const rang = (d) => Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1;
+  const [faits, P] = [recapituler(journal).flatMap((a) => a.mois), prevus(journal)];
+  const R = [...faits.map((m) => rang(m.cle)), ...P.map((j) => rang(j.date))];
+  const debut = Math.min(rang(auj) - 12, ...R);
+  const fin = Math.max(rang(auj) + 12, ...R);
+  return Array.from({ length: fin - debut + 1 }, (_, i) => {
+    const r = debut + i;
+    const cle = `${Math.floor(r / 12)}-${String((r % 12) + 1).padStart(2, '0')}`;
+    const m = faits.find((x) => x.cle === cle);
+    return { cle, heures: m?.heures ?? 0, du: m?.du ?? 0, jours: P.filter((j) => j.date.startsWith(cle)).length };
+  });
+}
+
 // Le classeur Excel : tous les passages, puis le total de chaque mois.
 export function exporterPassages(journal) {
   const annees = recapituler(journal).reverse();

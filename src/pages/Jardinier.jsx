@@ -2,9 +2,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
+import Chronologie from '../composants/Chronologie.jsx';
 import { Bande } from '../composants/Bande.jsx';
 import { MOIS, dateCourte } from '../moteur/dates.js';
-import { JARDINIER, direHeures, direPassages, exporterPassages, lireHeures, prevus, recapituler } from '../moteur/passages.js';
+import { JARDINIER, chronologie, direHeures, direPassages, exporterPassages, lireHeures, prevus, recapituler } from '../moteur/passages.js';
 import { remettre } from '../moteur/classeur.js';
 import * as base from '../donnees/base.js';
 
@@ -116,13 +117,12 @@ export default function Jardinier() {
   const an = annees.find((a) => a.cle === choix) ?? annees[0];
   const rang = annees.indexOf(an);
   const [avant, apres] = [annees[rang + 1], annees[rang - 1]];
-  const parMois = MOIS.map((nom, i) => ({ nom, ...(an?.mois.find((m) => Number(m.cle.slice(5)) === i + 1) ?? { heures: 0, du: 0 }) }));
-  const haut = Math.max(...parMois.map((m) => m.heures)) || 1;
   return (
     <main className="page bandeaux">
       <div className="titre"><h1>Jardinier</h1><Link to="/journal" className="retour">Journal</Link></div>
       <Saisie key={defaut ? 'suite' : 'debut'} defaut={defaut} note={setChoix} />
       {P.length > 0 && <Bande theme={{ id: 'prevus', nom: 'Passages prévus', icone: 'horloge' }} L={P} ouverte resume={aConfirmer ? `${aConfirmer} à confirmer` : `le prochain ${jour(P[0].date, auj)}`} rendre={ligne} />}
+      {(an || P.length > 0) && <Chronologie mois={chronologie(journal, auj)} ici={auj.slice(0, 7)} />}
       {an ? (
         <>
           <div className="compte bilan">
@@ -133,11 +133,8 @@ export default function Jardinier() {
             </div>
             <p><b>{direHeures(an.heures)}</b> en {direPassages(an.passages.length)}</p>
           </div>
-          <div className="annee heures" aria-hidden="true">
-            {parMois.map(({ nom, heures, du }) => <div key={nom}><span className="barre" style={{ height: `${(heures / haut) * 100}%` }}>{heures > 0 && <i style={{ height: `${(du / heures) * 100}%` }} />}</span><span>{nom.length > 5 ? nom.slice(0, nom === 'juillet' || nom === 'janvier' ? 4 : 3) : nom}</span></div>)}
-          </div>
           <div className="legende">
-            <p><span className="cle paye">Payé <b>{direHeures(an.heures - an.du)}</b></span><span className="cle">À payer <b>{direHeures(an.du)}</b></span></p>
+            <p><span className="cle paye">Payé <b>{direHeures(an.heures - an.du)}</b></span><span className="cle">À payer <b>{direHeures(an.du)}</b></span>{P.length > 0 && <span className="cle prevu">Prévu <b>{P.length} jour{P.length > 1 && 's'}</b></span>}</p>
             <button onClick={() => agir(() => remettre(exporterPassages(journal), `jardinier-${auj}.xlsx`))}>Export Excel</button>
           </div>
           <div className="bandes">

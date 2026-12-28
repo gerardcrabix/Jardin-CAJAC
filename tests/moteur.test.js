@@ -412,3 +412,14 @@ test('jardinier : prévisions et absences ne comptent pas', async () => {
   const t = Buffer.from(await exporterPassages(J).arrayBuffer()).toString('utf8');
   assert.ok(t.includes('Prévu') && t.includes('Pas venu') && !t.includes('NaN') && !t.includes('novembre 2026'));
 });
+
+test('jardinier : chronologie sans trou, un an de chaque côté au moins', async () => {
+  const { chronologie } = await import('../src/moteur/passages.js');
+  const p = (date, x) => ({ id: date, type: 'jardinier', date, texte: '', ...x });
+  const vide = chronologie([], '2026-12-28');
+  assert.deepEqual([vide.length, vide[0].cle, vide[12].cle, vide.at(-1).cle], [25, '2025-12', '2026-12', '2027-12']);
+  const L = chronologie([p('2024-11-03', { heures: 3 }), p('2026-12-01', { heures: 4, paye: true }), p('2027-01-05', { prevu: true }), p('2028-02-01', { prevu: true })], '2026-12-28');
+  assert.deepEqual([L[0].cle, L.at(-1).cle, L.length], ['2024-11', '2028-02', 40]);
+  assert.deepEqual(L.find((m) => m.cle === '2027-01'), { cle: '2027-01', heures: 0, du: 0, jours: 1 });
+  assert.deepEqual(L.find((m) => m.cle === '2026-12'), { cle: '2026-12', heures: 4, du: 0, jours: 0 });
+});

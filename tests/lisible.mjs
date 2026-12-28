@@ -37,7 +37,7 @@ export const illisibles = (p, zone) => p.evaluate((zone) => {
       if (c.textOverflow === 'ellipsis' || c.webkitLineClamp !== 'none') voulu = true;
       if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
       const b = a.getBoundingClientRect();
-      if (!voulu && R.some((r) => r.right > b.right + 2 || r.left < b.left - 2 || (!/auto|scroll/.test(c.overflowY) && r.bottom > b.bottom + 4))) { dire('coupé'); break; }
+      if (!voulu && R.some((r) => (!/auto|scroll/.test(c.overflowX) && (r.right > b.right + 2 || r.left < b.left - 2)) || (!/auto|scroll/.test(c.overflowY) && r.bottom > b.bottom + 4))) { dire('coupé'); break; }
       R = R.map((r) => new DOMRect(Math.max(r.left, b.left), Math.max(r.top, b.top), Math.min(r.right, b.right) - Math.max(r.left, b.left), Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top))).filter((r) => r.width > 1 && r.height > 6);
     }
     if (R.some((r) => r.right > innerWidth + 1 || r.left < -1)) dire("hors de l'écran");

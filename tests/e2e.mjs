@@ -210,6 +210,13 @@ try {
   await sansDebord(p, 'journal');
   await cap(p, 'journal');
 
+  // Au milieu de l'écran d'abord : en bas, la barre d'onglets prendrait le clic.
+  const ouvrirBande = async (nom) => {
+    const t = p.locator('.bande-tete', { hasText: nom });
+    await t.evaluate((x) => x.scrollIntoView({ block: 'center' }));
+    await t.click();
+    await p.locator('.bande-tete[aria-expanded="true"]', { hasText: nom }).waitFor();
+  };
   // Jardinier : depuis l'accueil, deux passages, une correction, une annulation
   await p.getByRole('link', { name: "Aujourd'hui" }).click();
   await p.getByRole('link', { name: 'Passage du jardinier' }).click();
@@ -224,7 +231,7 @@ try {
   await p.locator('#p-texte').fill('Haie côté rue');
   await p.getByRole('button', { name: 'Noter 2 h 45, sam. 14 nov.' }).click();
   await p.getByText('6 h 15 en 2 passages').waitFor();
-  await p.locator('.bande-tete', { hasText: 'novembre' }).click();
+  await ouvrirBande('novembre');
   await sansBulle();
   await p.locator('.passage summary', { hasText: 'Haie côté rue' }).click();
   await p.getByRole('button', { name: 'Modifier' }).click();
@@ -239,7 +246,7 @@ try {
   await p.getByText('5 h 30 en 2 passages').waitFor();
   await sansBulle();
   // Payé : une touche, conservé après une correction et dans l'export
-  await p.locator('.bande-tete', { hasText: 'novembre' }).click();
+  await ouvrirBande('novembre');
   await p.getByRole('checkbox', { name: 'Payé, sam. 14 nov.' }).click();
   await p.locator('.bande.b-fait', { hasText: 'novembre' }).waitFor();
   await p.locator('.bande.b-vite', { hasText: 'décembre' }).waitFor();
@@ -257,6 +264,16 @@ try {
     await p.getByRole('button', { name: `Prévoir ${nom}` }).click();
     await p.getByText('Déjà noté ce jour-là : passage prévu.').waitFor();
   }
+  // Chronologie : six mois avant, six après, janvier 2027 visible, puis la barre
+  const vus = () => p.locator('.chrono-zone').evaluate((z) => {
+    const b = z.getBoundingClientRect();
+    return [...z.querySelectorAll('.chrono-an > div > div')].filter((x) => { const r = x.getBoundingClientRect(); return r.left > b.left - 3 && r.right < b.right + 3; }).map((x) => x.closest('.chrono-an').querySelector('b').textContent + x.lastChild.textContent + x.querySelectorAll('.jour').length);
+  });
+  let V = await vus();
+  assert.deepEqual([V.length, V[0], V[6], V[7], V.at(-1)], [13, '2026juin0', '2026déc2', '2027janv1', '2027juin0']);
+  await p.getByRole('slider', { name: 'Faire défiler les mois' }).press('End');
+  V = await vus();
+  assert.equal(V.at(-1), '2027déc0');
   await p.getByText('5 h 45 en 2 passages').waitFor();
   assert.equal(await p.locator('.venu').count(), 0, 'rien à confirmer avant le jour');
   await p.clock.setFixedTime(new Date('2026-12-30T18:00:00+01:00'));

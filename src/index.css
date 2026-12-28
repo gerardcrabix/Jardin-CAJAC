@@ -355,15 +355,31 @@ a.bande-tete .chevron { transform: rotate(-45deg); margin-top: 0; }
 .annees button { width: 44px; padding: 0 0 3px; font-size: 1.5rem; line-height: 1; }
 .annees button:disabled { opacity: .3; }
 .bilan p b { font: 650 1.3rem var(--titre); }
-.annee > div { display: grid; grid-template-rows: 1fr 24px; text-align: center; font-size: .74rem; letter-spacing: -.02em; color: var(--discret); }
-.annee.heures .barre { background: var(--feuille); overflow: hidden; }
-.annee.heures .barre:empty { background: var(--trait); }
-.annee.heures .barre i { display: block; background: var(--kaki); }
+.chrono { background: var(--carte); border-radius: 16px; padding: 8px 8px 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.chrono-zone { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.chrono-zone::-webkit-scrollbar { display: none; }
+.chrono-an { flex: none; border-left: 1.5px solid var(--trait); }
+.chrono-an > b { position: sticky; left: 0; display: inline-block; padding: 0 6px; font: 650 1rem var(--titre); }
+.chrono-an > div { display: grid; }
+.chrono-an > div > div { display: grid; grid-template-rows: 72px 24px; text-align: center; font-size: .7rem; letter-spacing: -.03em; color: var(--discret); }
+.chrono-an > div > div > span:last-child { padding-top: 4px; }
+.chrono .ici { color: var(--encre); font-weight: 700; background: light-dark(#edf3e8, #22332a); border-radius: 6px; }
+.colonne { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 0 1.5px; min-height: 0; }
+.colonne .barre { display: block; min-height: 4px; border-radius: 5px; background: var(--feuille); overflow: hidden; }
+.colonne .barre:empty { background: var(--trait); }
+.colonne .barre i { display: block; background: var(--kaki); }
+.colonne .jour { flex: none; height: 9px; border-radius: 3px; background: light-dark(#1d6485, #6db4d6); }
+.chrono input[type='range'] { appearance: none; min-height: 0; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
+.chrono input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--trait); }
+.chrono input::-webkit-slider-thumb { appearance: none; width: 110px; height: 8px; border-radius: 4px; background: var(--discret); }
+.chrono input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--trait); }
+.chrono input::-moz-range-thumb { width: 110px; height: 8px; border: 0; border-radius: 4px; background: var(--discret); }
 .legende { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .legende p { display: grid; gap: 2px; }
 .legende button { flex: none; white-space: nowrap; }
 .cle::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: var(--kaki); margin-right: 6px; }
 .cle.paye::before { background: var(--feuille); }
+.cle.prevu::before { background: light-dark(#1d6485, #6db4d6); }
 .paiement { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; width: 88px; margin: 5px 0; border-radius: 12px; background: var(--kaki-pale); color: var(--kaki); font-size: .94rem; font-weight: 600; cursor: pointer; }
 .paiement input { width: 21px; height: 21px; }
 .paiement.paye { background: var(--feuille-pale); color: var(--feuille); }
