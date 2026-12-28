@@ -29,17 +29,17 @@ export function Frise({ mois, non = [], ici }) {
   );
 }
 
-export function Bande({ theme: t, resume, L, n = L.length, rendre, ouverte = false, depart = PAGE }) {
+export function Bande({ theme: t, resume, L = [], n = L.length || null, rendre, ouverte = false, depart = PAGE, children }) {
   const [ouvert, setOuvert] = useState(ouverte);
   const [max, setMax] = useState(depart);
   const suite = L.length - max;
   const sous = resume ?? t.aide;
   return (
-    <section className={`bande b-${t.id}`}>
+    <section className={`bande b-${t.id}`} aria-label={children ? t.nom : undefined}>
       <h2><button className="bande-tete" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
-        <Icone nom={t.icone} taille={26} /><span>{t.nom}{!ouvert && sous && <small>{sous}</small>}</span><b>{n}</b><span className="chevron" aria-hidden="true" />
+        <Icone nom={t.icone} taille={26} /><span>{t.nom}{!ouvert && sous && <small>{sous}</small>}</span>{n != null && <b>{n}</b>}<span className="chevron" aria-hidden="true" />
       </button></h2>
-      {ouvert && <ul>{L.slice(0, max).map(rendre)}</ul>}
+      {ouvert && (children ? <div className="bande-corps">{children}</div> : <ul>{L.slice(0, max).map(rendre)}</ul>)}
       {ouvert && suite > 0 && <button className="bande-tout" onClick={() => setMax(max + PAGE)}>{suite > PAGE ? `Voir ${PAGE} de plus (reste ${suite})` : suite > 1 ? `Voir les ${suite} autres` : 'Voir le dernier'}</button>}
     </section>
   );

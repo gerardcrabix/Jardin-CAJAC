@@ -373,3 +373,17 @@ test('chaque plante du jardin a son dessin', async () => {
   const sans = noms.filter((n) => !cles.has(sansAccent(n.replace(/ \(.*/, ''))) && !cles.has(cleDe(n)));
   assert.deepEqual(sans, []);
 });
+
+test('jardinier : heures lues, dites et additionnées par mois', async () => {
+  const { lireHeures, direHeures, recapituler } = await import('../src/moteur/passages.js');
+  assert.deepEqual(['3', '3,5', '3.25', '3h30', '3 h 30', '3 h', '45 min', '3:15'].map(lireHeures), [3, 3.5, 3.25, 3.5, 3.5, 3, 0.75, 3.25]);
+  assert.deepEqual(['', '0', '25', 'trois', '3h75', '-2'].map(lireHeures), [null, null, null, null, null, null]);
+  assert.deepEqual([3, 3.5, 0.75, 1 / 3, 10.0833].map(direHeures), ['3 h', '3 h 30', '45 min', '20 min', '10 h 05']);
+  for (const h of [0.25, 1 / 3, 2.6, 7]) assert.equal(direHeures(lireHeures(direHeures(h))), direHeures(h));
+  const p = (id, date, heures, type = 'jardinier') => ({ id, date, heures, type });
+  const [a, b] = recapituler([p('1', '2026-11-30', 2), p('2', '2026-12-01', 3.5), p('3', '2026-12-15', 1 / 3), p('4', '2025-12-31', 4), p('5', '2026-12-02', 9, 'taille')]);
+  assert.deepEqual([a.cle, direHeures(a.heures), a.passages.length], ['2026', '5 h 50', 3]);
+  assert.deepEqual(a.mois.map((m) => [m.cle, direHeures(m.heures), m.passages.map((j) => j.id)]), [['2026-12', '3 h 50', ['3', '2']], ['2026-11', '2 h', ['1']]]);
+  assert.deepEqual([b.cle, b.heures], ['2025', 4]);
+  assert.deepEqual(recapituler([]), []);
+});

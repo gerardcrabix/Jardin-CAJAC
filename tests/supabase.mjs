@@ -150,6 +150,17 @@ try {
   await a.getByText('note de B').waitFor();
   assert.equal(await a.getByText('note de A').count(), 0);
 
+  // Un passage du jardinier noté par B arrive chez A.
+  await aller(b, 'journal/jardinier');
+  await b.locator('#p-heures').fill('3,5');
+  await b.getByRole('button', { name: /^Noter 3 h 30/ }).click();
+  await b.getByText('3 h 30 en 1 passage').waitFor();
+  await pousser(b);
+  await pousser(a);
+  await aller(a, 'journal/jardinier');
+  await a.getByText('3 h 30 en 1 passage').waitFor();
+  await aller(a, 'journal');
+
   // Panne : le changement attend, l'erreur se voit, puis tout repart.
   panne = true;
   await a.getByRole('button', { name: '+ Note' }).click();

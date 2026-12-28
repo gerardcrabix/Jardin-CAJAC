@@ -210,8 +210,42 @@ try {
   await sansDebord(p, 'journal');
   await cap(p, 'journal');
 
+  // Jardinier : depuis l'accueil, deux passages, une correction, une annulation
+  await p.getByRole('link', { name: "Aujourd'hui" }).click();
+  await p.getByRole('link', { name: 'Passage du jardinier' }).click();
+  await p.locator('#p-heures').fill('trois');
+  assert.ok(await p.getByRole('button', { name: 'Noter ce passage' }).isDisabled());
+  await p.locator('#p-heures').fill('3');
+  await p.getByRole('button', { name: 'Une demi-heure de plus' }).click();
+  await p.getByRole('button', { name: 'Noter 3 h 30, dim. 27 déc.' }).click();
+  await p.getByText('Déjà noté ce jour-là : 3 h 30.').waitFor();
+  await p.locator('#p-date').fill('2026-11-14');
+  await p.locator('#p-heures').fill('2h45');
+  await p.locator('#p-texte').fill('Haie côté rue');
+  await p.getByRole('button', { name: 'Noter 2 h 45, sam. 14 nov.' }).click();
+  await p.getByText('6 h 15 en 2 passages').waitFor();
+  await p.locator('.bande-tete', { hasText: 'novembre' }).click();
+  await sansBulle();
+  await p.locator('.passage > summary', { hasText: 'Haie côté rue' }).click();
+  await p.getByRole('button', { name: 'Modifier' }).click();
+  await p.locator('.edition').getByLabel('Heures', { exact: true }).fill('2');
+  await p.getByRole('button', { name: 'Enregistrer' }).click();
+  await p.getByText('5 h 30 en 2 passages').waitFor();
+  await sansBulle();
+  await p.locator('.passage > summary', { hasText: 'Haie côté rue' }).click();
+  await p.getByRole('button', { name: 'Supprimer' }).click();
+  await p.getByText('3 h 30 en 1 passage').waitFor();
+  await p.getByRole('button', { name: 'Annuler' }).click();
+  await p.getByText('5 h 30 en 2 passages').waitFor();
+  await sansBulle();
+  await sansDebord(p, 'jardinier');
+  await cap(p, 'jardinier');
+  await p.getByRole('link', { name: 'Journal', exact: true }).last().click();
+  await p.getByRole('link', { name: /^Jardinier/ }).getByText('1 passage en décembre').waitFor();
+  assert.equal(await p.locator('.entree').count(), 1, 'un passage ne doit pas se mêler aux notes');
+
   // Lisibilité : tout ouvrir, puis mesurer chaque texte des pages principales
-  for (const [page, attendre] of [['', '.tache'], ['calendrier', '.bande'], ['arbres', '.arbre'], ['arbres/43', '.bande'], ['arbres/9001', '.bande'], ['arbres/9102', '.bande'], ['conseils', '.bande'], ['journal', '.entree'], ['reglages', 'h2']]) {
+  for (const [page, attendre] of [['', '.tache'], ['calendrier', '.bande'], ['arbres', '.arbre'], ['arbres/43', '.bande'], ['arbres/9001', '.bande'], ['arbres/9102', '.bande'], ['conseils', '.bande'], ['journal', '.entree'], ['journal/jardinier', '.passage'], ['conseils/documents', '.rangee'], ['reglages', 'h2']]) {
     await p.goto(`${URL_APP}#/${page}`);
     await p.locator(attendre).first().waitFor();
     await ouvrirTout(p);
@@ -235,6 +269,7 @@ try {
   await Promise.all([q.waitForEvent('load'), q.locator('#restaurer').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: sauvegarde })]);
   await q.getByRole('link', { name: 'Journal', exact: true }).click();
   await q.getByAltText('Photo jointe à la note').waitFor();
+  await q.getByText('1 passage en décembre').waitFor();
   await q.getByRole('link', { name: 'Arbres' }).click();
   await q.getByRole('heading', { name: '53 arbres' }).waitFor();
   await cap(q, 'sombre-plan');
@@ -268,6 +303,7 @@ try {
   await v3.getByText('Tailler le buis').first().waitFor();
   await cap(v3, 'buis');
   await v3.goto(`${URL_APP}#/reglages`);
+  await v3.locator('.bande-tete', { hasText: 'Mes autres plantes' }).click();
   assert.ok(await v3.getByLabel('Pelouse').isChecked());
   assert.ok(await v3.getByLabel('Tulipes').isChecked());
   assert.ok(!(await v3.getByLabel('Glaïeuls').isChecked()));

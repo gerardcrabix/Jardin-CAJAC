@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useJardin } from '../Jardin.jsx';
+import { Bande } from './Bande.jsx';
 import * as nuage from '../donnees/nuage.js';
+
+const THEME = { id: 'synchro', nom: 'Synchronisation', icone: 'nuage' };
 
 export default function Synchro() {
   const { nuageEtat, synchroniser, deconnecter, nuageLe, nbAttente } = useJardin();
@@ -45,8 +48,7 @@ export default function Synchro() {
 
   if (!connecte)
     return (
-      <section aria-label="Synchronisation">
-        <h2>Synchronisation</h2>
+      <Bande theme={THEME} ouverte resume="pas connecté">
         <p>Connecte-toi pour copier ton jardin en ligne et le retrouver sur tes autres appareils. Avant la première connexion, fais une sauvegarde ci-dessous.</p>
         <form className="formulaire" onSubmit={connexion}>
           <label htmlFor="n-email">E-mail<input id="n-email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -54,7 +56,7 @@ export default function Synchro() {
           <button className="plein" disabled={attente}>{attente ? 'Connexion…' : 'Se connecter'}</button>
         </form>
         <p role="status" className="condition">{msg || (erreur && `Synchronisation impossible : ${erreur}.`)}</p>
-      </section>
+      </Bande>
     );
   const etat = occupe
     ? 'Synchronisation en cours…'
@@ -62,8 +64,7 @@ export default function Synchro() {
       ? `Synchronisation impossible : ${erreur}.`
       : nuageLe && `À jour, le ${new Date(nuageLe).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })}.`;
   return (
-    <section aria-label="Synchronisation">
-      <h2>Synchronisation</h2>
+    <Bande theme={THEME} ouverte resume={erreur ? 'impossible' : nbAttente ? `${nbAttente} en attente` : 'à jour'}>
       <p>Connecté{compte && ` : ${compte}`}. Tes changements partent tout seuls, et attendent ici quand tu es hors ligne.</p>
       <p role="status" className={erreur ? 'condition' : 'discret'}>{etat}{nbAttente > 0 && !occupe && ` ${nbAttente} changement${nbAttente > 1 ? 's' : ''} en attente.`}</p>
       <div className="actions">
@@ -72,6 +73,6 @@ export default function Synchro() {
         <button disabled={attente} onClick={() => faire(deconnecter)}>Se déconnecter</button>
       </div>
       <p role="status">{msg}</p>
-    </section>
+    </Bande>
   );
 }

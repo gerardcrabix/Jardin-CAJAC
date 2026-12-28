@@ -61,6 +61,7 @@ export default function Ciel() {
           <span>{j0 && ciel(j0.code) && `${ciel(j0.code)}, `}{meteoEtat.occupe ? 'mise à jour…' : meteo ? `météo reçue ${iso(new Date(meteo.releveLe)) === auj ? 'à' : `le ${dateCourte(iso(new Date(meteo.releveLe)))} à`} ${heure}` : 'pas encore de météo'}</span>
         </p>
         <button aria-label="Actualiser la météo" disabled={meteoEtat.occupe} onClick={() => actualiserMeteo(lieu)}><Icone nom="actualiser" /></button>
+        <Link to="/journal/jardinier" aria-label="Passage du jardinier"><Icone nom="jardinier" /></Link>
         <Link to="/reglages" aria-label="Réglages"><Icone nom="reglages" /></Link>
       </div>
       {corps}

@@ -9,6 +9,7 @@ import Arbres from './pages/Arbres.jsx';
 import Arbre from './pages/Arbre.jsx';
 import EditerArbre from './pages/EditerArbre.jsx';
 import Journal from './pages/Journal.jsx';
+import Jardinier from './pages/Jardinier.jsx';
 import Reglages from './pages/Reglages.jsx';
 
 const Conseils = lazy(() => import('./pages/Conseils.jsx'));
@@ -67,6 +68,7 @@ export default function App() {
           <Route path="/conseils" element={<Conseils />} />
           <Route path="/conseils/documents" element={<Documents />} />
           <Route path="/journal" element={<Journal />} />
+          <Route path="/journal/jardinier" element={<Jardinier />} />
           <Route path="/reglages" element={<Reglages />} />
           <Route path="*" element={<Aujourdhui />} />
         </Routes>

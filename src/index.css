@@ -104,7 +104,7 @@ legend { font-weight: 600; padding: 0; }
 .coche { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .coche small { color: var(--discret); }
 .coches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); column-gap: 10px; }
-.coches .coche { gap: 8px; }
+.coches .coche { gap: 6px; font-size: .92rem; letter-spacing: -.02em; }
 .vide { color: var(--discret); max-width: 46ch; }
 
 summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; list-style: none; }
@@ -326,3 +326,36 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .entree-suite { display: grid; gap: 6px; }
 .edition { padding: 14px 0; }
 .recolte { padding: 12px 0; }
+.b-jardinier { --c: #6b4a2b; }
+.b-synchro { --c: #1d6485; }
+.b-sauvegarde { --c: #7a5316; }
+.b-livres { --c: #2f6b3f; }
+.b-revues { --c: #a8480b; }
+.b-web { --c: #1d6485; }
+.bande-corps { padding: 14px 13px 16px; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.bande-corps > :is(form, .coches) { width: 100%; }
+a.bande-tete { display: flex; align-items: center; text-decoration: none; }
+a.bande-tete .chevron { transform: rotate(-45deg); margin-top: 0; }
+.rangee { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 9px 0; color: var(--encre); text-decoration: none; line-height: 1.25; }
+.rangee > span:first-child { flex: 1; }
+.rangee strong { font-weight: 600; display: block; }
+.rangee .nb { font-size: .88rem; white-space: nowrap; }
+
+.bande-corps > p:empty { margin-top: -12px; }
+
+/* Jardinier */
+.carte { background: var(--carte); border-radius: 16px; padding: 14px 13px; }
+.champ { display: grid; gap: 5px; }
+.pas { display: flex; border: 1.5px solid var(--trait); border-radius: 10px; }
+.pas:focus-within { outline: 3px solid var(--kaki); outline-offset: 2px; }
+.pas input { border: 0; background: none; outline: none; min-height: 43px; padding: 0; text-align: center; font-weight: 650; }
+.pas button { border: 0; background: none; border-radius: 10px; width: 44px; min-height: 43px; padding: 0; flex: none; font-size: 1.4rem; color: var(--feuille); }
+.bilan { margin-top: 10px; }
+.bilan .selecteur { width: 112px; color: var(--encre); }
+.bilan p b { font: 650 1.3rem var(--titre); }
+.annee > div { display: grid; grid-template-rows: 1fr 24px; text-align: center; font-size: .74rem; letter-spacing: -.02em; color: var(--discret); }
+.annee.heures .barre { background: light-dark(#6b4a2b, #c79a6e); }
+.annee > div > span:last-child { padding-top: 4px; }
+.bloc { display: block; }
+.passage > summary > b { font-weight: 650; white-space: nowrap; }
+.passage strong { display: block; }
