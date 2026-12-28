@@ -221,3 +221,20 @@ summary::-webkit-details-marker { display: none; }
 
 .formulaire .coche { display: flex; font-weight: 400; }
 .retrait { padding: 4px 0 16px; }
+
+.conseils { gap: 20px; }
+.conseils .trois { gap: 8px; }
+.conseils .trois select { padding-left: 10px; padding-right: 4px; font-size: 1rem; text-overflow: ellipsis; }
+.conseils .choisi { border-color: var(--feuille); background: var(--feuille-pale); font-weight: 600; }
+.tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.tuile { display: grid; grid-template-columns: auto 1fr; justify-items: start; align-content: center; text-align: left; justify-self: stretch !important; margin: 0 !important; gap: 0 10px; padding: 12px; border-width: 1px; border-radius: 18px; line-height: 1.25; }
+.tuile .pastille { grid-row: 1 / 4; align-self: center; }
+.tuile .discret, .tuile .condition { font-weight: 500; font-size: .92rem; }
+.puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.puces-groupe { gap: 10px !important; }
+.puce { padding: 0 14px; gap: 7px; white-space: nowrap; flex: none; }
+.puce[aria-pressed='true'] { background: var(--feuille); border-color: var(--feuille); color: var(--sur-feuille); }
+.rangee { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--gouttiere)); padding: 0 var(--gouttiere); scrollbar-width: none; }
+.groupe { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.groupe + .groupe { margin-top: 12px; }
+.soins dd { margin: 0; }

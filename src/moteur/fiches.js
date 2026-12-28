@@ -23,7 +23,23 @@ export function cleDe(plante) {
   const k = mots(plante.replace(/\s*\(.*\)$/, '')).map((m) => (m.length > 3 ? m.replace(/[sx]$/, '') : m)).join(' ');
   return MEMES[k] ?? k;
 }
-const GENERIQUES = new Set(['toute plante', 'toute bouture', 'fruitier', 'fruitier a noyau', 'arbre', 'verger', 'potager', 'legume', 'compost', 'aromatique', 'semis', 'jeune plant', 'pot', 'plante en pot', 'terre libre', 'veranda', 'engrais vert']);
+const GENERIQUES = new Set(['toute plante', 'toute bouture', 'fruitier', 'fruitier a noyau', 'arbre', 'verger', 'potager', 'legume', 'compost', 'aromatique', 'semis', 'jeune plant', 'pot', 'plante en pot', 'terre libre', 'veranda', 'engrais vert', 'tout le jardin']);
+
+// Les gestes des livres, rangés en huit thèmes.
+export const THEMES = [
+  { nom: 'Tailler', court: 'Tailler', icone: 'taille', gestes: ['Taille'] },
+  { nom: 'Maladies et nuisibles', court: 'Maladies', icone: 'nuisible', gestes: ['Maladies et ravageurs', 'Diagnostic'] },
+  { nom: 'Arroser et entretenir', court: 'Entretenir', icone: 'eau', gestes: ['Arrosage', 'Soins et engrais', 'Sol et compost', 'Substrat', 'Entretien'] },
+  { nom: 'Planter et rempoter', court: 'Planter', icone: 'plantation', gestes: ['Plantation', 'Rempotage'] },
+  { nom: 'Protéger', court: 'Protéger', icone: 'abri', gestes: ['Protection'] },
+  { nom: 'Récolter et conserver', court: 'Récolter', icone: 'recolte', gestes: ['Récolte et conservation'] },
+  { nom: 'Multiplier', court: 'Multiplier', icone: 'multiplier', gestes: ['Semis', 'Bouturage', 'Division', 'Greffe', 'Marcottage', 'Rejets', 'Récolte de graines', 'Porte-greffe'] },
+  { nom: 'Mois par mois', court: 'Mensuel', icone: 'calendrier', gestes: ['Calendrier'] },
+];
+// Un geste encore inconnu va avec l'entretien : aucune fiche ne disparaît.
+export const themeDe = (geste) => (THEMES.find((t) => t.gestes.includes(geste)) ?? THEMES[2]).nom;
+export const GENERAL = 'general';
+const estGeneral = (f) => f.cles.some((k) => GENERIQUES.has(k));
 
 // Ajoute à la bibliothèque de l'app les fiches détaillées reçues de la base.
 export function fusionner(locale, distante) {
@@ -64,8 +80,8 @@ export function chercher(fiches, { q = '', geste, plante, mois, doc, id }, { mie
   const trouve = [];
   for (const f of fiches) {
     if (id && f.id !== id) continue;
-    if (geste && f.geste !== geste) continue;
-    if (plante && !f.cles.includes(plante)) continue;
+    if (geste && f.geste !== geste && themeDe(f.geste) !== geste) continue;
+    if (plante === 'miennes' ? !estAMoi(f, miennes) && !estGeneral(f) : plante === GENERAL ? !estGeneral(f) : plante && !f.cles.includes(plante)) continue;
     if (mois && !f.mois.includes(mois)) continue;
     if (doc != null && !f.sources.some((s) => s.doc === doc)) continue;
     let texte = 0;
@@ -75,8 +91,7 @@ export function chercher(fiches, { q = '', geste, plante, mois, doc, id }, { mie
       return f.radCorps.some((x) => x.startsWith(r));
     });
     if (!ok) continue;
-    const general = f.cles.some((k) => GENERIQUES.has(k));
-    trouve.push([f, texte + (estAMoi(f, miennes) ? 4 : general ? 2 : 0) + (f.mois.includes(moisActuel) ? 1 : 0)]);
+    trouve.push([f, texte + (estAMoi(f, miennes) ? 4 : estGeneral(f) ? 2 : 0) + (f.mois.includes(moisActuel) ? 1 : 0)]);
   }
   return trouve.sort((a, b) => b[1] - a[1]).map(([f]) => f);
 }

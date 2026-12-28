@@ -89,7 +89,7 @@ try {
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").first().waitFor();
   await p.getByRole('button', { name: /^décembre/ }).click();
-  await p.getByRole('link', { name: 'Les 120 conseils de décembre' }).waitFor();
+  await p.getByRole('link', { name: /^Les \d+ conseils de décembre/ }).waitFor();
   // Travaux généraux : une ligne à plusieurs fiches, une ligne à une fiche
   await p.getByRole('button', { name: /^janvier/ }).click();
   await p.locator('.travaux > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();
@@ -139,8 +139,25 @@ try {
   await p.locator('#c-plante').waitFor();
   assert.equal(await p.locator('#c-plante').inputValue(), 'pommier');
   await p.getByRole('button', { name: 'Tout effacer' }).click();
+  await p.getByText(/conseils pour ton jardin$/).waitFor();
+  await cap(p, 'conseils-themes');
+  // Agrumes / Cochenilles en trois touches
+  await p.locator('.tuile', { hasText: 'Maladies et nuisibles' }).click();
+  await p.locator('.puce', { hasText: 'Agrumes' }).click();
+  await sansDebord(p, 'conseils par thème');
+  await p.locator('.depliable > summary', { has: p.getByText('Cochenilles', { exact: true }) }).click();
+  await p.locator('.depliable[open]').getByText('Reconnaître').waitFor();
+  // Le choix est repris au retour d'un autre onglet
+  await p.getByRole('link', { name: 'Arbres', exact: true }).click();
+  await p.getByRole('link', { name: 'Conseils', exact: true }).click();
+  assert.equal(await p.locator('#c-geste').inputValue(), 'Maladies et nuisibles');
+  await p.getByRole('button', { name: 'Tout effacer' }).click();
+  await p.locator('#c-plante').selectOption('toutes');
   await p.getByText('1063 conseils', { exact: true }).waitFor();
-  await p.locator('#c-q').fill('bouture figuier');
+  await p.getByRole('button', { name: 'Tout effacer' }).click();
+  // Saisie rapide : aucune lettre perdue
+  await p.locator('#c-q').pressSequentially('bouture figuier');
+  assert.equal(await p.locator('#c-q').inputValue(), 'bouture figuier');
   await p.locator('.depliable > summary', { hasText: "Figuier : bouture à crossette d'hiver" }).click();
   await p.locator('.depliable[open] .sources > summary').click();
   await sansBulle();

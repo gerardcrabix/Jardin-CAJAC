@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
 import { readFileSync } from 'node:fs';
-import { assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi } from '../src/moteur/fiches.js';
+import { GENERAL, THEMES, assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi, themeDe } from '../src/moteur/fiches.js';
 import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
@@ -330,4 +330,17 @@ test('météo : lecture de la réponse et URL', () => {
 test('dates : passage à l\'heure d\'été', () => {
   assert.equal(ajouterJours('2027-03-27', 2), '2027-03-29');
   assert.equal(ecartJours('2027-03-27', '2027-03-29'), 2);
+});
+
+test('thèmes : chaque conseil a sa place, tri par plantes du jardin', () => {
+  const connus = new Set(THEMES.flatMap((t) => t.gestes));
+  for (const f of FICHES) assert.ok(connus.has(f.geste), f.geste);
+  assert.equal(THEMES.reduce((n, t) => n + cherche({ geste: t.nom }).length, 0), FICHES.length);
+  assert.equal(themeDe('Geste inconnu'), 'Arroser et entretenir');
+  const miennes = cherche({ plante: 'miennes' });
+  assert.ok(miennes.length < FICHES.length);
+  // Les conseils généraux restent visibles avec ceux du jardin.
+  for (const f of cherche({ plante: GENERAL })) assert.ok(miennes.includes(f), f.id);
+  assert.ok(miennes.some((f) => f.id === 'P21'));
+  assert.ok(cherche({ geste: 'Maladies et nuisibles', plante: 'agrume' }).some((f) => f.titre === 'Cochenilles'));
 });

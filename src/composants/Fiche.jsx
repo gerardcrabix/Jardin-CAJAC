@@ -14,11 +14,11 @@ export function TexteFiche({ f }) {
   );
 }
 
-export default function Fiche({ f, amoi, ouvert }) {
+export default function Fiche({ f, amoi, ouvert, sujet = f.geste }) {
   const mois = f.mois.length === 12 ? "toute l'année" : f.mois.map((m) => MOIS_COURTS[m - 1]).join(' ');
   return (
     <li>
-      <Depliable ouvert={ouvert} tete={<span><strong>{f.titre}</strong><span className="discret">{amoi && <b className="amoi">Chez toi</b>}{f.geste}{mois && ` · ${mois}`}</span></span>}>
+      <Depliable ouvert={ouvert} tete={<span><strong>{f.titre}</strong><span className="discret">{amoi && <b className="amoi">Chez toi</b>}{sujet}{mois && ` · ${mois}`}</span></span>}>
         <TexteFiche f={f} />
       </Depliable>
     </li>
