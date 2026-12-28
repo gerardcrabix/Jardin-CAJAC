@@ -3,9 +3,8 @@ import { Icone } from './Icone.jsx';
 import { useFiches } from './fiches.js';
 
 export default function LienConseils({ filtre, suite }) {
-  // Même tri que la page Conseils : les plantes du jardin par défaut.
   const { biblio, trouver } = useFiches();
-  const n = trouver({ plante: 'miennes', ...filtre }).length;
+  const n = trouver(filtre).length;
   if (biblio && !n) return null;
   return (
     <Link to={`/conseils?${new URLSearchParams(filtre)}`} className="bouton vers-conseils">

@@ -12,7 +12,7 @@ const radical = (m) => {
 
 // Un même végétal porte plusieurs noms dans les livres.
 const MEMES = {
-  mirabellier: 'prunier', quetschier: 'prunier', pluot: 'prunier', 'prunier reine claude': 'prunier',
+  abricot: 'abricotier', amande: 'amandier', cassis: 'cassissier', mirabellier: 'prunier', quetschier: 'prunier', pluot: 'prunier', 'prunier reine claude': 'prunier',
   plaqueminier: 'kaki', myrtille: 'myrtillier', 'groseillier a grappe': 'groseillier', 'groseillier a maquereau': 'groseillier',
   tulipe: 'tulipe', camelia: 'camelia', citronnier: 'agrume', oranger: 'agrume', 'citron caviar': 'agrume', bergamotier: 'agrume', kumquat: 'agrume', calamondin: 'agrume',
   clementinier: 'agrume', mandarinier: 'agrume', pamplemoussier: 'agrume', limettier: 'agrume', cedratier: 'agrume', 'cerisier acide': 'cerisier',
@@ -27,19 +27,18 @@ const GENERIQUES = new Set(['toute plante', 'toute bouture', 'fruitier', 'fruiti
 
 // Les gestes des livres, rangés en huit thèmes.
 export const THEMES = [
-  { nom: 'Tailler', court: 'Tailler', icone: 'taille', gestes: ['Taille'] },
-  { nom: 'Maladies et nuisibles', court: 'Maladies', icone: 'nuisible', gestes: ['Maladies et ravageurs', 'Diagnostic'] },
-  { nom: 'Arroser et entretenir', court: 'Entretenir', icone: 'eau', gestes: ['Arrosage', 'Soins et engrais', 'Sol et compost', 'Substrat', 'Entretien'] },
-  { nom: 'Planter et rempoter', court: 'Planter', icone: 'plantation', gestes: ['Plantation', 'Rempotage'] },
-  { nom: 'Protéger', court: 'Protéger', icone: 'abri', gestes: ['Protection'] },
-  { nom: 'Récolter et conserver', court: 'Récolter', icone: 'recolte', gestes: ['Récolte et conservation'] },
-  { nom: 'Multiplier', court: 'Multiplier', icone: 'multiplier', gestes: ['Semis', 'Bouturage', 'Division', 'Greffe', 'Marcottage', 'Rejets', 'Récolte de graines', 'Porte-greffe'] },
-  { nom: 'Mois par mois', court: 'Mensuel', icone: 'calendrier', gestes: ['Calendrier'] },
+  { id: 'maladies', nom: 'Maladies et nuisibles', aide: 'insectes, champignons, diagnostic', icone: 'nuisible', gestes: ['Maladies et ravageurs', 'Diagnostic'] },
+  { id: 'taille', nom: 'Tailler', aide: 'coupe, forme, rajeunissement', icone: 'taille', gestes: ['Taille'] },
+  { id: 'entretien', nom: 'Arroser et entretenir', aide: 'eau, engrais, sol, compost', icone: 'eau', gestes: ['Arrosage', 'Soins et engrais', 'Sol et compost', 'Substrat', 'Entretien'] },
+  { id: 'abri', nom: 'Protéger', aide: 'gel, vent, oiseaux', icone: 'abri', gestes: ['Protection'] },
+  { id: 'plantation', nom: 'Planter et rempoter', aide: 'trou, distance, pot, substrat', icone: 'plantation', gestes: ['Plantation', 'Rempotage'] },
+  { id: 'recolte', nom: 'Récolter et conserver', aide: 'cueillette, stockage', icone: 'recolte', gestes: ['Récolte et conservation'] },
+  { id: 'multiplier', nom: 'Multiplier', aide: 'semis, bouture, greffe, division', icone: 'multiplier', gestes: ['Semis', 'Bouturage', 'Division', 'Greffe', 'Marcottage', 'Rejets', 'Récolte de graines', 'Porte-greffe'] },
+  { id: 'mois', nom: 'Mois par mois', aide: 'travaux du mois', icone: 'calendrier', gestes: ['Calendrier'] },
 ];
 // Un geste encore inconnu va avec l'entretien : aucune fiche ne disparaît.
-export const themeDe = (geste) => (THEMES.find((t) => t.gestes.includes(geste)) ?? THEMES[2]).nom;
-export const GENERAL = 'general';
-const estGeneral = (f) => f.cles.some((k) => GENERIQUES.has(k));
+export const themeDe = (geste) => THEMES.find((t) => t.gestes.includes(geste)) ?? THEMES[2];
+const estGeneral = (f) => !f.cles.length || f.cles.some((k) => GENERIQUES.has(k));
 
 // Ajoute à la bibliothèque de l'app les fiches détaillées reçues de la base.
 export function fusionner(locale, distante) {
@@ -80,8 +79,8 @@ export function chercher(fiches, { q = '', geste, plante, mois, doc, id }, { mie
   const trouve = [];
   for (const f of fiches) {
     if (id && f.id !== id) continue;
-    if (geste && f.geste !== geste && themeDe(f.geste) !== geste) continue;
-    if (plante === 'miennes' ? !estAMoi(f, miennes) && !estGeneral(f) : plante === GENERAL ? !estGeneral(f) : plante && !f.cles.includes(plante)) continue;
+    if (geste && f.geste !== geste) continue;
+    if (plante === 'miennes' ? !estAMoi(f, miennes) && !estGeneral(f) : plante && !f.cles.includes(plante)) continue;
     if (mois && !f.mois.includes(mois)) continue;
     if (doc != null && !f.sources.some((s) => s.doc === doc)) continue;
     let texte = 0;
@@ -109,3 +108,21 @@ export function conflit(f) {
   }
   return res;
 }
+
+// Noms qui désignent un groupe et non une plante : à part dans le choix.
+const GROUPES = new Set([...GENERIQUES, ...['Fleurs', 'Arbustes', 'Fruits à noyau', 'Plantes vivaces', "Plantes d'intérieur", 'Serre', 'Pépins', 'Salades', 'Pots', 'Thym ; fleurs rustiques', 'Vivaces et aromatiques rustiques : sauge'].map(cleDe)]);
+const ordre = (a, b) => sansAccent(a.nom).localeCompare(sansAccent(b.nom));
+
+// Toutes les plantes qui ont au moins une fiche, avec leur nombre de fiches.
+// « noms » donne le nom affiché des plantes du jardin.
+export function plantesDesFiches(fiches, noms) {
+  const n = new Map();
+  for (const f of fiches) {
+    for (const p of f.plantes) if (!n.has(cleDe(p))) n.set(cleDe(p), { cle: cleDe(p), nom: noms.get(cleDe(p)) ?? p, n: 0 });
+    for (const k of f.cles) n.get(k).n += 1;
+  }
+  const L = [...n.values()].sort(ordre);
+  const reste = L.filter((p) => !noms.has(p.cle));
+  return { miennes: L.filter((p) => noms.has(p.cle)), groupes: reste.filter((p) => GROUPES.has(p.cle)), autres: reste.filter((p) => !GROUPES.has(p.cle)) };
+}
+export const initiale = (nom) => sansAccent(nom)[0].toUpperCase();

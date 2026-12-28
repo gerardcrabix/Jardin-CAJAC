@@ -89,7 +89,7 @@ try {
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").first().waitFor();
   await p.getByRole('button', { name: /^décembre/ }).click();
-  await p.getByRole('link', { name: /^Les \d+ conseils de décembre/ }).waitFor();
+  await p.getByRole('link', { name: 'Les 120 conseils de décembre' }).waitFor();
   // Travaux généraux : une ligne à plusieurs fiches, une ligne à une fiche
   await p.getByRole('button', { name: /^janvier/ }).click();
   await p.locator('.travaux > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();
@@ -137,24 +137,37 @@ try {
   // Bibliothèque : depuis un arbre, recherche, document, filtres
   await p.getByRole('link', { name: /^Les \d+ conseils pour : pommier/ }).click();
   await p.locator('#c-plante').waitFor();
-  assert.equal(await p.locator('#c-plante').inputValue(), 'pommier');
+  await p.locator('#c-plante', { hasText: 'Pommier' }).waitFor();
   await p.getByRole('button', { name: 'Tout effacer' }).click();
-  await p.getByText(/conseils pour ton jardin$/).waitFor();
+  await p.getByText('1063 conseils', { exact: true }).waitFor();
+  assert.equal(await p.locator('.bande').count(), 8);
   await cap(p, 'conseils-themes');
   // Agrumes / Cochenilles en trois touches
-  await p.locator('.tuile', { hasText: 'Maladies et nuisibles' }).click();
-  await p.locator('.puce', { hasText: 'Agrumes' }).click();
-  await sansDebord(p, 'conseils par thème');
+  await p.locator('#c-plante').click();
+  await sansDebord(p, 'choix de la plante');
+  await cap(p, 'choix-plante');
+  await p.locator('.cases button', { hasText: /^Agrumes/ }).click();
   await p.locator('.depliable > summary', { has: p.getByText('Cochenilles', { exact: true }) }).click();
   await p.locator('.depliable[open]').getByText('Reconnaître').waitFor();
   // Le choix est repris au retour d'un autre onglet
   await p.getByRole('link', { name: 'Arbres', exact: true }).click();
   await p.getByRole('link', { name: 'Conseils', exact: true }).click();
-  assert.equal(await p.locator('#c-geste').inputValue(), 'Maladies et nuisibles');
+  await p.locator('#c-plante', { hasText: 'Agrumes' }).waitFor();
+  // Une plante hors du jardin : par la lettre, puis par le nom
+  await p.locator('#c-plante').click();
+  await p.getByRole('button', { name: /^Autres/ }).click();
+  await p.locator('.lettres button', { hasText: 'L' }).click();
+  await p.locator('.cases button', { hasText: /^Lilas/ }).first().click();
+  await p.locator('.bande').first().waitFor();
+  await p.locator('#c-plante').click();
+  await p.getByLabel('Nom de la plante').fill('lav');
+  await p.locator('.cases button', { hasText: /^Lavande/ }).click();
+  await p.locator('#c-plante', { hasText: 'Lavande' }).waitFor();
   await p.getByRole('button', { name: 'Tout effacer' }).click();
-  await p.locator('#c-plante').selectOption('toutes');
-  await p.getByText('1063 conseils', { exact: true }).waitFor();
-  await p.getByRole('button', { name: 'Tout effacer' }).click();
+  // Une bande se déplie sur place
+  await p.locator('.bande-tete', { hasText: 'Multiplier' }).click();
+  await p.getByRole('button', { name: /^Voir 40 de plus/ }).click();
+  assert.equal(await p.locator('.bande > ul > li').count(), 80);
   // Saisie rapide : aucune lettre perdue
   await p.locator('#c-q').pressSequentially('bouture figuier');
   assert.equal(await p.locator('#c-q').inputValue(), 'bouture figuier');

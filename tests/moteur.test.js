@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
 import { readFileSync } from 'node:fs';
-import { GENERAL, THEMES, assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi, themeDe } from '../src/moteur/fiches.js';
+import { THEMES, assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi, plantesDesFiches, themeDe } from '../src/moteur/fiches.js';
 import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
@@ -332,15 +332,26 @@ test('dates : passage à l\'heure d\'été', () => {
   assert.equal(ecartJours('2027-03-27', '2027-03-29'), 2);
 });
 
-test('thèmes : chaque conseil a sa place, tri par plantes du jardin', () => {
+test('thèmes et plantes : aucune fiche perdue', () => {
   const connus = new Set(THEMES.flatMap((t) => t.gestes));
   for (const f of FICHES) assert.ok(connus.has(f.geste), f.geste);
-  assert.equal(THEMES.reduce((n, t) => n + cherche({ geste: t.nom }).length, 0), FICHES.length);
-  assert.equal(themeDe('Geste inconnu'), 'Arroser et entretenir');
+  assert.equal(themeDe('Geste inconnu').nom, 'Arroser et entretenir');
+  // Sans filtre : tout. « Mes plantes » : le jardin et les conseils généraux.
+  assert.equal(cherche({}).length, FICHES.length);
   const miennes = cherche({ plante: 'miennes' });
-  assert.ok(miennes.length < FICHES.length);
-  // Les conseils généraux restent visibles avec ceux du jardin.
-  for (const f of cherche({ plante: GENERAL })) assert.ok(miennes.includes(f), f.id);
-  assert.ok(miennes.some((f) => f.id === 'P21'));
-  assert.ok(cherche({ geste: 'Maladies et nuisibles', plante: 'agrume' }).some((f) => f.titre === 'Cochenilles'));
+  assert.ok(miennes.length < FICHES.length && miennes.some((f) => f.id === 'P21'));
+  // Chaque fiche s'atteint par le choix d'une plante, avec le bon nombre.
+  const P = plantesDesFiches(FICHES, new Map([['agrume', 'Agrumes'], ['abricotier', 'Abricotier']]));
+  assert.deepEqual(P.miennes.map((p) => p.nom), ['Abricotier', 'Agrumes']);
+  const toutes = Object.values(P).flat();
+  assert.equal(new Set(toutes.map((p) => p.cle)).size, toutes.length);
+  const vues = new Set();
+  for (const p of toutes) {
+    const L = cherche({ plante: p.cle });
+    assert.equal(L.length, p.n, p.nom);
+    for (const f of L) vues.add(f.id);
+  }
+  assert.equal(vues.size, FICHES.filter((f) => f.plantes.length).length);
+  assert.ok(P.autres.some((p) => p.nom === 'Lavande') && P.groupes.some((p) => p.nom === 'Fruitiers'));
+  assert.ok(!P.autres.some((p) => p.cle === 'abricot'));
 });
