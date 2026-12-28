@@ -117,6 +117,11 @@ try {
   await p.getByRole('heading', { name: 'Buis et haies' }).waitFor();
   await sansDebord(p, 'plan');
   await cap(p, 'plan');
+  // La recherche donne une liste avec variété et lieu
+  await p.locator('#recherche').fill('golden');
+  await p.getByRole('link', { name: /Pommier Golden/ }).waitFor();
+  assert.equal(await p.locator('a.arbre').count(), 1);
+  await p.locator('#recherche').fill('');
   await p.getByRole('button', { name: 'Espèces' }).click();
   await cap(p, 'especes');
   await p.getByRole('link', { name: 'Ajouter' }).click();
@@ -156,6 +161,7 @@ try {
   // Agrumes / Cochenilles en trois touches
   await p.locator('#c-plante').click();
   await sansDebord(p, 'choix de la plante');
+  assert.deepEqual((await illisibles(p, 'dialog')).defauts, [], 'choix de la plante illisible');
   await cap(p, 'choix-plante');
   await p.locator('.cases button', { hasText: /^Agrumes/ }).click();
   await p.locator('.depliable > summary', { has: p.getByText('Cochenilles', { exact: true }) }).click();
@@ -256,7 +262,7 @@ try {
   });
   await v3.goto(`${URL_APP}#/arbres`);
   await v3.getByRole('heading', { name: '11 arbres' }).waitFor();
-  for (const t of ['Témoin', 'Buis', 'Charmille']) await v3.getByText(t, { exact: true }).first().waitFor();
+  for (const t of ['Pommier Témoin', 'Buis', 'Haie Charmille']) await v3.getByRole('link', { name: t }).first().waitFor();
   assert.equal(await v3.locator('a.arbre').count(), 15);
   await v3.goto(`${URL_APP}#/arbres/9001`);
   await v3.getByText('Tailler le buis').first().waitFor();

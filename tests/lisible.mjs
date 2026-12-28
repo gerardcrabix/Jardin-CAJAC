@@ -13,10 +13,10 @@ export const ouvrirTout = (p) => p.evaluate(async () => {
   await pause();
 });
 
-export const illisibles = (p) => p.evaluate(() => {
+export const illisibles = (p, zone) => p.evaluate((zone) => {
   const defauts = [];
   const lignes = [];
-  const marche = document.createTreeWalker(document.querySelector('main').parentElement, NodeFilter.SHOW_TEXT);
+  const marche = document.createTreeWalker(zone ? document.querySelector(zone) : document.querySelector('main').parentElement, NodeFilter.SHOW_TEXT);
   let textes = 0;
   for (let n; (n = marche.nextNode());) {
     const texte = n.data.trim();
@@ -28,6 +28,8 @@ export const illisibles = (p) => p.evaluate(() => {
     if (!R.length) continue;
     textes++;
     const dire = (quoi) => defauts.push(`${quoi} : « ${texte.slice(0, 50)} » (${e.closest('[class]')?.className})`);
+    const bouton = e.closest('button, .bouton')?.getBoundingClientRect();
+    if (bouton && R.some((r) => r.right > bouton.right || r.left < bouton.left)) dire('sort de son bouton');
     // Une coupe voulue porte des points de suspension ; toute autre est un défaut.
     let voulu = false;
     for (let a = e; a && a !== document.body; a = a.parentElement) {
@@ -35,7 +37,7 @@ export const illisibles = (p) => p.evaluate(() => {
       if (c.textOverflow === 'ellipsis' || c.webkitLineClamp !== 'none') voulu = true;
       if (c.overflowX === 'visible' && c.overflowY === 'visible') continue;
       const b = a.getBoundingClientRect();
-      if (!voulu && R.some((r) => r.right > b.right + 2 || r.left < b.left - 2 || r.bottom > b.bottom + 4)) { dire('coupé'); break; }
+      if (!voulu && R.some((r) => r.right > b.right + 2 || r.left < b.left - 2 || (!/auto|scroll/.test(c.overflowY) && r.bottom > b.bottom + 4))) { dire('coupé'); break; }
       R = R.map((r) => new DOMRect(Math.max(r.left, b.left), Math.max(r.top, b.top), Math.min(r.right, b.right) - Math.max(r.left, b.left), Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top))).filter((r) => r.width > 1 && r.height > 6);
     }
     if (R.some((r) => r.right > innerWidth + 1 || r.left < -1)) dire("hors de l'écran");
@@ -53,4 +55,4 @@ export const illisibles = (p) => p.evaluate(() => {
     }
   });
   return { textes, defauts: [...new Set(defauts)] };
-});
+}, zone);

@@ -5,6 +5,7 @@ import ChoixPlante from '../composants/ChoixPlante.jsx';
 import { TexteFiche } from '../composants/Fiche.jsx';
 import { Icone } from '../composants/Icone.jsx';
 import { Bande, Frise, Ligne } from '../composants/Bande.jsx';
+import { Picto, aUnDessin } from '../composants/Picto.jsx';
 import { THEMES, cleDe, estAMoi, plantesDesFiches, sansAccent, themeDe } from '../moteur/fiches.js';
 import { nomCourt } from '../moteur/moteur.js';
 import { useJardin } from '../Jardin.jsx';
@@ -91,7 +92,7 @@ export default function Conseils() {
 
   const uneSeule = plante && plante !== 'miennes';
   const nomPlante = !plante ? 'Toutes' : plante === 'miennes' ? 'Miennes' : Object.values(plantesFiches).flat().find((p) => p.cle === plante)?.nom ?? plante;
-  const sousTitre = (f) => (uneSeule ? '' : [...new Set(f.cles.map((k) => noms.get(k)).filter(Boolean).concat(f.plantes.filter((p) => !noms.has(cleDe(p)))))].slice(0, 3).join(', '));
+  const sousTitre = (f) => (uneSeule ? '' : [...new Set(f.cles.map((k) => noms.get(k)).filter(Boolean).concat(f.plantes.filter((p) => !noms.has(cleDe(p)))))].slice(0, 3).map((n, i) => <span key={n}>{i > 0 && ', '}{aUnDessin(n) && <Picto nom={n} taille={18} />}{n}</span>));
   const amoi = (f) => !plante && estAMoi(f, contexte.miennes);
   return (
     <main className="page conseils">
@@ -103,7 +104,7 @@ export default function Conseils() {
       </form>
       <div className="selecteurs">
         <label className={`selecteur ${geste && 'choisi'}`}><span>Geste</span><select id="c-geste" value={geste} onChange={(e) => changer({ geste: e.target.value })}><option value="">Tous</option>{gestes.map((g) => <option key={g}>{g}</option>)}</select></label>
-        <div className={`selecteur ${plante && 'choisi'}`}><span aria-hidden="true">Plante</span><button id="c-plante" aria-label={`Plante : ${nomPlante}`} aria-haspopup="dialog" disabled={!biblio} onClick={() => setChoix(true)}>{nomPlante}</button></div>
+        <div className={`selecteur ${plante && 'choisi'}`}><span aria-hidden="true">Plante</span><button id="c-plante" aria-label={`Plante : ${nomPlante}`} aria-haspopup="dialog" disabled={!biblio} onClick={() => setChoix(true)}>{uneSeule && aUnDessin(nomPlante) && <Picto nom={nomPlante} />}{nomPlante}</button></div>
         <label className={`selecteur ${v('mois') && 'choisi'}`}><span>Mois</span><select id="c-mois" value={v('mois')} onChange={(e) => changer({ mois: e.target.value })}><option value="">Tous</option>{MOIS.map((n, i) => <option key={n} value={i + 1}>{n}</option>)}</select></label>
       </div>
       {choix && <ChoixPlante plantes={plantesFiches} valeur={plante} fermer={() => setChoix(false)} choisir={(k) => { setChoix(false); changer({ plante: k }); window.scrollTo(0, 0); }} />}

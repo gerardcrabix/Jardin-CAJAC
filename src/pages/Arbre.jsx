@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { PARASITES } from '../donnees/parasites.js';
-import { age, ciblesDe, estHaie, famille, lieuDe, nomCourt } from '../moteur/moteur.js';
+import { ciblesDe, estHaie, lieuDe, nomCourt } from '../moteur/moteur.js';
 import { dateCourte, dateLongue, MOIS } from '../moteur/dates.js';
-import { Silhouette } from '../composants/Icone.jsx';
+import { ArbreVu } from '../composants/Picto.jsx';
 import { TexteParasite } from '../composants/Tache.jsx';
 import Retrait from '../composants/Retrait.jsx';
 import Savoir, { Depliable } from '../composants/Savoir.jsx';
@@ -89,7 +89,7 @@ export default function Arbre() {
     <main className="page">
       <div className="titre"><Link to="/arbres" className="retour">Arbres</Link><Link to={`/arbres/${a.id}/modifier`} className="bouton">Modifier</Link></div>
       <header className="fiche">
-        <Silhouette famille={famille(a.espece)} age={age(a, Number(auj.slice(0, 4)))} taille={92} />
+        <ArbreVu a={a} annee={Number(auj.slice(0, 4))} taille={96} />
         <div>
           <h1>{nomCourt(a.espece)}</h1>
           <p>{a.variete || (estHaie(a) ? 'Essence à préciser' : 'Variété inconnue')}</p>

@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { useJardin } from '../Jardin.jsx';
 import { REGLES, TRAVAUX, MULTIPLICATION } from '../donnees/regles.js';
 import { PARASITES } from '../donnees/parasites.js';
-import { ciblesDe, numero, resumeCibles } from '../moteur/moteur.js';
+import { ciblesDe, numero } from '../moteur/moteur.js';
 import { MOIS, MOIS_COURTS } from '../moteur/dates.js';
 import { TexteParasite } from '../composants/Tache.jsx';
+import { Cibles } from '../composants/Picto.jsx';
 import { Bande, EVITER, Frise, Ligne, rangerTaches } from '../composants/Bande.jsx';
 import { THEMES } from '../moteur/fiches.js';
 import Savoir, { conseil } from '../composants/Savoir.jsx';
@@ -71,7 +72,7 @@ export default function Calendrier() {
   };
   const noms = (L) => L.join(', ');
   const tache = ({ r, c }) => (
-    <Ligne key={r.id} titre={r.titre} sous={`${resumeCibles(c)}${r.stade ? ` · ${r.stade}` : ''}`} frise={<Frise mois={r.mois} non={r.interdit} ici={m} />}>
+    <Ligne key={r.id} titre={r.titre} sous={<><Cibles cibles={c} />{r.stade && ` · ${r.stade}`}</>} frise={<Frise mois={r.mois} non={r.interdit} ici={m} />}>
       {r.stade && <p className="condition">À vérifier sur place : {r.stade}</p>}
       {r.perso ? <button className="lien" onClick={() => supprimer(r)}>Supprimer</button> : <Savoir id={r.id} taille={r.type === 'taille'} />}
     </Ligne>
@@ -91,9 +92,9 @@ export default function Calendrier() {
       </div>
       <div className="compte"><p role="status"><b>{faire.length}</b> tâche{faire.length > 1 && 's'}</p><LienConseils simple filtre={{ mois: m }} /></div>
       <div className="bandes" key={m}>
-        {interdit.length > 0 && <Bande theme={EVITER} L={interdit} resume={noms(interdit.map((x) => x.r.titre))} rendre={({ r, c }) => <Ligne key={r.id} titre={r.titre} sous={resumeCibles(c)} frise={<Frise mois={r.mois} non={r.interdit} ici={m} />}><Savoir id={r.id} /></Ligne>} />}
+        {interdit.length > 0 && <Bande theme={EVITER} L={interdit} resume={noms(interdit.map((x) => x.r.titre))} rendre={({ r, c }) => <Ligne key={r.id} titre={r.titre} sous={<Cibles cibles={c} />} frise={<Frise mois={r.mois} non={r.interdit} ici={m} />}><Savoir id={r.id} /></Ligne>} />}
         {rangerTaches(faire, (x) => x.r.type).map(([t, L]) => <Bande key={t.id} theme={t} L={L} ouverte depart={4} rendre={tache} />)}
-        {paras.length > 0 && <Bande theme={theme('maladies', 'À surveiller')} L={paras} resume={noms(paras.map((x) => x.p.nom))} rendre={({ p, cibles }) => <Ligne key={p.id} titre={p.nom} sous={resumeCibles(cibles)} frise={<Frise mois={p.mois} ici={m} />}><TexteParasite p={p} /></Ligne>} />}
+        {paras.length > 0 && <Bande theme={theme('maladies', 'À surveiller')} L={paras} resume={noms(paras.map((x) => x.p.nom))} rendre={({ p, cibles }) => <Ligne key={p.id} titre={p.nom} sous={<Cibles cibles={cibles} />} frise={<Frise mois={p.mois} ici={m} />}><TexteParasite p={p} /></Ligne>} />}
         {multi.length > 0 && <Bande theme={theme('multiplier', 'Semer, planter, greffer')} L={multi} resume={noms(multi.map((x) => x.t))} rendre={(x) => <Ligne key={x.id} titre={x.t} sous={x.p} frise={<Frise mois={x.m} ici={m} />}>{x.c && <p className="condition">{x.c}</p>}<Savoir id={x.id} /></Ligne>} />}
         <Bande theme={theme('mensuel', 'Travaux généraux')} L={travaux} resume={noms(TRAVAUX[m].map((x) => x.t))} rendre={(x) => (x.savoir ? <Ligne key="methode" titre={x.t}><Savoir id={x.savoir} /></Ligne> : biblio ? <Travail key={x.t} x={x} biblio={parId} /> : <li key={x.t}><p>{x.t}</p></li>)} />
         {erreur && <p className="condition">Les fiches ne se chargent pas. Rouvre l'app avec du réseau.</p>}

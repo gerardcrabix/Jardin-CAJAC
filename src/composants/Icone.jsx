@@ -26,16 +26,3 @@ export function Icone({ nom, taille = 24 }) {
     </svg>
   );
 }
-// Silhouette : la couleur dit la famille, la taille dit l'âge.
-export function Silhouette({ famille, age, taille = 34 }) {
-  const e = { jeune: 0.62, etabli: 0.8, ancien: 1 }[age];
-  return (
-    <svg className={`silhouette ${famille}`} width={taille} height={taille} viewBox="0 0 34 34" aria-hidden="true">
-      <g transform={`translate(${17 - 17 * e} ${33 - 33 * e}) scale(${e})`}>
-        <path className="tronc" d="M15.300 33l.7-13h2l.7 13z" />
-        <path className="houppier" d="M8 24a7 7 0 0 1-3-12.500A12 12 0 0 1 28.500 10 7.300 7.300 0 0 1 26 24z" />
-        <path className="ombre" d="M26 24a7.300 7.300 0 0 0 2.500-14A12 12 0 0 0 23 3.200C25 12 21 20 11 24z" />
-      </g>
-    </svg>
-  );
-}

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
-import { lieuDe, numero, resumeCibles } from '../moteur/moteur.js';
+import { Cibles, Picto } from './Picto.jsx';
+import { lieuDe, numero } from '../moteur/moteur.js';
 import { joursAEviter } from '../moteur/alertes.js';
 import Savoir, { conseil } from './Savoir.jsx';
+
+const Dessin = ({ c }) => (c.arbre || c.cle.startsWith('p:')) && <Picto nom={c.arbre?.espece ?? c.label} variete={c.arbre?.variete} taille={24} />;
 
 // Une tâche dans une bande : « Fait » reste visible, le reste s'ouvre au toucher.
 export default function Tache({ t, frise }) {
@@ -20,7 +23,7 @@ export default function Tache({ t, frise }) {
         <span>
           {t.quand && t.quand !== "Dès aujourd'hui" && <span className="quand">{t.quand}</span>}
           <strong>{regle.titre}</strong>
-          <span className="discret">{resumeCibles(restantes.length ? restantes : cibles)}</span>
+          <span className="discret"><Cibles cibles={restantes.length ? restantes : cibles} /></span>
           {statut === 'attente' && <span className="discret">{t.why}</span>}
           {statut === 'faire' && regle.stade && <span className="condition">À vérifier : {regle.stade}</span>}
           {eviter.length > 0 && <span className="eviter">Pas ces jours-là : {eviter.map((x) => `${x.quand} (${x.raison})`).join(' ; ')}</span>}
@@ -45,13 +48,13 @@ export default function Tache({ t, frise }) {
                 return (
                   <label key={c.cle} className="coche">
                     <input type="checkbox" checked={fait} onChange={() => (fait ? demarquer(t, c) : marquerFait(t, [c]))} />
-                    <span>{c.label}{c.arbre && <small> {lieuDe(c.arbre)}</small>}</span>
+                    <Dessin c={c} /><span>{c.label}{c.arbre && <small> {lieuDe(c.arbre)}</small>}</span>
                   </label>
                 );
               })}
             </fieldset>
           ) : (
-            <ul>{cibles.map((c) => <li key={c.cle}>{c.arbre ? <Link to={`/arbres/${c.arbre.id}`}>{c.label}{numero(c.arbre)}</Link> : c.label}</li>)}</ul>
+            <ul>{cibles.map((c) => <li key={c.cle}><Dessin c={c} /> {c.arbre ? <Link to={`/arbres/${c.arbre.id}`}>{c.label}{numero(c.arbre)}</Link> : c.label}</li>)}</ul>
           )}
           {t.why && statut === 'faire' && <p>Météo : {t.why}.</p>}
         </div>

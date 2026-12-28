@@ -2,6 +2,7 @@
 // les autres de A à Z.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icone } from './Icone.jsx';
+import { Picto, aUnDessin } from './Picto.jsx';
 import { initiale, sansAccent } from '../moteur/fiches.js';
 
 const debut = (nom, r) => sansAccent(nom).split(/[^a-z0-9]+/).some((m) => m.startsWith(r)) || sansAccent(nom).startsWith(r);
@@ -30,7 +31,7 @@ export default function ChoixPlante({ plantes: { miennes, groupes, autres }, val
   const garder = (L) => L.filter((p) => debut(p.nom, r));
   const cases = (L, classe = '') => (
     <div className={`cases ${classe}`}>
-      {L.map((p) => <button key={p.cle} aria-pressed={p.cle === valeur} onClick={() => choisir(p.cle)}>{p.nom}<span className="nb">{p.n}</span></button>)}
+      {L.map((p) => <button key={p.cle} aria-pressed={p.cle === valeur} onClick={() => choisir(p.cle)}>{aUnDessin(p.nom) && <Picto nom={p.nom} />}<span className="nom">{p.nom}</span>{!classe && <span className="nb">{p.n}</span>}</button>)}
     </div>
   );
   const aller = (l) => corps.current.querySelector(`[data-lettre="${l}"]`)?.scrollIntoView({ block: 'start' });

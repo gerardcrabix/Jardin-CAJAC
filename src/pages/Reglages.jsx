@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import Retrait from '../composants/Retrait.jsx';
 import Synchro from '../composants/Synchro.jsx';
 import { useJardin } from '../Jardin.jsx';
+import { Picto } from '../composants/Picto.jsx';
 import { PLANTES_AJOUTEES, PLANTES_INITIALES } from '../donnees/inventaire.js';
 import { dateLongue, ecartJours, iso } from '../moteur/dates.js';
 import * as base from '../donnees/base.js';
@@ -73,7 +74,7 @@ export default function Reglages() {
         <p>Décoche ce que tu n'as plus : tu notes la date et la raison, et les conseils correspondants disparaissent. Pour un arbre, ouvre sa fiche.</p>
         <div className="coches">
           {[...PLANTES_INITIALES, ...PLANTES_AJOUTEES].map((p) => (
-            <label key={p} className="coche"><input type="checkbox" checked={plantes.includes(p)} onChange={(e) => (e.target.checked ? agir(() => base.regler('plantes', [...plantes, p])) : setParti(p))} /><span>{p}</span></label>
+            <label key={p} className="coche"><input type="checkbox" checked={plantes.includes(p)} onChange={(e) => (e.target.checked ? agir(() => base.regler('plantes', [...plantes, p])) : setParti(p))} /><Picto nom={p} taille={24} /><span>{p}</span></label>
           ))}
         </div>
         {parti && <Retrait key={parti} nom={parti} valider={retirerPlante}><button type="button" onClick={() => retirerPlante(null)}>Je ne l'ai jamais eu</button><button type="button" onClick={() => setParti(null)}>Annuler</button></Retrait>}

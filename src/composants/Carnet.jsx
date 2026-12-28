@@ -4,6 +4,7 @@ import { useJardin } from '../Jardin.jsx';
 import { nomCourt, numero } from '../moteur/moteur.js';
 import { dateLongue } from '../moteur/dates.js';
 import { Icone } from './Icone.jsx';
+import { Picto } from './Picto.jsx';
 import * as base from '../donnees/base.js';
 
 export const TYPES = ['observation', 'récolte', 'taille', 'traitement', 'floraison', 'plantation', 'retrait'];
@@ -110,7 +111,7 @@ export function Entree({ j, avecArbre }) {
         <summary>
           <span className={`pastille b-${couleur}`}><Icone nom={icone} taille={20} /></span>
           <span>
-            <strong>{avecArbre ? arbre : type}</strong>
+            <strong>{avecArbre && a && <Picto nom={a.espece} variete={a.variete} taille={22} />}{avecArbre ? arbre : type}</strong>
             <span className="date">{avecArbre && `${type}, `}{dateLongue(j.date)}</span>
             {j.texte && <span className="texte">{j.texte}</span>}
           </span>

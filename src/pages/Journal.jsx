@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useJardin } from '../Jardin.jsx';
 import { nomCourt } from '../moteur/moteur.js';
 import { Entree, SaisieJournal, TYPES } from '../composants/Carnet.jsx';
+import { Picto } from '../composants/Picto.jsx';
 import { Bande } from '../composants/Bande.jsx';
 
 const RECOLTES = { id: 'recolte', nom: 'Récoltes', icone: 'recolte' };
@@ -29,7 +30,7 @@ export default function Journal() {
       {ouvert && <SaisieJournal fini={() => setOuvert(false)} />}
       {journal.length > 0 && <label className={`selecteur ${type && 'choisi'}`}><span>Afficher</span><select id="j-filtre" value={type} onChange={(e) => setType(e.target.value)}><option value="">Toutes les notes</option>{TYPES.map((t) => <option key={t} value={t}>{t[0].toUpperCase() + t.slice(1)}</option>)}</select></label>}
       <div className="bandes">
-        {parAn.length > 0 && <Bande theme={RECOLTES} L={parAn} n={kg(total)} ouverte resume={parAn.map(([an]) => an).join(', ')} rendre={([an, e]) => <li key={an} className="recolte"><strong>{an}</strong> : {Object.entries(e).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${n} ${kg(v)}`).join(', ')}</li>} />}
+        {parAn.length > 0 && <Bande theme={RECOLTES} L={parAn} n={kg(total)} ouverte resume={parAn.map(([an]) => an).join(', ')} rendre={([an, e]) => <li key={an} className="recolte"><strong>{an}</strong> : {Object.entries(e).sort((a, b) => b[1] - a[1]).map(([n, v], i) => <span key={n}>{i > 0 && ', '}{n !== 'Autre' && <Picto nom={n} />}{n} {kg(v)}</span>)}</li>} />}
         {ans.map((an, i) => {
           const N = L.filter((j) => j.date.startsWith(an));
           return <Bande key={an + type} theme={{ id: 'annee', nom: an, icone: 'carnet' }} L={N} ouverte={!i} resume={`${N.length} note${N.length > 1 ? 's' : ''}`} rendre={(j) => <Entree key={j.id} j={j} avecArbre />} />;

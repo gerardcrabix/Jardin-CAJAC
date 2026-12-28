@@ -103,7 +103,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 legend { font-weight: 600; padding: 0; }
 .coche { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .coche small { color: var(--discret); }
-.coches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); column-gap: 16px; }
+.coches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); column-gap: 10px; }
+.coches .coche { gap: 8px; }
 .vide { color: var(--discret); max-width: 46ch; }
 
 summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; list-style: none; }
@@ -117,7 +118,7 @@ summary::-webkit-details-marker { display: none; }
 
 /* Calendrier */
 .annee { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; height: 92px; background: var(--carte); border-radius: 16px; padding: 10px 8px 4px; }
-.annee button { all: unset; cursor: pointer; display: grid; grid-template-rows: 1fr 24px; justify-items: stretch; text-align: center; font-size: .8rem; color: var(--discret); }
+.annee button { all: unset; cursor: pointer; display: grid; grid-template-rows: 1fr 24px; justify-items: stretch; text-align: center; font-size: .74rem; letter-spacing: -.02em; color: var(--discret); }
 .annee .barre { align-self: end; background: var(--feuille-pale); border-radius: 5px; min-height: 4px; }
 .annee button:focus-visible { outline: 3px solid var(--kaki); }
 .annee [aria-pressed='true'] { color: var(--encre); font-weight: 700; }
@@ -126,29 +127,42 @@ summary::-webkit-details-marker { display: none; }
 .majuscule::first-letter { text-transform: uppercase; }
 
 /* Plan et arbres */
-.plan { border-inline: 7px solid var(--discret); background: var(--feuille-pale); margin-inline: calc(var(--gouttiere) * -.5); }
-.plan-tete, .rang { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.plan-tete { text-align: center; font-weight: 600; font-size: .86rem; padding: 8px 0; }
-.plan section { border-top: 2px dashed color-mix(in srgb, var(--feuille) 35%, transparent); padding: 8px 0 12px; }
-.plan h2 { font-size: 1.05rem; text-align: center; }
+.plan { --pierre: light-dark(#b9bdb0, #3b463d); --joint: light-dark(#8f9688, #232c26); position: relative; margin-inline: calc(var(--gouttiere) * -1); padding: 0 12px; overflow: hidden; }
+.plan::before, .plan::after { content: ''; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(var(--pierre) 0 13px, var(--joint) 13px 15px); }
+.plan::before { left: 0; }
+.plan::after { right: 0; }
+.plan-tete { display: flex; justify-content: space-between; padding: 5px 8px; font-weight: 650; font-size: .84rem; background: light-dark(#dfe8d2, #1b2a20); }
+.plan section { padding: 7px 0 9px; background: light-dark(#cfe5b4, #22402a); border-top: 2px solid light-dark(#fff8, #0f1a14); }
+.plan section:nth-of-type(even) { background: light-dark(#c5dfa6, #1e3a26); }
+.plan section.dalles { background: repeating-linear-gradient(90deg, #0000 0 38px, light-dark(#c9b48f66, #0003) 38px 40px), repeating-linear-gradient(light-dark(#ecdfc6, #463b2b) 0 38px, light-dark(#dccbab, #382f22) 38px 40px); }
+.plan section.terre { background: repeating-linear-gradient(light-dark(#dec5a2, #443324) 0 12px, light-dark(#d2b58e, #392a1d) 12px 16px); }
+.plan section.hors { background: light-dark(#e8ece2, #1a261f); }
+.plan h2 { font-size: 1rem; text-align: center; margin-bottom: 3px; }
 .plan h2::first-letter { text-transform: uppercase; }
-.arbre { display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 4px 3px; color: var(--encre); text-decoration: none; position: relative; }
-.arbre > span { display: grid; line-height: 1.2; flex: 1; }
-.arbre b { font-size: .82rem; font-weight: 650; }
-.arbre small { font-size: .8rem; color: var(--discret); overflow-wrap: anywhere; }
-.arbre svg { flex: none; }
-.arbre em { position: absolute; left: 2px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--kaki); }
-.liste .arbre { gap: 12px; padding: 8px 0; }
-.liste .arbre b { font-size: 1rem; }
-.liste .arbre small { font-size: .92rem; }
-.liste .arbre em { left: -2px; top: 10px; }
-.plan .arbre svg { width: 26px; }
-.silhouette .tronc { fill: light-dark(#6b4a35, #a98468); }
-.silhouette .ombre { fill: #00000026; }
-.noyau .houppier { fill: #8d5a9e; }
-.pepins .houppier { fill: #d0574a; }
-.autre .houppier { fill: #4c9a5b; }
-.fiche { display: flex; gap: 16px; align-items: end; }
+.rang { display: grid; }
+.rang > div { display: grid; gap: 3px 0; align-content: start; }
+.arbre { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 7px 0; color: var(--encre); text-decoration: none; }
+.arbre > span:last-child { display: grid; line-height: 1.25; flex: 1; }
+.arbre b { font-weight: 650; }
+.arbre b span { font-weight: 400; }
+.arbre small { font-size: .92rem; color: var(--discret); overflow-wrap: anywhere; }
+.vignette { position: relative; flex: none; }
+.arbre em { position: absolute; right: 0; top: 0; width: 13px; height: 13px; border-radius: 50%; background: #c2410c; border: 2px solid #fff; }
+.arbre.vu { display: grid; justify-items: center; align-content: start; gap: 0; padding: 0; }
+.vu b { max-width: 100%; font-size: .68rem; line-height: 1.15; letter-spacing: -.03em; text-align: center; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 420px) { .vu b { font-size: .75rem; letter-spacing: -.01em; } }
+@media (min-width: 600px) { .vu b { font-size: .88rem; } }
+.arbre-vu { display: grid; place-items: center; flex: none; }
+.arbre-vu > * { grid-area: 1 / 1; }
+.arbre-vu > svg:not(.picto) { filter: drop-shadow(1px 2px 1.5px #0004); }
+.arbre-vu > .picto { position: relative; filter: drop-shadow(0 1px 1px #0005); }
+.picto { flex: none; }
+:is(.discret, strong, .recolte, .selecteur) .picto { display: inline-block; vertical-align: -.22em; margin-right: 3px; }
+.cases .picto { margin-right: -1px; }
+.cases .nom { flex: 1; overflow-wrap: anywhere; }
+.cases.miennes .picto { width: 18px; margin-right: 1px; }
+.uni { white-space: nowrap; }
+.fiche { display: flex; gap: 16px; align-items: center; }
 .fiche p:nth-child(2) { font-size: 1.2rem; }
 .retour::before { content: '‹ '; }
 .retour { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
@@ -271,7 +285,7 @@ summary::-webkit-details-marker { display: none; }
 .cases button { width: 100%; min-height: 44px; padding: 4px 10px; border-width: 1px; border-radius: 10px; justify-content: space-between; gap: 4px; line-height: 1.1; text-align: left; font-size: 1rem; }
 .cases .nb { font-size: .82rem; }
 .cases.miennes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cases.miennes button { min-height: 36px; padding: 2px 6px; gap: 2px; font-size: .82rem; letter-spacing: -.01em; background: var(--feuille-pale); border-color: color-mix(in srgb, var(--feuille) 28%, var(--feuille-pale)); }
+.cases.miennes button { min-height: 36px; padding: 2px 2px 2px 4px; gap: 1px; font-size: .79rem; letter-spacing: -.03em; background: var(--feuille-pale); border-color: color-mix(in srgb, var(--feuille) 28%, var(--feuille-pale)); }
 .cases button[aria-pressed='true'] { background: var(--feuille); border-color: var(--feuille); color: var(--sur-feuille); }
 .cases [aria-pressed='true'] .nb { color: inherit; }
 .lettres { position: absolute; right: 2px; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; touch-action: none; }
@@ -296,11 +310,6 @@ summary::-webkit-details-marker { display: none; }
 .b-agrumes { --c: #a8480b; }
 .b-autre { --c: #2f6b3f; }
 .b-haies { --c: #49584d; }
-.bande .arbre { gap: 12px; padding: 8px 0; }
-.bande .arbre b { font-size: 1rem; }
-.bande .arbre b span { font-weight: 400; }
-.bande .arbre small { font-size: .92rem; }
-.bande .arbre em { left: -2px; top: 10px; }
 .lien-simple { font-weight: 650; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 /* iPhone : sans cela, un champ date garde sa largeur propre et déborde. */
 input[type='date'] { appearance: none; min-width: 0; display: block; height: 46px; }

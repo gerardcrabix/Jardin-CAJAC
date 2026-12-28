@@ -216,15 +216,36 @@ export function prochainGel(jours, auj, offsets) {
   return j ? { jour: j.d, tmin: j.tmin + off } : null;
 }
 
-export function resumeCibles(cibles) {
+// Cibles regroupées pour l'écran : le texte, et la plante à dessiner.
+export function groupesDe(cibles) {
+  const plante = (c) => (c.arbre ? { nom: c.arbre.espece, variete: c.arbre.variete } : { nom: c.cle.startsWith('p:') ? c.label : '' });
   const labels = new Set(cibles.map((c) => c.label));
   // Une longue liste d'agrumes se dit en deux mots.
-  if (cibles.length > 3 && cibles.every((c) => AGRUMES.includes(c.arbre?.espece))) return `${cibles.length} agrumes en pot`;
-  if (cibles.length <= 3 && labels.size === cibles.length) return [...labels].join(', ');
+  if (cibles.length > 3 && cibles.every((c) => AGRUMES.includes(c.arbre?.espece))) return [{ texte: `${cibles.length} agrumes en pot`, nom: TOUS_AGRUMES }];
+  if (cibles.length <= 3 && labels.size === cibles.length) return cibles.map((c) => ({ texte: c.label, ...plante(c) }));
   const n = new Map();
   for (const c of cibles) {
     const nom = c.arbre ? nomCourt(c.arbre.espece) : c.label;
-    n.set(nom, (n.get(nom) ?? 0) + 1);
+    n.set(nom, { q: (n.get(nom)?.q ?? 0) + 1, nom: plante(c).nom });
   }
-  return [...n].sort((a, b) => b[1] - a[1]).map(([nom, q]) => (q > 1 ? `${q} ${nom.toLowerCase()}s` : nom)).join(', ');
+  return [...n].sort((a, b) => b[1].q - a[1].q).map(([mot, { q, nom }]) => ({ texte: q > 1 ? `${q} ${mot.toLowerCase()}s` : mot, nom }));
+}
+export const resumeCibles = (cibles) => groupesDe(cibles).map((g) => g.texte).join(', ');
+
+// Largeur de chaque côté d'une zone du plan, en arbres : au plus « total » de
+// front, pour le moins de rangées possible.
+export function repartir(nombres, total = 6) {
+  let mieux = null;
+  const essayer = (P, reste) => {
+    if (P.length === nombres.length) {
+      const rangs = Math.max(...P.map((k, i) => (nombres[i] ? Math.ceil(nombres[i] / k) : 0)));
+      const pris = total - reste;
+      if (!mieux || rangs < mieux.rangs || (rangs === mieux.rangs && pris < mieux.pris)) mieux = { rangs, pris, P };
+      return;
+    }
+    if (!nombres[P.length]) return essayer([...P, 0], reste);
+    for (let k = 1; k <= reste; k++) essayer([...P, k], reste - k);
+  };
+  essayer([], total);
+  return mieux.P;
 }

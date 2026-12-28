@@ -6,7 +6,8 @@ import Tache, { TexteParasite } from '../composants/Tache.jsx';
 import Savoir from '../composants/Savoir.jsx';
 import { Bande, EVITER, Frise, Ligne, rangerTaches } from '../composants/Bande.jsx';
 import { THEMES } from '../moteur/fiches.js';
-import { ciblesDe, resumeCibles } from '../moteur/moteur.js';
+import { Cibles } from '../composants/Picto.jsx';
+import { ciblesDe } from '../moteur/moteur.js';
 import { MOIS } from '../moteur/dates.js';
 
 const VITE = { id: 'vite', nom: 'À faire vite', icone: 'horloge' };
@@ -40,9 +41,9 @@ export default function Aujourdhui() {
           </section>
         ) : <p className="vide">Aucune tâche ne réunit les bonnes conditions pour l'instant. Regarde ce qui attend, plus bas.</p>}
         <div className="bandes">
-          {alertes.length > 0 && <Bande theme={SURVEILLER} L={alertes} ouverte resume={alertes.map((a) => a.p.nom).join(', ')} rendre={({ p, cibles, why, quand }) => <Ligne key={p.id} titre={p.nom} quand={quand} sous={cibles && resumeCibles(cibles)} frise={<Frise mois={p.mois} ici={m} />}><TexteParasite p={p} why={why} /></Ligne>} />}
+          {alertes.length > 0 && <Bande theme={SURVEILLER} L={alertes} ouverte resume={alertes.map((a) => a.p.nom).join(', ')} rendre={({ p, cibles, why, quand }) => <Ligne key={p.id} titre={p.nom} quand={quand} sous={cibles && <Cibles cibles={cibles} />} frise={<Frise mois={p.mois} ici={m} />}><TexteParasite p={p} why={why} /></Ligne>} />}
           {attente.length > 0 && <Bande theme={ATTENTE} L={attente} resume={titres(attente)} rendre={tache} />}
-          {bientot.length > 0 && <Bande theme={{ id: 'mensuel', nom: `À partir de ${MOIS[suivant - 1]}`, icone: 'calendrier' }} L={bientot} resume={bientot.map((r) => r.titre).join(', ')} rendre={(r) => <Ligne key={r.id} titre={r.titre} sous={resumeCibles(ciblesDe(r, ctx))} frise={frise(r)}>{r.perso ? <p className="discret">Ta tâche, à modifier dans le calendrier.</p> : <Savoir id={r.id} taille={r.type === 'taille'} />}</Ligne>} />}
+          {bientot.length > 0 && <Bande theme={{ id: 'mensuel', nom: `À partir de ${MOIS[suivant - 1]}`, icone: 'calendrier' }} L={bientot} resume={bientot.map((r) => r.titre).join(', ')} rendre={(r) => <Ligne key={r.id} titre={r.titre} sous={<Cibles cibles={ciblesDe(r, ctx)} />} frise={frise(r)}>{r.perso ? <p className="discret">Ta tâche, à modifier dans le calendrier.</p> : <Savoir id={r.id} taille={r.type === 'taille'} />}</Ligne>} />}
           {fait.length > 0 && <Bande theme={FAIT} L={fait} resume={titres(fait)} rendre={tache} />}
         </div>
       </main>

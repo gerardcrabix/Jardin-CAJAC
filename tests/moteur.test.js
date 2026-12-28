@@ -7,7 +7,7 @@ import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
 import { ARBRES_INITIAUX, PLANTES_AJOUTEES, PLANTES_INITIALES, FAITS_INITIAUX, HAIES_AJOUTEES, POTS_AJOUTES } from '../src/donnees/inventaire.js';
-import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, resumeCibles, decalage } from '../src/moteur/moteur.js';
+import { ciblesDe, debutSaison, evaluer, planifier, surveiller, normaliserEspece, prochainGel, repartir, resumeCibles, decalage } from '../src/moteur/moteur.js';
 import { lireReponse, urlMeteo, picto } from '../src/moteur/meteo.js';
 import { ajouterJours, ecartJours } from '../src/moteur/dates.js';
 
@@ -354,4 +354,22 @@ test('thèmes et plantes : aucune fiche perdue', () => {
   assert.equal(vues.size, FICHES.filter((f) => f.plantes.length).length);
   assert.ok(P.autres.some((p) => p.nom === 'Lavande') && P.groupes.some((p) => p.nom === 'Fruitiers'));
   assert.ok(!P.autres.some((p) => p.cle === 'abricot'));
+});
+
+test('plan : au plus six arbres de front, le moins de rangées possible', () => {
+  assert.deepEqual(repartir([0, 9, 9]), [0, 3, 3]);
+  assert.deepEqual(repartir([7, 3, 3]).map((k, i) => Math.ceil([7, 3, 3][i] / k)), [3, 3, 3]);
+  assert.deepEqual(repartir([0, 1, 3]), [0, 1, 3]);
+  assert.deepEqual(repartir([0, 0, 0]), [0, 0, 0]);
+});
+
+test('chaque plante du jardin a son dessin', async () => {
+  const { readFileSync } = await import('node:fs');
+  const I = await import('../src/donnees/inventaire.js');
+  const { cleDe, sansAccent } = await import('../src/moteur/fiches.js');
+  const code = readFileSync(new URL('../src/composants/Picto.jsx', import.meta.url), 'utf8');
+  const cles = new Set([...code.matchAll(/^ {2}'?([a-z ]+?)'?: /gm)].map((m) => m[1]));
+  const noms = [...I.PLANTES_INITIALES, ...I.PLANTES_AJOUTEES, ...I.AGRUMES, ...[...I.ARBRES_INITIAUX, ...I.POTS_AJOUTES, ...I.HAIES_AJOUTEES].map((a) => a.espece)];
+  const sans = noms.filter((n) => !cles.has(sansAccent(n.replace(/ \(.*/, ''))) && !cles.has(cleDe(n)));
+  assert.deepEqual(sans, []);
 });
