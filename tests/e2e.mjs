@@ -265,15 +265,43 @@ try {
     await p.getByText('Déjà noté ce jour-là : passage prévu.').waitFor();
   }
   // Chronologie : six mois avant, six après, janvier 2027 visible, puis la barre
-  const vus = () => p.locator('.chrono-zone').evaluate((z) => {
-    const b = z.getBoundingClientRect();
-    return [...z.querySelectorAll('.chrono-an > div > div')].filter((x) => { const r = x.getBoundingClientRect(); return r.left > b.left - 3 && r.right < b.right + 3; }).map((x) => x.closest('.chrono-an').querySelector('b').textContent + x.lastChild.textContent + x.querySelectorAll('.jour').length);
-  });
-  let V = await vus();
-  assert.deepEqual([V.length, V[0], V[6], V[7], V.at(-1)], [13, '2026juin0', '2026déc2', '2027janv1', '2027juin0']);
-  await p.getByRole('slider', { name: 'Faire défiler les mois' }).press('End');
-  V = await vus();
-  assert.equal(V.at(-1), '2027déc0');
+  const vus = () => p.locator('.chrono-an > div').evaluateAll((L) => L.map((x) => x.parentElement.querySelector('b').textContent + x.lastChild.textContent + x.querySelectorAll('.jour').length));
+  const etendue = async (debut, fin) => {
+    const V = await vus();
+    assert.deepEqual([V.length, V[0], V.at(-1)], [13, debut, fin]);
+    // Les années ne se chevauchent pas, même quand un seul mois est visible
+    assert.ok(await p.locator('.chrono-an > b').evaluateAll((L) => L.every((b) => {
+      const r = document.createRange();
+      r.selectNodeContents(b);
+      const [t, a] = [r.getBoundingClientRect(), b.parentElement.getBoundingClientRect()];
+      return t.left >= a.left - 1 && t.right <= a.right + 1;
+    })), 'année illisible dans la frise');
+  };
+  await etendue('2026juin0', '2027juin0');
+  assert.deepEqual((await vus()).slice(6, 8), ['2026déc2', '2027janv1']);
+  const barre = p.getByRole('slider', { name: 'Faire défiler les mois' });
+  await barre.press('End');
+  await etendue('2026déc2', '2027déc0');
+  await barre.press('Home');
+  await etendue('2025déc0', '2026déc2');
+  await cap(p, 'frise-debut');
+  // Au doigt : la frise, puis la barre, puis un simple toucher sur la barre
+  await p.locator('.chrono').evaluate((x) => x.scrollIntoView({ block: 'center' }));
+  const doigt = await p.context().newCDPSession(p);
+  const glisse = async (sel, de, a) => {
+    const b = await p.locator(sel).boundingBox();
+    const t = (type, f) => doigt.send('Input.dispatchTouchEvent', { type, touchPoints: f === undefined ? [] : [{ x: b.x + b.width * f, y: b.y + b.height / 2 }] });
+    await t('touchStart', de);
+    if (a !== de) for (let i = 1; i <= 8; i++) await t('touchMove', de + ((a - de) * i) / 8);
+    await t('touchEnd');
+  };
+  await glisse('.chrono-zone', 0.9, 0.9 - 6 / 13);
+  await p.locator('.chrono-an > b', { hasText: '2027' }).waitFor();
+  await etendue('2026juin0', '2027juin0');
+  await glisse('.chrono-barre', 0.5, 0.95);
+  await etendue('2026déc2', '2027déc0');
+  await glisse('.chrono-barre', 0.02, 0.02);
+  await etendue('2025déc0', '2026déc2');
   await p.getByText('5 h 45 en 2 passages').waitFor();
   assert.equal(await p.locator('.venu').count(), 0, 'rien à confirmer avant le jour');
   await p.clock.setFixedTime(new Date('2026-12-30T18:00:00+01:00'));

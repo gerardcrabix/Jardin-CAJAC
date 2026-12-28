@@ -356,24 +356,26 @@ a.bande-tete .chevron { transform: rotate(-45deg); margin-top: 0; }
 .annees button:disabled { opacity: .3; }
 .bilan p b { font: 650 1.3rem var(--titre); }
 .chrono { background: var(--carte); border-radius: 16px; padding: 8px 8px 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-.chrono-zone { display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.chrono-zone::-webkit-scrollbar { display: none; }
-.chrono-an { flex: none; border-left: 1.5px solid var(--trait); }
-.chrono-an > b { position: sticky; left: 0; display: inline-block; padding: 0 6px; font: 650 1rem var(--titre); }
-.chrono-an > div { display: grid; }
-.chrono-an > div > div { display: grid; grid-template-rows: 72px 24px; text-align: center; font-size: .7rem; letter-spacing: -.03em; color: var(--discret); }
-.chrono-an > div > div > span:last-child { padding-top: 4px; }
+.chrono-zone { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); }
+.chrono-zone, .chrono-barre { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.chrono-an { display: grid; border-left: 1.5px solid var(--trait); }
+.chrono-an:first-child { border-left-color: transparent; }
+.chrono-an > b { grid-column: 1 / -1; padding: 0 6px; font: 650 1rem/1.5 var(--titre); white-space: nowrap; }
+.chrono-an > b.seul { padding: 0; font-size: .7rem; line-height: 1.5rem; text-align: center; letter-spacing: -.03em; }
+.chrono-an > div { display: grid; grid-template-rows: 72px 24px; text-align: center; font-size: .7rem; letter-spacing: -.03em; color: var(--discret); }
+.chrono-an > div > span:last-child { padding-top: 4px; }
 .chrono .ici { color: var(--encre); font-weight: 700; background: light-dark(#edf3e8, #22332a); border-radius: 6px; }
 .colonne { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 0 1.5px; min-height: 0; }
 .colonne .barre { display: block; min-height: 4px; border-radius: 5px; background: var(--feuille); overflow: hidden; }
 .colonne .barre:empty { background: var(--trait); }
 .colonne .barre i { display: block; background: var(--kaki); }
 .colonne .jour { flex: none; height: 9px; border-radius: 3px; background: light-dark(#1d6485, #6db4d6); }
-.chrono input[type='range'] { appearance: none; min-height: 0; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
-.chrono input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--trait); }
-.chrono input::-webkit-slider-thumb { appearance: none; width: 110px; height: 8px; border-radius: 4px; background: var(--discret); }
-.chrono input::-moz-range-track { height: 8px; border-radius: 4px; background: var(--trait); }
-.chrono input::-moz-range-thumb { width: 110px; height: 8px; border: 0; border-radius: 4px; background: var(--discret); }
+.chrono-barre { position: relative; height: 34px; }
+.chrono-barre::before, .chrono-barre > i { content: ''; position: absolute; top: 13px; height: 8px; border-radius: 4px; }
+.chrono-barre::before { left: 0; right: 0; background: var(--trait); }
+.chrono-barre > i { background: var(--discret); }
+.chrono-barre input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.chrono-barre:has(input:focus-visible) { outline: 2px solid var(--feuille); border-radius: 6px; }
 .legende { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .legende p { display: grid; gap: 2px; }
 .legende button { flex: none; white-space: nowrap; }
