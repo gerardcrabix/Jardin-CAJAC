@@ -89,7 +89,7 @@ try {
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").first().waitFor();
   await p.getByRole('button', { name: /^décembre/ }).click();
-  await p.getByRole('link', { name: 'Les 118 conseils de décembre' }).waitFor();
+  await p.getByRole('link', { name: 'Les 120 conseils de décembre' }).waitFor();
   // Travaux généraux : une ligne à plusieurs fiches, une ligne à une fiche
   await p.getByRole('button', { name: /^janvier/ }).click();
   await p.locator('.travaux > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();
@@ -139,7 +139,7 @@ try {
   await p.locator('#c-plante').waitFor();
   assert.equal(await p.locator('#c-plante').inputValue(), 'pommier');
   await p.getByRole('button', { name: 'Tout effacer' }).click();
-  await p.getByText('1060 conseils', { exact: true }).waitFor();
+  await p.getByText('1063 conseils', { exact: true }).waitFor();
   await p.locator('#c-q').fill('bouture figuier');
   await p.locator('.depliable > summary', { hasText: "Figuier : bouture à crossette d'hiver" }).click();
   await p.locator('.depliable[open] .sources > summary').click();

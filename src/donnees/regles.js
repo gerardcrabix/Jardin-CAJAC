@@ -74,9 +74,12 @@ export const REGLES = [
   {id:"W21",titre:"Tailler les haies à feuilles caduques",especes:["Haie"],mois:[8,9,11,12,1,2],des:"08-16",decl:{k:"sansgel"},stade:"en été : pas de nid occupé ; en hiver : feuilles tombées",type:"taille"},
   // aPlanter : la règle vise les arbres notés « pas encore planté ».
   {id:"W31",titre:"Planter les poivriers",especes:["Poivrier de Sichuan","Poivrier Timut"],aPlanter:true,mois:[3,4,9,10],decl:{k:"sansgel"},stade:"soleil, sol drainé",type:"plantation"},
-  {id:"W33",titre:"Récolter le poivre",especes:["Poivrier de Sichuan","Poivrier Timut"],mois:[9,10],stade:"baies mûres, pied de 3 à 4 ans",type:"recolte"},
-  {id:"W34",titre:"Planter le palmier",especes:["Palmier"],aPlanter:true,mois:[3,4,9,10],decl:{k:"sansgel"},stade:"sol bien drainé",type:"plantation"},
-  {id:"W35",titre:"Protéger le palmier du gel",especes:["Palmier"],mois:[11,12,1,2],decl:{k:"tmin_le",v:-5,h:6},type:"abri"},
+  {id:"W33",titre:"Récolter le poivre",especes:["Poivrier de Sichuan","Poivrier Timut"],mois:[8,9,10],stade:"baies bien rouges, pied de 4 à 5 ans",type:"recolte"},
+  {id:"W34",titre:"Planter le palmier",especes:["Palmier"],aPlanter:true,mois:[4,5,6],decl:{k:"sansgel"},stade:"sol bien drainé",type:"plantation"},
+  {id:"W35",titre:"Protéger le palmier du gel",especes:["Palmier"],mois:[11,12,1,2],decl:{k:"tmin_le",v:-8,h:6},stade:"seulement par grand froid, à retirer au redoux",type:"abri"},
+  // Décembre : seul mois donné par un livre et hors du vol du charançon rouge.
+  {id:"W36",titre:"Couper les palmes sèches",especes:["Palmier"],mois:[12],decl:{k:"sansgel"},stade:"palmes brunes jusqu'à la base",type:"soin"},
+  {id:"N2101",titre:"Nourrir les agrumes en pot",plantes:["Agrumes (9 pots)"],mois:[3,4,5,6,7,8,9],stade:"terre déjà humide",type:"soin",rythme:15},
   // jardin : tâche pour tout le jardin, sans plante.
   {id:"W40",titre:"Fermer les cuves contre le moustique tigre",jardin:"Cuves et gouttières",mois:[3,4],type:"soin"},
   {id:"W41",titre:"Vider les eaux stagnantes",jardin:"Soucoupes, seaux, bâches, cuves",mois:[4,5,6,7,8,9,10,11],type:"soin",rythme:7},

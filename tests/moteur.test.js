@@ -19,8 +19,8 @@ const de = (plan, id) => plan.find((p) => p.regle.id === id);
 test('données : reprise complète et cohérente', () => {
   assert.equal(ARBRES_INITIAUX.length, 42);
   assert.equal(new Set(ARBRES_INITIAUX.map((a) => a.id)).size, 42);
-  assert.equal(REGLES.length, 66);
-  assert.equal(new Set(REGLES.map((r) => r.id)).size, 66);
+  assert.equal(REGLES.length, 68);
+  assert.equal(new Set(REGLES.map((r) => r.id)).size, 68);
   assert.equal(PARASITES.length, 26);
   assert.equal(Object.keys(TRAVAUX).length, 12);
   for (const r of [...REGLES, ...PARASITES]) {
@@ -40,8 +40,8 @@ const CHEZ_MOI = { miennes: clesDuJardin(ARBRES_INITIAUX, [...PLANTES_INITIALES,
 const cherche = (f) => chercher(FICHES, f, CHEZ_MOI);
 
 test('bibliothèque : fiches complètes, sans chemin privé', () => {
-  assert.equal(FICHES.length, 1060);
-  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1060);
+  assert.equal(FICHES.length, 1063);
+  assert.equal(new Set(FICHES.map((f) => f.id)).size, 1063);
   for (const f of FICHES) {
     assert.ok(f.titre && f.geste && f.methode && f.sources.length, f.id);
     for (const s of f.sources) assert.ok(documents[s.doc]?.titre === s.titre && s.page && s.resume, f.id);
@@ -99,7 +99,7 @@ test('recherche : mots, filtres et ordre', () => {
   const r = cherche({ q: 'bouture figuier' });
   assert.ok(r.length >= 4 && r.slice(0, 4).every((f) => f.cles.includes('figuier')));
   assert.deepEqual(cherche({ q: 'BOUTURAGE figuiers' }).map((f) => f.id), r.map((f) => f.id));
-  assert.equal(cherche({ mois: 12 }).length, 118);
+  assert.equal(cherche({ mois: 12 }).length, 120);
   assert.ok(cherche({ geste: 'Greffe', plante: 'pommier' }).every((f) => f.geste === 'Greffe' && f.cles.includes('pommier')));
   assert.equal(cherche({ q: 'zzzz' }).length, 0);
   const tout = cherche({});
@@ -126,7 +126,7 @@ test('buis et haies : une seule cible, nids respectés, pages web signalées', (
   assert.equal(de(plan('2027-08-10'), 'W20').statut, 'attente');
   assert.equal(de(plan('2027-08-20'), 'W20').statut, 'faire');
   const web = FICHES.filter((f) => f.id.startsWith('W') || f.id > 'P20' && f.id < 'P27');
-  assert.equal(web.length, 30);
+  assert.equal(web.length, 32);
   for (const f of web) assert.ok(f.sources.every((s) => s.url?.startsWith('https://')) && /pas de tes livres/.test(f.limites), f.id);
 });
 
@@ -153,7 +153,11 @@ test('agrumes en pot et arbres à planter', () => {
   assert.equal(ciblesDe(r('W31'), { ...ctx('2027-03-20'), ...o }).length, 2);
   assert.equal(ciblesDe(r('W33'), { ...ctx('2027-09-20'), ...o }).length, 0);
   assert.equal(ciblesDe(r('W35'), { ...ctx('2027-01-20'), ...o }).length, 1);
-  assert.equal(ciblesDe(r('W34'), { ...ctx('2027-03-20'), ...o }).length, 0);
+  assert.equal(ciblesDe(r('W34'), { ...ctx('2027-04-20'), ...o }).length, 0);
+  assert.equal(ciblesDe(r('N2101'), { ...ctx('2027-04-20'), ...o }).length, 9);
+  // Le palmier n'est protégé que par grand froid.
+  const froid = (tmin) => de(planifier(REGLES, ctx('2027-01-20', { ...o, jours: serie('2027-01-20', 16, { tmin, tmax: 1 }) })), 'W35').statut;
+  assert.deepEqual([froid(-6), froid(-9)], ['attente', 'faire']);
   assert.ok([...clesDuJardin(POTS_AJOUTES.slice(0, 9), [])].every((k) => k === 'agrume'));
 });
 
