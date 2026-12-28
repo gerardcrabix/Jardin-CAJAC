@@ -326,9 +326,9 @@ input[type='date']::-webkit-date-and-time-value { text-align: left; margin: 0; }
 .entree-suite { display: grid; gap: 6px; }
 .edition { padding: 14px 0; }
 .recolte { padding: 12px 0; }
-.b-jardinier { --c: #6b4a2b; }
+.b-jardinier { --c: #1f6b45; }
 .b-synchro { --c: #1d6485; }
-.b-sauvegarde { --c: #7a5316; }
+.b-sauvegarde { --c: #1f6b45; }
 .b-livres { --c: #2f6b3f; }
 .b-revues { --c: #a8480b; }
 .b-web { --c: #1d6485; }
@@ -354,7 +354,7 @@ a.bande-tete .chevron { transform: rotate(-45deg); margin-top: 0; }
 .bilan .selecteur { width: 112px; color: var(--encre); }
 .bilan p b { font: 650 1.3rem var(--titre); }
 .annee > div { display: grid; grid-template-rows: 1fr 24px; text-align: center; font-size: .74rem; letter-spacing: -.02em; color: var(--discret); }
-.annee.heures .barre { background: light-dark(#6b4a2b, #c79a6e); }
+.annee.heures .barre { background: var(--feuille); }
 .annee > div > span:last-child { padding-top: 4px; }
 .bloc { display: block; }
 .passage > summary > b { font-weight: 650; white-space: nowrap; }
