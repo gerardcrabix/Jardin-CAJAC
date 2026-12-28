@@ -370,8 +370,15 @@ try {
   await sansBulle();
   await sansDebord(p, 'réglages');
   await cap(p, 'reglages');
-  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Sauvegarder' }).click()]);
+  await p.getByRole('button', { name: 'Tout exporter (JSON)' }).click();
+  await p.getByText(/1063 fiches/).waitFor();
+  await p.getByText(/Pas connecté à Supabase/).waitFor();
+  await cap(p, 'export');
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /^Enregistrer le fichier/ }).click()]);
   const sauvegarde = readFileSync(await dl.path());
+  const tout = JSON.parse(sauvegarde);
+  assert.ok(tout.arbres.length && tout.journal.some((j) => j.type === 'jardinier') && tout.journal.some((j) => j.photo?.startsWith('data:image')));
+  assert.deepEqual([tout.fiches.length, tout.documents.length, Object.keys(tout.conseils).length], [1063, 197, 122]);
   const { p: q } = await ouvrir({ colorScheme: 'dark' });
   await q.getByRole('link', { name: 'Réglages' }).click();
   await q.locator('#restaurer').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"app":"autre"}') });

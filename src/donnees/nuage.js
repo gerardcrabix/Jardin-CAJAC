@@ -152,6 +152,7 @@ export function synchroniser() {
     const { data } = await c.auth.getSession();
     if (!data.session) throw new Error(connecte() ? 'base injoignable' : 'session expirée, reconnecte-toi');
     await tirer(c);
+    await base.marquerManquants();
     await pousser(c);
     await tirerFiches(c);
     await base.regler('nuageLe', Date.now());
@@ -162,6 +163,18 @@ export function synchroniser() {
     .finally(() => {
       enCours = undefined;
     }));
+}
+
+// Relit tout en ligne, pour l'export complet et le contrôle de la copie.
+export async function toutRelire() {
+  const c = await ouvrir();
+  const [documents, fiches, objets] = await Promise.all([
+    pages(() => c.from('jardin_documents').select('*').order('id')),
+    pages(() => c.from('jardin_fiches').select('*,passages:jardin_passages(document_id,page,article,resume,citation)').order('id')),
+    pages(() => c.from('jardin_objets').select('magasin,id').eq('supprime', false).order('magasin').order('id')),
+  ]);
+  const net = ({ modifie_le: _m, ...x }) => x;
+  return { documents: documents.map(net), fiches: fiches.map(net), cles: new Set(objets.map((o) => `${o.magasin}/${o.id}`)) };
 }
 
 // Un lot peut citer un livre que la base n'a pas encore : on l'ajoute depuis la

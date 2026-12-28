@@ -9,6 +9,12 @@ import { Picto } from '../composants/Picto.jsx';
 import { PLANTES_AJOUTEES, PLANTES_INITIALES } from '../donnees/inventaire.js';
 import { dateLongue, ecartJours, iso } from '../moteur/dates.js';
 import * as base from '../donnees/base.js';
+import * as nuage from '../donnees/nuage.js';
+import { charger } from '../composants/fiches.js';
+import { CONSEILS } from '../composants/Savoir.jsx';
+import { remettre } from '../moteur/classeur.js';
+import { versLot } from '../moteur/fiches.js';
+import { JARDINIER } from '../moteur/passages.js';
 
 const POSITIONS = ['mur sud', 'mur nord', 'mur centre', 'isolé', 'potager'];
 
@@ -32,20 +38,46 @@ export default function Reglages() {
     if (ok) setParti(null);
   };
   const [msg, setMsg] = useState('');
+  const [fichier, setExport] = useState(null);
 
-  async function sauvegarder() {
+  // Tout dans un fichier. Connecté, on relit d'abord la base en ligne, et on
+  // vérifie au passage que tout le jardin s'y trouve.
+  async function preparer() {
+    setExport({ occupe: true });
+    setMsg('');
     try {
-      const url = URL.createObjectURL(new Blob([await base.exporter()], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `cajac-jardin-${auj}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 6e4);
-      await agir(() => base.regler('sauvegardeLe', auj));
-      setMsg('');
+      let enLigne;
+      let controle = 'Pas connecté à Supabase : le fichier contient ce que cet appareil a en mémoire.';
+      if (nuageEtat.connecte)
+        try {
+          await nuage.synchroniser();
+          enLigne = await nuage.toutRelire();
+          const cles = await base.clesDuJardin();
+          const absents = cles.filter((c) => !enLigne.cles.has(c)).length;
+          controle = absents ? `Attention : ${absents} éléments de ton jardin sur ${cles.length} ne sont pas dans Supabase. Touche Synchroniser.` : `Vérifié : les ${cles.length} éléments de ton jardin sont tous dans Supabase.`;
+        } catch (e) {
+          enLigne = undefined;
+          controle = `Supabase n'a pas pu être relu (${e.message}) : le fichier contient ce que cet appareil a en mémoire.`;
+        }
+      const lot = versLot(await charger((await base.toutLire()).fichesLe), enLigne);
+      const texte = await base.exporter({ ...lot, conseils: CONSEILS });
+      const d = JSON.parse(texte);
+      const passages = d.journal.filter((j) => j.type === JARDINIER).length;
+      const n = (x, mot) => `${x} ${mot}${x > 1 ? 's' : ''}`;
+      const blob = new Blob([texte], { type: 'application/json' });
+      setExport({
+        blob,
+        controle,
+        contenu: [n(d.arbres.length, 'arbre') + ' et pots', n(d.plantes.length, 'autre plante').replace('autre ', d.plantes.length > 1 ? 'autres ' : 'autre '), n(passages, 'jour') + ' du jardinier', n(d.journal.length - passages, 'note'), n(d.journal.filter((j) => j.photo).length, 'photo'), n(d.faits.length, 'geste') + ' cochés', n(d.taches.length, 'tâche') + ' à toi', n(d.fiches.length, 'fiche'), n(d.documents.length, 'document')].join(', '),
+        taille: `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`,
+      });
     } catch (e) {
+      setExport(null);
       setMsg(`Échec : ${e.message}.`);
     }
+  }
+  async function enregistrer() {
+    if (await remettre(fichier.blob, `cajac-jardin-${auj}.json`)) await agir(() => base.regler('sauvegardeLe', auj));
   }
   async function restaurer(e) {
     const f = e.target.files[0];
@@ -69,13 +101,14 @@ export default function Reglages() {
       <div className="bandes">
       <Synchro />
       <Bande theme={T.sauvegarde} ouverte resume={sauvegardeLe ? `le ${dateLongue(sauvegardeLe)}` : 'jamais faite'}>
-        <p>Un fichier avec tes arbres, tes notes et tes photos, à garder en lieu sûr.</p>
+        <p>Un seul fichier JSON avec tout : arbres, plantes, jardinier, notes, photos, gestes cochés, fiches et documents. Garde-le hors de l'app, dans Fichiers ou iCloud.</p>
         <p className={!sauvegardeLe || ecartJours(sauvegardeLe, auj) > 60 ? 'condition' : 'discret'}>{sauvegardeLe ? `Dernière sauvegarde : ${dateLongue(sauvegardeLe)}.` : journal.length ? 'Jamais sauvegardé.' : 'Aucune sauvegarde pour le moment.'}</p>
         <div className="actions">
-          <button className="plein" onClick={sauvegarder}>Sauvegarder</button>
+          {fichier?.blob ? <button className="plein" onClick={enregistrer}>Enregistrer le fichier ({fichier.taille})</button> : <button className="plein" disabled={fichier?.occupe} onClick={preparer}>{fichier?.occupe ? 'Préparation…' : 'Tout exporter (JSON)'}</button>}
           <label className="bouton" htmlFor="restaurer">Restaurer<input id="restaurer" className="masque" type="file" accept="application/json,.json" onChange={restaurer} /></label>
         </div>
-        <p role="status">{msg}</p>
+        <div role="status">{msg && <p>{msg}</p>}{fichier?.blob && <><p><strong>Dans le fichier :</strong> {fichier.contenu}.</p><p>{fichier.controle}</p></>}</div>
+        <p className="discret">Restaurer remet ton jardin. Pour les fiches, choisis le même fichier avec « Importer des fiches », plus haut.</p>
       </Bande>
       <Bande theme={T.plantes} n={plantes.length} resume="fleurs, légumes, petits fruits">
         <p>Décoche ce que tu n'as plus : tu notes la date et la raison, et les conseils correspondants disparaissent. Pour un arbre, ouvre sa fiche.</p>

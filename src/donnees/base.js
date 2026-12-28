@@ -110,6 +110,24 @@ export async function toutEnvoyer() {
   await tx.done;
 }
 
+// Ce que l'app a créé elle-même (buis, pots) n'est pas marqué à la création.
+// Après une réception complète, ce qui n'a aucune trace n'est pas en ligne.
+export async function marquerManquants() {
+  const tx = (await ouvrir).transaction([...STORES, 'kv', 'synchro'], 'readwrite');
+  const connus = new Set(await tx.objectStore('synchro').getAllKeys());
+  for (const s of STORES) for (const id of await tx.objectStore(s).getAllKeys()) if (!connus.has(`${s}/${id}`)) await marquer(tx, s, id);
+  for (const k of REGLAGES) if (!connus.has(`kv/${k}`) && (await tx.objectStore('kv').get(k)) !== undefined) await marquer(tx, 'kv', k);
+  await tx.done;
+}
+
+// Les clés de tout ce qui doit se trouver en ligne.
+export async function clesDuJardin() {
+  const d = await toutLire();
+  const db = await ouvrir;
+  const reglages = await Promise.all(REGLAGES.map(async (k) => ((await db.get('kv', k)) === undefined ? [] : [`kv/${k}`])));
+  return [...STORES.flatMap((s) => d[s].map((o) => `${s}/${o.id}`)), ...reglages.flat()];
+}
+
 export async function enAttente() {
   const db = await ouvrir;
   const L = (await db.getAll('synchro')).filter((x) => x.attente);
@@ -155,7 +173,7 @@ export async function recevoir(lignes, curseur) {
 export async function recevoirFiches(fiches, documents, curseur) {
   const tx = (await ouvrir).transaction(['fiches', 'kv'], 'readwrite');
   fiches.forEach((f) => tx.objectStore('fiches').put(f));
-  tx.objectStore('kv').put(documents.map(({ titre, auteur, annee }) => ({ titre, auteur, annee })), 'documents');
+  tx.objectStore('kv').put(documents.map(({ id, titre, auteur, annee }) => ({ id, titre, auteur, annee })), 'documents');
   tx.objectStore('kv').put(curseur, 'fichesCurseur');
   await tx.done;
 }
@@ -179,10 +197,11 @@ function versBlob(dataURL) {
   return new Blob([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], { type: m[1] });
 }
 
-export async function exporter() {
+// « savoir » : livres, fiches et conseils, ajoutés tels quels au fichier.
+export async function exporter(savoir) {
   const { meteo: _m, sauvegardeLe: _s, nuageLe: _n, fichesLe: _f, nbAttente: _a, ...d } = await toutLire();
   d.journal = await Promise.all(d.journal.map(async (j) => (j.photo ? { ...j, photo: await versDataURL(j.photo) } : j)));
-  return JSON.stringify({ app: 'cajac-jardin', version: 1, exporteLe: new Date().toISOString(), ...d });
+  return JSON.stringify({ app: 'cajac-jardin', version: 1, exporteLe: new Date().toISOString(), ...d, ...savoir });
 }
 
 // Valide et décode sans rien écrire : un mauvais fichier ne touche pas aux données.

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REGLES, TRAVAUX } from '../src/donnees/regles.js';
 import { readFileSync } from 'node:fs';
-import { THEMES, assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi, plantesDesFiches, themeDe } from '../src/moteur/fiches.js';
+import { THEMES, versLot, assembler, chercher, cleDe, clesDuJardin, conflit, estAMoi, plantesDesFiches, themeDe } from '../src/moteur/fiches.js';
 import { alertesMeteo, joursAEviter } from '../src/moteur/alertes.js';
 import { MULTIPLICATION } from '../src/donnees/regles.js';
 import { PARASITES } from '../src/donnees/parasites.js';
@@ -422,4 +422,15 @@ test('jardinier : chronologie sans trou, un an de chaque côté au moins', async
   assert.deepEqual([L[0].cle, L.at(-1).cle, L.length], ['2024-11', '2028-02', 40]);
   assert.deepEqual(L.find((m) => m.cle === '2027-01'), { cle: '2027-01', heures: 0, du: 0, jours: 1 });
   assert.deepEqual(L.find((m) => m.cle === '2026-12'), { cle: '2026-12', heures: 4, du: 0, jours: 0 });
+});
+
+test('export complet : chaque fiche a son texte et ses passages, livre connu', () => {
+  const { documents, fiches } = versLot({ documents: biblio.documents, fiches: FICHES }, { documents: [{ id: 'neuf', titre: 'Neuf' }], fiches: [{ id: 'R50', titre: 'en ligne', resume: 'x', passages: [{ document_id: 'neuf', page: '1', resume: 'y' }] }] });
+  const ids = new Set(documents.map((d) => d.id));
+  assert.deepEqual([fiches.length, ids.size, documents.length], [FICHES.length, biblio.documents.length + 1, biblio.documents.length + 1]);
+  assert.equal(fiches.find((f) => f.id === 'R50').titre, 'en ligne');
+  for (const f of fiches) {
+    assert.ok(f.resume && f.passages.length, f.id);
+    for (const p of f.passages) assert.ok(ids.has(p.document_id) && p.page && p.resume, f.id);
+  }
 });

@@ -69,6 +69,19 @@ export function assembler({ documents, fiches }, conseils) {
   });
 }
 
+// Livres et fiches au format d'un lot : le fichier exporté peut être réimporté
+// avec « Importer des fiches ». « enLigne » l'emporte sur la copie de l'app.
+export function versLot({ documents, fiches }, enLigne = { documents: [], fiches: [] }) {
+  const livres = new Map(documents.map((d) => [d.titre, { ...d, id: d.id ?? mots(d.titre).join('-').slice(0, 80) }]));
+  const D = new Map([...livres.values(), ...enLigne.documents].map((d) => [d.id, d]));
+  const F = new Map(fiches.map(({ methode, sources, cles: _c, radTitre: _t, radSujet: _s, radCorps: _r, distante: _d, ...f }) => [
+    f.id,
+    { ...f, resume: methode, passages: sources.map(({ titre, page, article = '', resume, citation = '' }) => ({ document_id: livres.get(titre).id, page: String(page), article, resume, citation })) },
+  ]));
+  for (const f of enLigne.fiches) F.set(f.id, f);
+  return { documents: [...D.values()], fiches: [...F.values()] };
+}
+
 export const clesDuJardin = (arbres, plantes) => new Set([...arbres.map((a) => a.espece), ...plantes].map(cleDe));
 export const estAMoi = (f, miennes) => f.cles.some((k) => miennes.has(k));
 

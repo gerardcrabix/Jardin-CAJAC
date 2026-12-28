@@ -49,7 +49,7 @@ export default function Synchro() {
   if (!connecte)
     return (
       <Bande theme={THEME} ouverte resume="pas connecté">
-        <p>Connecte-toi pour copier ton jardin en ligne et le retrouver sur tes autres appareils. Avant la première connexion, fais une sauvegarde ci-dessous.</p>
+        <p>Connecte-toi pour copier ton jardin en ligne et le retrouver sur tes autres appareils. Avant la première connexion, fais un export ci-dessous.</p>
         <form className="formulaire" onSubmit={connexion}>
           <label htmlFor="n-email">E-mail<input id="n-email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
           <label htmlFor="n-mdp">Mot de passe<input id="n-mdp" type="password" autoComplete="current-password" required value={mdp} onChange={(e) => setMdp(e.target.value)} /></label>

@@ -8,7 +8,7 @@ import { CONSEILS } from './Savoir.jsx';
 let promesse;
 let version;
 // « le » : date des dernières fiches reçues de la base en ligne.
-const charger = (le) => {
+export const charger = (le) => {
   if (le !== version) promesse = undefined;
   version = le;
   return (promesse ??= Promise.all([import('../donnees/fiches.json'), base.lireBiblio()])

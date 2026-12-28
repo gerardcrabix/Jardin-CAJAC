@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createHmac } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
@@ -200,6 +201,37 @@ try {
   await b.getByText('1063 conseils', { exact: true }).waitFor();
   await aller(b, 'journal');
   await b.getByText('pendant la panne').waitFor();
+
+  // Export complet : tout est en ligne, y compris ce que l'app a créé seule.
+  await aller(b, 'reglages');
+  await b.getByRole('button', { name: 'Tout exporter (JSON)' }).click();
+  await b.getByText(/^Vérifié : les \d+ éléments de ton jardin sont tous dans Supabase/).waitFor({ timeout: 20000 });
+  if (process.env.CAPTURES) await b.screenshot({ path: `${process.env.CAPTURES}/export-connecte.png`, fullPage: true });
+  const [dl] = await Promise.all([b.waitForEvent('download'), b.getByRole('button', { name: /^Enregistrer le fichier/ }).click()]);
+  const complet = JSON.parse(readFileSync(await dl.path(), 'utf8'));
+  assert.equal(complet.fiches.length, 1063);
+  assert.equal(complet.fiches.find((f) => f.id === 'N432').passages[0].citation, 'mot du livre');
+  assert.ok(complet.documents.some((d) => d.id === 'nouveau-livre'));
+  // Le même fichier se réimporte dans la base.
+  await b.locator('#lot').setInputFiles(await dl.path());
+  await sync(b).getByText('1063 fiches importées.').waitFor({ timeout: 40000 });
+
+  // Un appareil dont des plantes ne sont jamais parties les envoie.
+  await b.evaluate(() => new Promise((ok, ko) => {
+    const o = indexedDB.open('cajac-jardin');
+    o.onerror = ko;
+    o.onsuccess = () => {
+      const t = o.result.transaction(['arbres', 'synchro'], 'readwrite');
+      t.objectStore('arbres').put({ id: 9999, espece: 'Buis', position: 'x', zone: 'x' });
+      t.oncomplete = () => { o.result.close(); ok(); };
+    };
+  }));
+  await pousser(b);
+  await pousser(a);
+  assert.ok(await a.evaluate(() => new Promise((ok) => {
+    const o = indexedDB.open('cajac-jardin');
+    o.onsuccess = () => { o.result.transaction('arbres').objectStore('arbres').get(9999).onsuccess = (e) => ok(!!e.target.result); };
+  })), 'plante jamais envoyée');
 
   await aller(b, 'reglages');
   await b.getByRole('button', { name: 'Se déconnecter' }).click();
