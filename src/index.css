@@ -351,11 +351,23 @@ a.bande-tete .chevron { transform: rotate(-45deg); margin-top: 0; }
 .pas input { border: 0; background: none; outline: none; min-height: 43px; padding: 0; text-align: center; font-weight: 650; }
 .pas button { border: 0; background: none; border-radius: 10px; width: 44px; min-height: 43px; padding: 0; flex: none; font-size: 1.4rem; color: var(--feuille); }
 .bilan { margin-top: 10px; }
-.bilan .selecteur { width: 112px; color: var(--encre); }
+.annees { display: flex; align-items: center; gap: 8px; color: var(--encre); }
+.annees button { width: 44px; padding: 0 0 3px; font-size: 1.5rem; line-height: 1; }
+.annees button:disabled { opacity: .3; }
 .bilan p b { font: 650 1.3rem var(--titre); }
 .annee > div { display: grid; grid-template-rows: 1fr 24px; text-align: center; font-size: .74rem; letter-spacing: -.02em; color: var(--discret); }
-.annee.heures .barre { background: var(--feuille); }
+.annee.heures .barre { background: var(--feuille); overflow: hidden; }
+.annee.heures .barre:empty { background: var(--trait); }
+.annee.heures .barre i { display: block; background: var(--kaki); }
+.legende { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.legende p { display: grid; gap: 2px; }
+.legende button { flex: none; white-space: nowrap; }
+.cle::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 4px; background: var(--kaki); margin-right: 6px; }
+.cle.paye::before { background: var(--feuille); }
+.paiement { justify-self: end; min-height: 40px; width: 88px; padding: 0; margin: 6px 0; border-color: transparent; background: var(--kaki-pale); color: var(--kaki); font-size: .94rem; }
+.paiement.paye { background: var(--feuille-pale); color: var(--feuille); }
 .annee > div > span:last-child { padding-top: 4px; }
 .bloc { display: block; }
-.passage > summary > b { font-weight: 650; white-space: nowrap; }
+.passage { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: start; }
+.passage summary > b { font-weight: 650; white-space: nowrap; }
 .passage strong { display: block; }

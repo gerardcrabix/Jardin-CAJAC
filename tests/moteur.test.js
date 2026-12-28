@@ -387,3 +387,16 @@ test('jardinier : heures lues, dites et additionnées par mois', async () => {
   assert.deepEqual([b.cle, b.heures], ['2025', 4]);
   assert.deepEqual(recapituler([]), []);
 });
+
+test('jardinier : heures payées et classeur Excel', async () => {
+  const { exporterPassages, recapituler } = await import('../src/moteur/passages.js');
+  const { jourExcel } = await import('../src/moteur/classeur.js');
+  assert.equal(jourExcel('2026-12-28'), 46384);
+  const J = [{ id: '1', type: 'jardinier', date: '2026-12-01', heures: 2, texte: '=A1 & <b>', paye: true }, { id: '2', type: 'jardinier', date: '2026-12-05', heures: 3.5, texte: '' }];
+  const [a] = recapituler(J);
+  assert.deepEqual([a.heures, a.du, a.mois[0].du], [5.5, 3.5, 3.5]);
+  const o = Buffer.from(await exporterPassages(J).arrayBuffer());
+  assert.equal(o.readUInt32LE(0), 0x04034b50);
+  const t = o.toString('utf8');
+  for (const x of ['=A1 &amp; &lt;b&gt;', '<v>3.5</v>', 'Payé', 'À payer', 'décembre 2026', 'Total 2026']) assert.ok(t.includes(x), x);
+});
