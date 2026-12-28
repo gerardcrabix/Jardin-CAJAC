@@ -34,7 +34,7 @@ export const THEMES = [
   { id: 'plantation', nom: 'Planter et rempoter', aide: 'trou, distance, pot, substrat', icone: 'plantation', gestes: ['Plantation', 'Rempotage'] },
   { id: 'recolte', nom: 'Récolter et conserver', aide: 'cueillette, stockage', icone: 'recolte', gestes: ['Récolte et conservation'] },
   { id: 'multiplier', nom: 'Multiplier', aide: 'semis, bouture, greffe, division', icone: 'multiplier', gestes: ['Semis', 'Bouturage', 'Division', 'Greffe', 'Marcottage', 'Rejets', 'Récolte de graines', 'Porte-greffe'] },
-  { id: 'mois', nom: 'Mois par mois', aide: 'travaux du mois', icone: 'calendrier', gestes: ['Calendrier'] },
+  { id: 'mensuel', nom: 'Mois par mois', aide: 'travaux du mois', icone: 'calendrier', gestes: ['Calendrier'] },
 ];
 // Un geste encore inconnu va avec l'entretien : aucune fiche ne disparaît.
 export const themeDe = (geste) => THEMES.find((t) => t.gestes.includes(geste)) ?? THEMES[2];

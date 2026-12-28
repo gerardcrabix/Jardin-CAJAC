@@ -4,57 +4,16 @@ import { useFiches } from '../composants/fiches.js';
 import ChoixPlante from '../composants/ChoixPlante.jsx';
 import { TexteFiche } from '../composants/Fiche.jsx';
 import { Icone } from '../composants/Icone.jsx';
-import { Depliable } from '../composants/Savoir.jsx';
+import { Bande, Frise, Ligne } from '../composants/Bande.jsx';
 import { THEMES, cleDe, estAMoi, plantesDesFiches, sansAccent, themeDe } from '../moteur/fiches.js';
 import { nomCourt } from '../moteur/moteur.js';
 import { useJardin } from '../Jardin.jsx';
 import { MOIS } from '../moteur/dates.js';
 
 const EXTRAIT = 4;
-const PAGE = 40;
 const ordre = (a, b) => sansAccent(a).localeCompare(sansAccent(b));
 // Derniers filtres, repris au retour d'un autre onglet.
 let derniers = '';
-
-// Les douze mois d'une fiche ; le trait haut est le mois en cours.
-function Frise({ mois, ici }) {
-  return (
-    <span className="frise">
-      <span className="masque">{mois.length === 12 ? "toute l'année" : mois.map((m) => MOIS[m - 1]).join(', ')}</span>
-      {MOIS.map((n, i) => <i key={n} className={`${mois.includes(i + 1) ? 'oui' : ''}${i + 1 === ici ? ' ici' : ''}`} />)}
-    </span>
-  );
-}
-
-// Un thème : sa couleur, son nombre de fiches, et ses fiches une fois ouvert.
-function Bande({ theme, fiches, ouverte, depart, ici, sousTitre, amoi, unique }) {
-  const [ouvert, setOuvert] = useState(ouverte);
-  const [max, setMax] = useState(depart);
-  const suite = fiches.length - max;
-  return (
-    <section className={`bande ${theme.id}`}>
-      <h2><button className="bande-tete" aria-expanded={ouvert} onClick={() => setOuvert(!ouvert)}>
-        <Icone nom={theme.icone} taille={26} /><span>{theme.nom}{!ouvert && <small>{theme.aide}</small>}</span><b>{fiches.length}</b><span className="chevron" aria-hidden="true" />
-      </button></h2>
-      {ouvert && (
-        <ul>
-          {fiches.slice(0, max).map((f) => {
-            const chezToi = amoi(f);
-            const sous = sousTitre(f);
-            return (
-              <li key={f.id}>
-                <Depliable ouvert={unique} tete={<><span><strong>{f.titre}</strong>{(chezToi || sous) && <span className="discret">{chezToi && <b className="amoi">Chez toi</b>}{sous}</span>}</span><Frise mois={f.mois} ici={ici} /></>}>
-                  <TexteFiche f={f} />
-                </Depliable>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-      {ouvert && suite > 0 && <button className="bande-tout" onClick={() => setMax(max + PAGE)}>{suite > PAGE ? `Voir ${PAGE} de plus (reste ${suite})` : suite > 1 ? `Voir les ${suite} autres` : 'Voir le dernier'}</button>}
-    </section>
-  );
-}
 
 export default function Conseils() {
   const { biblio, erreur, contexte, trouver } = useFiches();
@@ -159,7 +118,7 @@ export default function Conseils() {
           </div>
           {ailleurs > 0 && <button onClick={() => changer({ plante: '' })}>Chercher dans toutes les plantes ({ailleurs})</button>}
           <div className="bandes" key={cle}>
-            {bandes.map(([t, L]) => <Bande key={t.id} theme={t} fiches={L} ouverte={!!cle} depart={cle && bandes.length > 1 ? EXTRAIT : PAGE} ici={ici} sousTitre={sousTitre} amoi={amoi} unique={!!id} />)}
+            {bandes.map(([t, L]) => <Bande key={t.id} theme={t} L={L} ouverte={!!cle} depart={cle && bandes.length > 1 ? EXTRAIT : undefined} rendre={(f) => <Ligne key={f.id} titre={f.titre} marque={amoi(f) && 'Chez toi'} sous={sousTitre(f)} frise={<Frise mois={f.mois} ici={ici} />} ouvert={!!id}><TexteFiche f={f} /></Ligne>} />)}
           </div>
         </>
       )}

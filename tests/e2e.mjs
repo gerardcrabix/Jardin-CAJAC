@@ -80,6 +80,7 @@ try {
 
   await p.getByRole('link', { name: 'Calendrier' }).click();
   await p.getByRole('button', { name: /^avril/ }).click();
+  await p.getByRole('button', { name: '+ Tâche' }).click();
   await p.locator('#t-titre').fill('Nettoyer la gouttière');
   await p.getByRole('button', { name: 'Ajouter' }).click();
   await p.getByText('Nettoyer la gouttière').waitFor();
@@ -89,14 +90,15 @@ try {
   await p.locator('.depliable[open] .sources > summary').click();
   await p.getByText("L'ABC du Verger, p.\u00a0170").first().waitFor();
   await p.getByRole('button', { name: /^décembre/ }).click();
-  await p.getByRole('link', { name: 'Les 120 conseils de décembre' }).waitFor();
+  await p.getByRole('link', { name: '120 conseils ›' }).waitFor();
   // Travaux généraux : une ligne à plusieurs fiches, une ligne à une fiche
   await p.getByRole('button', { name: /^janvier/ }).click();
-  await p.locator('.travaux > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();
+  await p.locator('.bande-tete', { hasText: 'Travaux généraux' }).click();
+  await p.locator('.b-mensuel > ul > li > details > summary', { hasText: 'Prélever les greffons pour mars' }).click();
   await p.locator('.imbriquee summary', { hasText: 'Garder les greffons au réfrigérateur' }).click();
   await p.locator('.imbriquee details[open] .savoir').getByText('Coupe des tiges de 20 cm').waitFor();
-  await p.locator('.travaux > li > details > summary', { hasText: "Traitement d'hiver" }).click();
-  await p.locator('.travaux > li > details[open] > .savoir').getByText(/Brosse /).first().waitFor();
+  await p.locator('.b-mensuel > ul > li > details > summary', { hasText: "Traitement d'hiver" }).click();
+  await p.locator('.b-mensuel > ul > li > details[open] > .savoir').getByText(/Brosse /).first().waitFor();
   await sansDebord(p, 'travaux');
   await cap(p, 'travaux');
   await p.getByRole('button', { name: /^mai/ }).click();
@@ -120,6 +122,9 @@ try {
   await p.getByRole('heading', { name: 'Pommier' }).waitFor();
   await p.getByText('Pincements').waitFor({ state: 'detached' });
   await p.getByText('Évacuer les feuilles tavelées').waitFor();
+  // « Son année » : les lignes sont l'une sous l'autre, à pleine largeur.
+  const lignes = await p.locator('.bande > ul > li').evaluateAll((L) => L.map((x) => x.getBoundingClientRect()).map((r) => [r.top, r.bottom, r.width]));
+  assert.ok(lignes.length > 4 && lignes.every(([h, , l], i) => l > 300 && (!i || h >= lignes[i - 1][1] - 1)), 'lignes superposées');
 
   // Journal avec photo, en cours de saisie pendant un retour au premier plan
   await p.locator('#j-type').selectOption('récolte');
@@ -266,7 +271,8 @@ try {
   await v3.goto(`${URL_APP}#/calendrier`);
   await v3.getByRole('button', { name: /^juillet/ }).click();
   await v3.getByText('Vider les eaux stagnantes').first().waitFor();
-  await v3.locator('details.parasite', { hasText: 'Moustique tigre' }).locator('summary').first().click();
+  await v3.locator('.bande-tete', { hasText: 'À surveiller' }).click();
+  await v3.locator('.b-maladies summary', { hasText: 'Moustique tigre' }).first().click();
   await v3.getByText(/Bacillus thuringiensis israelensis/).first().waitFor();
   await sansDebord(v3, 'insectes');
   await cap(v3, 'insectes');

@@ -65,8 +65,22 @@ export default function Tache({ t }) {
   );
 }
 
-export function Parasite({ p, cibles, why, quand }) {
+export function TexteParasite({ p, why }) {
   const c = conseil(p.id);
+  return (
+    <>
+      <dl className="soins">
+        <dt>Reconnaître</dt><dd>{c.reconnaitre}</dd>
+        <dt>Prévenir</dt><dd>{c.prevenir}</dd>
+        <dt>Traiter</dt><dd>{c.traiter}</dd>
+      </dl>
+      {why && <p className="discret">Pourquoi maintenant : {why}.</p>}
+      <Savoir id={p.id} />
+    </>
+  );
+}
+
+export function Parasite({ p, cibles, why, quand }) {
   return (
     <details className="parasite">
       <summary>
@@ -77,13 +91,7 @@ export function Parasite({ p, cibles, why, quand }) {
         </span>
         <span className="chevron" aria-hidden="true" />
       </summary>
-      <dl>
-        <dt>Reconnaître</dt><dd>{c.reconnaitre}</dd>
-        <dt>Prévenir</dt><dd>{c.prevenir}</dd>
-        <dt>Traiter</dt><dd>{c.traiter}</dd>
-      </dl>
-      {why && <p className="discret">Pourquoi maintenant : {why}.</p>}
-      <Savoir id={p.id} />
+      <TexteParasite p={p} why={why} />
     </details>
   );
 }

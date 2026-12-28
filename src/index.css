@@ -121,20 +121,16 @@ summary::-webkit-details-marker { display: none; }
 .parasite > p { padding-bottom: 14px; }
 
 /* Calendrier */
-.annee { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; height: 132px; }
-.annee button { all: unset; cursor: pointer; display: grid; grid-template-rows: 1fr 30px; justify-items: stretch; text-align: center; font-size: .8rem; color: var(--discret); }
-.annee .barre { align-self: end; background: var(--feuille-pale); border-radius: 6px 6px 0 0; min-height: 4px; }
+.annee { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; height: 92px; background: var(--carte); border-radius: 16px; padding: 10px 8px 4px; }
+.annee button { all: unset; cursor: pointer; display: grid; grid-template-rows: 1fr 24px; justify-items: stretch; text-align: center; font-size: .8rem; color: var(--discret); }
+.annee .barre { align-self: end; background: var(--feuille-pale); border-radius: 5px; min-height: 4px; }
 .annee button:focus-visible { outline: 3px solid var(--kaki); }
 .annee [aria-pressed='true'] { color: var(--encre); font-weight: 700; }
-.annee [aria-pressed='true'] .barre { background: var(--kaki); }
-.annee button > span:last-child { border-top: 2px solid var(--trait); padding-top: 5px; }
-.mois { font-size: 1.7rem; margin-bottom: -12px; }
-.mois::first-letter { text-transform: uppercase; }
+.annee [aria-pressed='true'] .barre { background: var(--encre); }
+.annee button > span:last-child { padding-top: 4px; }
+.majuscule::first-letter { text-transform: uppercase; }
 
 /* Plan et arbres */
-.bascule { display: flex; border: 1.5px solid var(--trait); border-radius: 22px; background: var(--carte); flex: none; }
-.bascule button { border: 0; padding: 0 14px; background: none; }
-.bascule [aria-pressed='true'] { background: var(--encre); color: var(--fond); }
 .plan { border-inline: 7px solid var(--discret); background: var(--feuille-pale); margin-inline: calc(var(--gouttiere) * -.5); }
 .plan-tete, .rang { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .plan-tete { text-align: center; font-weight: 600; font-size: .86rem; padding: 8px 0; }
@@ -161,12 +157,6 @@ summary::-webkit-details-marker { display: none; }
 .fiche p:nth-child(2) { font-size: 1.2rem; }
 .retour::before { content: '‹ '; }
 .retour { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
-.frise { display: grid; gap: 12px; }
-.frise-mois, .frise-ligne { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; text-align: center; font-size: .86rem; color: var(--discret); }
-.frise-mois .actuel { background: var(--encre); color: var(--fond); border-radius: 6px; font-weight: 700; }
-.frise-ligne i { height: 14px; border-radius: 4px; background: var(--trait); }
-.frise-ligne .oui { background: var(--feuille); }
-.frise-ligne .non { background: var(--rouge); }
 .entree { border-top: 1px solid var(--trait); padding-top: 14px; display: grid; gap: 6px; }
 .texte { white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -179,7 +169,7 @@ summary::-webkit-details-marker { display: none; }
 .maj { top: calc(10px + env(safe-area-inset-top)); }
 :is(.toast, .maj) button { background: none; border: 0; color: inherit; text-decoration: underline; }
 
-.travaux + .liste, .travaux + .condition { margin-top: 10px; }
+
 .imbriquee { margin-bottom: 14px; background: none; border-radius: 12px; }
 .savoir { display: grid; gap: 10px; }
 .savoir ul { list-style: none; padding: 0; display: grid; gap: 10px; }
@@ -190,7 +180,6 @@ summary::-webkit-details-marker { display: none; }
 .depliable > summary .pastille { flex: none; }
 .depliable > summary .discret { display: block; }
 .depliable > .savoir, .parasite > .savoir { padding-bottom: 14px; }
-.trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .vers-conseils { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
 .amoi { color: var(--feuille); margin-right: 8px; }
 .soins { display: grid; gap: 2px; padding-bottom: 10px; }
@@ -224,7 +213,7 @@ summary::-webkit-details-marker { display: none; }
 
 .soins dd { margin: 0; }
 
-.conseils { gap: 12px; }
+.conseils, .bandeaux { gap: 12px; }
 .recherche { display: flex; align-items: center; border: 2px solid var(--encre); border-radius: 16px; background: var(--carte); padding-left: 14px; }
 .recherche:focus-within { outline: 3px solid var(--kaki); outline-offset: 2px; }
 .recherche input { border: 0; background: none; outline: none; min-height: 50px; flex: 1; padding: 8px 10px; }
@@ -242,13 +231,13 @@ summary::-webkit-details-marker { display: none; }
 
 .bandes { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 .bande { --c: #1d6485; --v: light-dark(var(--c), color-mix(in srgb, var(--c) 55%, white)); border-radius: 16px; background: var(--carte); overflow: hidden; }
-.bande.maladies { --c: #b3372c; }
-.bande.taille { --c: #2f6b3f; }
-.bande.abri { --c: #4a4f9a; }
-.bande.plantation { --c: #7a5316; }
-.bande.recolte { --c: #a8480b; }
-.bande.multiplier { --c: #7b3a78; }
-.bande.mois { --c: #49584d; }
+.bande.b-maladies { --c: #b3372c; }
+.bande.b-taille { --c: #2f6b3f; }
+.bande.b-abri { --c: #4a4f9a; }
+.bande.b-plantation { --c: #7a5316; }
+.bande.b-recolte { --c: #a8480b; }
+.bande.b-multiplier { --c: #7b3a78; }
+.bande.b-mensuel { --c: #49584d; }
 .bande h2 { font-size: inherit; }
 .bande-tete { width: 100%; border: 0; border-radius: 0; background: var(--c); color: #fff; justify-content: flex-start; gap: 12px; min-height: 64px; padding: 6px 16px 6px 13px; text-align: left; font-weight: 400; line-height: 1.2; }
 .bande-tete:focus-visible { outline-offset: -4px; outline-color: #fff; }
@@ -264,11 +253,11 @@ summary::-webkit-details-marker { display: none; }
 .bande .depliable > summary > .chevron { display: none; }
 .bande .depliable strong { font-weight: 600; line-height: 1.25; display: block; }
 .bande-tout { border: 0; border-top: 1px solid var(--trait); border-radius: 0; background: none; color: var(--v); width: calc(100% - 26px); margin: 0 13px; padding: 0; justify-content: flex-start; }
-.frise { display: flex; gap: 1.5px; align-items: center; flex: none !important; }
-.frise i { width: 5px; height: 16px; border-radius: 2px; background: var(--trait); }
-.frise .oui { background: color-mix(in srgb, var(--v) 45%, var(--carte)); }
-.frise .ici { height: 23px; }
-.frise .oui.ici { background: var(--v); }
+.mois12 { display: flex; gap: 1.5px; align-items: center; flex: none !important; }
+.mois12 i { width: 5px; height: 16px; border-radius: 2px; background: var(--trait); }
+.mois12 .oui { background: color-mix(in srgb, var(--v) 45%, var(--carte)); }
+.mois12 .ici { height: 23px; }
+.mois12 .oui.ici { background: var(--v); }
 
 .choix { width: 100%; max-width: 720px; height: 100%; max-height: none; border: 0; padding: 0; margin: 0 auto; background: var(--fond); color: var(--encre); overflow: hidden; }
 .choix[open] { display: flex; flex-direction: column; }
@@ -293,3 +282,31 @@ summary::-webkit-details-marker { display: none; }
 .lettres { position: absolute; right: 2px; bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; touch-action: none; }
 .lettres button { width: 32px; min-height: 0; height: min(25px, calc((100dvh - 230px) / 23)); padding: 0; border: 0; background: none; color: var(--feuille); font-size: .84rem; border-radius: 8px; }
 @media (min-width: 600px) { .cases.miennes { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } }
+.mois12 .non { background: light-dark(#e08a84, #a8504c); }
+.mois12 .non.ici { background: var(--rouge); }
+.bande-tete > span:not(.chevron) { min-width: 0; }
+.bande-tete small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bande .depliable:not([open]) > summary .discret { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bande .depliable > :not(summary) { margin-bottom: 12px; }
+.bande .quand { display: block; }
+.bande.b-eviter { --c: #2f6b3f; border: 2px solid var(--encre); }
+.bande.b-eviter .bande-tete { background: none; color: var(--encre); min-height: 56px; }
+.bande.b-eviter .bande-tete .icone { color: var(--rouge); }
+.bande.b-eviter .bande-tete small { color: var(--discret); }
+.bande.b-eviter .bande-tete:focus-visible { outline-color: var(--kaki); }
+.bande.b-maintenant { --c: #14352a; }
+.bande.b-perso { --c: #1f6b45; }
+.bande.b-pepins { --c: #a83a30; }
+.bande.b-noyau { --c: #704483; }
+.bande.b-agrumes { --c: #a8480b; }
+.bande.b-autre { --c: #2f6b3f; }
+.bande.b-haies { --c: #49584d; }
+.bande .arbre { gap: 12px; padding: 8px 0; }
+.bande .arbre b { font-size: 1rem; }
+.bande .arbre b span { font-weight: 400; }
+.bande .arbre small { font-size: .92rem; }
+.bande .arbre em { left: -2px; top: 10px; }
+.lien-simple { font-weight: 650; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+/* iPhone : sans cela, un champ date garde sa largeur propre et déborde. */
+input[type='date'] { appearance: none; min-width: 0; display: block; height: 46px; }
+input[type='date']::-webkit-date-and-time-value { text-align: left; margin: 0; }

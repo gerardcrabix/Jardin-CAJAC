@@ -3,14 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useJardin } from '../Jardin.jsx';
 import { PARASITES } from '../donnees/parasites.js';
 import { age, ciblesDe, estHaie, famille, lieuDe, nomCourt } from '../moteur/moteur.js';
-import { dateCourte, dateLongue, MOIS, MOIS_COURTS } from '../moteur/dates.js';
+import { dateCourte, dateLongue, MOIS } from '../moteur/dates.js';
 import { Silhouette } from '../composants/Icone.jsx';
-import { Parasite } from '../composants/Tache.jsx';
+import { TexteParasite } from '../composants/Tache.jsx';
 import Retrait from '../composants/Retrait.jsx';
-import { Depliable } from '../composants/Savoir.jsx';
+import Savoir, { Depliable } from '../composants/Savoir.jsx';
+import { Bande, EVITER, Frise, Ligne, rangerTaches } from '../composants/Bande.jsx';
 import * as base from '../donnees/base.js';
 import LienConseils from '../composants/LienConseils.jsx';
-import { cleDe } from '../moteur/fiches.js';
+import { THEMES, cleDe } from '../moteur/fiches.js';
 import { Entree, SaisieJournal } from '../composants/Carnet.jsx';
 
 function Question({ a, regles }) {
@@ -48,9 +49,12 @@ function Question({ a, regles }) {
   );
 }
 
+const MAINTENANT = { id: 'maintenant', nom: 'En ce moment', icone: 'soleil' };
+const MALADIES = THEMES.find((t) => t.id === 'maladies');
+
 export default function Arbre() {
   const { id } = useParams();
-  const { tousArbres, regles, ctx, auj, plan, journal, agir } = useJardin();
+  const { tousArbres, regles, ctx, auj, plan, journal, agir, marquerFait } = useJardin();
   const nav = useNavigate();
   const a = tousArbres.find((x) => String(x.id) === id);
   if (!a) return <main className="page"><p>Cet arbre n'existe plus.</p><Link to="/arbres">Retour aux arbres</Link></main>;
@@ -60,6 +64,8 @@ export default function Arbre() {
   const now = plan.filter((p) => p.statut === 'faire' && p.restantes.some((c) => c.cle === cle));
   const notes = journal.filter((j) => j.arbreId === a.id).sort((x, y) => y.date.localeCompare(x.date));
   const m = Number(auj.slice(5, 7));
+  const jamais = siens.filter((r) => !r.mois.length);
+  const regle = (r) => <Ligne key={r.id} titre={r.titre} sous={r.stade} frise={<Frise mois={r.mois} non={r.interdit} ici={m} />}>{r.perso ? <p className="discret">Ta tâche, à modifier dans le calendrier.</p> : <Savoir id={r.id} taille={r.type === 'taille'} />}</Ligne>;
   const retirer = async (fin) => {
     if (await agir(() => base.ecrire('arbres', { ...a, fin }), 'Retiré du jardin', () => agir(() => base.ecrire('arbres', a)))) nav('/arbres', { replace: true });
   };
@@ -89,24 +95,30 @@ export default function Arbre() {
         </div>
       </header>
       <LienConseils filtre={{ plante: cleDe(a.espece) }} suite={`pour : ${nomCourt(a.espece).toLowerCase()}`} />
-      {now.length > 0 && <section><h2>En ce moment</h2><ul className="liste simple">{now.map((t) => <li key={t.regle.id}><Link to="/">{t.regle.titre}</Link>{t.quand && ` : ${t.quand.toLowerCase()}`}</li>)}</ul></section>}
+      {now.length > 0 && (
+        <div className="bandes">
+          <Bande theme={MAINTENANT} L={now} ouverte rendre={(t) => (
+            <Ligne key={t.regle.id} titre={t.regle.titre} quand={t.quand} sous={t.regle.stade}>
+              <button className="plein" onClick={() => marquerFait(t, t.restantes.filter((c) => c.cle === cle))}>Fait pour cet arbre</button>
+              {!t.regle.perso && <Savoir id={t.regle.id} taille={t.regle.type === 'taille'} />}
+            </Ligne>
+          )} />
+        </div>
+      )}
       <section>
         <h2>Son année</h2>
-        {siens.length ? (
-          <div className="frise">
-            <div className="frise-mois" aria-hidden="true">{MOIS_COURTS.map((x, i) => <span key={x} className={i + 1 === m ? 'actuel' : ''}>{x[0].toUpperCase()}</span>)}</div>
-            {siens.map((r) => (
-              <div key={r.id}>
-                <p>{r.titre}<span className="masque"> : {r.mois.map((x) => MOIS[x - 1]).join(', ')}</span></p>
-                <div className="frise-ligne" aria-hidden="true">{MOIS.map((x, i) => <i key={x} className={r.mois.includes(i + 1) ? 'oui' : r.interdit?.includes(i + 1) ? 'non' : ''} />)}</div>
-              </div>
-            ))}
-            <p className="discret">Vert : à faire. Rouge : à éviter.</p>
-          </div>
+        {siens.length + paras.length > 0 ? (
+          <>
+            <p className="discret">En couleur : à faire. En rouge : à éviter. Trait haut : ce mois-ci.</p>
+            <div className="bandes">
+              {rangerTaches(siens.filter((r) => r.mois.length), (r) => r.type).map(([t, L]) => <Bande key={t.id} theme={t} L={L} ouverte rendre={regle} />)}
+              {jamais.length > 0 && <Bande theme={EVITER} L={jamais} ouverte rendre={regle} />}
+              {paras.length > 0 && <Bande theme={MALADIES} L={paras} resume={paras.map((p) => p.nom).join(', ')} rendre={(p) => <Ligne key={p.id} titre={p.nom} frise={<Frise mois={p.mois} ici={m} />}><TexteParasite p={p} /></Ligne>} />}
+            </div>
+          </>
         ) : <p className="vide">Aucune règle connue pour cette espèce. Tu peux ajouter tes propres tâches depuis le calendrier.</p>}
       </section>
       <section><h2>Journal</h2>{notes.map((j) => <Entree key={j.id} j={j} />)}<SaisieJournal arbreId={a.id} /></section>
-      {paras.length > 0 && <section><h2>Maladies et ravageurs</h2><div className="liste">{paras.map((p) => <Parasite key={p.id} p={p} />)}</div></section>}
       <section><Question a={a} regles={siens} /></section>
       <section><div className="liste"><Depliable tete={<span><strong>Retirer du jardin</strong><span className="discret">Mort, arraché, donné : avec la date et l'explication</span></span>}><Retrait nom="cet arbre" valider={retirer} /></Depliable></div></section>
     </main>

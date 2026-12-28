@@ -218,6 +218,8 @@ export function prochainGel(jours, auj, offsets) {
 
 export function resumeCibles(cibles) {
   const labels = new Set(cibles.map((c) => c.label));
+  // Une longue liste d'agrumes se dit en deux mots.
+  if (cibles.length > 3 && cibles.every((c) => AGRUMES.includes(c.arbre?.espece))) return `${cibles.length} agrumes en pot`;
   if (cibles.length <= 3 && labels.size === cibles.length) return [...labels].join(', ');
   const n = new Map();
   for (const c of cibles) {
