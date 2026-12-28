@@ -24,6 +24,12 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # Ouvre l'app dans un navigateur et mesure chaque texte des pages
+      # principales : une page illisible arrête la publication.
+      - run: npm install --no-save playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        timeout-minutes: 5
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && !github.event.repository.private
         with:

@@ -43,7 +43,7 @@ npm run dev
 npm test         # moteur de conseils
 npm run lint
 npm run build
-npm run e2e      # parcours complet ; demande Playwright et un build à jour
+npm run e2e      # parcours complet ; demande Playwright et un build à jour ; lancé aussi par GitHub avant publication
 ```
 
 Le moteur (`src/moteur/`) est fait de fonctions pures. Les règles sont dans
