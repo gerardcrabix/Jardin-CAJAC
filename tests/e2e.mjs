@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { preview } from 'vite';
+import { illisibles, ouvrirTout } from './lisible.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const serveur = await preview({ preview: { port: 4179, strictPort: true } });
@@ -202,6 +203,16 @@ try {
   assert.ok(await p.locator('.entree-suite img').evaluate((i) => i.decode().then(() => i.getBoundingClientRect().width > 250)), 'photo en grand');
   await sansDebord(p, 'journal');
   await cap(p, 'journal');
+
+  // Lisibilité : tout ouvrir, puis mesurer chaque texte des pages principales
+  for (const [page, attendre] of [['', '.tache'], ['calendrier', '.bande'], ['arbres', '.arbre'], ['arbres/43', '.bande'], ['arbres/9001', '.bande'], ['arbres/9102', '.bande'], ['conseils', '.bande'], ['journal', '.entree'], ['reglages', 'h2']]) {
+    await p.goto(`${URL_APP}#/${page}`);
+    await p.locator(attendre).first().waitFor();
+    await ouvrirTout(p);
+    const { textes, defauts } = await illisibles(p);
+    assert.ok(textes > 10, `${page} : rien à lire`);
+    assert.deepEqual(defauts, [], `textes illisibles : ${page || 'accueil'}`);
+  }
 
   // Sauvegarde, puis restauration sur un « autre appareil »
   await p.getByRole('link', { name: "Aujourd'hui" }).click();

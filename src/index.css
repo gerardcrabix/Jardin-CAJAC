@@ -173,7 +173,8 @@ summary::-webkit-details-marker { display: none; }
 .depliable > summary > span:not(.pastille, .chevron) { flex: 1; }
 .depliable > summary .pastille { flex: none; }
 .depliable > summary .discret { display: block; }
-.depliable > .savoir, .vers-conseils { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+.depliable > .savoir { padding-bottom: 14px; }
+.vers-conseils { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
 .amoi { color: var(--feuille); margin-right: 8px; }
 .soins { display: grid; gap: 2px; padding-bottom: 10px; }
 .soins dt { font-weight: 650; }
