@@ -9,7 +9,7 @@ export function TexteFiche({ f }) {
     <>
       {f.reconnaitre && <dl className="soins"><dt>Reconnaître</dt><dd>{f.reconnaitre}</dd><dt>Prévenir</dt><dd>{f.prevenir}</dd><dt>Traiter</dt><dd>{f.traiter}</dd></dl>}
       {conflit(f).map((x) => <p key={x.regle.id} className="condition alerte">Ton calendrier déconseille de tailler en {x.mois.map((m) => MOIS[m - 1]).join(', ')} : {x.especes.map((e) => nomCourt(e).toLowerCase()).join(', ')}. Voir « {x.regle.titre} ».</p>)}
-      <Contenu c={f} taille={f.geste === 'Taille'} />
+      <Contenu id={f.id} c={f} taille={f.geste === 'Taille'} />
     </>
   );
 }

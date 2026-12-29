@@ -395,3 +395,19 @@ a.bande-tete .chevron { transform: rotate(-45deg); margin-top: 0; }
 .passage { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: start; }
 .passage summary > b { font-weight: 650; white-space: nowrap; }
 .passage strong { display: block; }
+
+/* Images des livres dans une fiche */
+.savoir div > .planches { display: grid; list-style: none; padding: 0; }
+.savoir div > .planches.plusieurs { display: flex; overflow-x: auto; padding-bottom: 6px; }
+.planches.plusieurs li { flex: none; }
+.planches button, .planche-cadre button { display: block; padding: 0; border: 0; min-height: 0; background: none; border-radius: 10px; width: auto; }
+.planches img { display: block; max-width: 100%; max-height: 340px; border-radius: 10px; background: #fff; }
+.planches.plusieurs img { max-width: min(75vw, 420px); max-height: 260px; }
+.planche-vue { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fond); color: var(--encre); }
+.planche-vue[open] { display: flex; flex-direction: column; }
+.planche-vue header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px; }
+.planche-vue header span span { display: block; }
+.planche-cadre { flex: 1; overflow: auto; background: #fff; }
+.planche-cadre button { width: 100%; border-radius: 0; }
+.planche-cadre button.grand { width: 230%; }
+.planche-cadre img { display: block; width: 100%; }

@@ -18,5 +18,7 @@ Une ligne doit s'afficher. Aucune ligne : l'adresse ne correspond à aucun compt
 
 La fonction `jardin_importer(lot)` charge un lot de fiches, tout ou rien.
 Dans l'app : Réglages, Importer des fiches (envoi par paquets de 100).
+Le même bouton accepte un fichier d'images (`{ "planches": [...] }`) : elles vont
+dans l'espace privé `jardin-photos`, jamais dans ce dépôt.
 Test complet avec un vrai Postgres : voir l'en-tête de `tests/supabase.mjs`.
 Ne jamais mettre la clé `service_role` (ou `sb_secret_`) dans l'app ou ici.

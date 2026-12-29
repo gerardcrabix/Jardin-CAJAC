@@ -68,7 +68,7 @@ export default function Reglages() {
       setExport({
         blob,
         controle,
-        contenu: [n(d.arbres.length, 'arbre') + ' et pots', n(d.plantes.length, 'autre plante').replace('autre ', d.plantes.length > 1 ? 'autres ' : 'autre '), n(passages, 'jour') + ' du jardinier', n(d.journal.length - passages, 'note'), n(d.journal.filter((j) => j.photo).length, 'photo'), n(d.faits.length, 'geste') + ' cochés', n(d.taches.length, 'tâche') + ' à toi', n(d.fiches.length, 'fiche'), n(d.documents.length, 'document')].join(', '),
+        contenu: [n(d.arbres.length, 'arbre') + ' et pots', n(d.plantes.length, 'autre plante').replace('autre ', d.plantes.length > 1 ? 'autres ' : 'autre '), n(passages, 'jour') + ' du jardinier', n(d.journal.length - passages, 'note'), n(d.journal.filter((j) => j.photo).length, 'photo'), n(d.faits.length, 'geste') + ' cochés', n(d.taches.length, 'tâche') + ' à toi', n(d.fiches.length, 'fiche'), n(d.documents.length, 'document'), n(d.planches.filter((p) => p.image).length, 'image') + ' de livres'].join(', '),
         taille: `${(blob.size / 1e6).toFixed(1).replace('.', ',')} Mo`,
       });
     } catch (e) {
@@ -101,14 +101,14 @@ export default function Reglages() {
       <div className="bandes">
       <Synchro />
       <Bande theme={T.sauvegarde} ouverte resume={sauvegardeLe ? `le ${dateLongue(sauvegardeLe)}` : 'jamais faite'}>
-        <p>Un seul fichier JSON avec tout : arbres, plantes, jardinier, notes, photos, gestes cochés, fiches et documents. Garde-le hors de l'app, dans Fichiers ou iCloud.</p>
+        <p>Un seul fichier JSON avec tout : arbres, plantes, jardinier, notes, photos, gestes cochés, fiches, documents et images des livres. Garde-le hors de l'app, dans Fichiers ou iCloud.</p>
         <p className={!sauvegardeLe || ecartJours(sauvegardeLe, auj) > 60 ? 'condition' : 'discret'}>{sauvegardeLe ? `Dernière sauvegarde : ${dateLongue(sauvegardeLe)}.` : journal.length ? 'Jamais sauvegardé.' : 'Aucune sauvegarde pour le moment.'}</p>
         <div className="actions">
           {fichier?.blob ? <button className="plein" onClick={enregistrer}>Enregistrer le fichier ({fichier.taille})</button> : <button className="plein" disabled={fichier?.occupe} onClick={preparer}>{fichier?.occupe ? 'Préparation…' : 'Tout exporter (JSON)'}</button>}
           <label className="bouton" htmlFor="restaurer">Restaurer<input id="restaurer" className="masque" type="file" accept="application/json,.json" onChange={restaurer} /></label>
         </div>
         <div role="status">{msg && <p>{msg}</p>}{fichier?.blob && <><p><strong>Dans le fichier :</strong> {fichier.contenu}.</p><p>{fichier.controle}</p></>}</div>
-        <p className="discret">Restaurer remet ton jardin. Pour les fiches, choisis le même fichier avec « Importer des fiches », plus haut.</p>
+        <p className="discret">Restaurer remet ton jardin. Pour les fiches et les images, choisis le même fichier avec « Importer des fiches », plus haut.</p>
       </Bande>
       <Bande theme={T.plantes} n={plantes.length} resume="fleurs, légumes, petits fruits">
         <p>Décoche ce que tu n'as plus : tu notes la date et la raison, et les conseils correspondants disparaissent. Pour un arbre, ouvre sa fiche.</p>

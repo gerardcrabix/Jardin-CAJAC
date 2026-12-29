@@ -1,6 +1,7 @@
 // Méthode, limites, désaccords et sources d'un conseil.
 import { useEffect, useState } from 'react';
 import * as base from '../donnees/base.js';
+import Planches from './Planches.jsx';
 import savoir from '../donnees/conseils.json';
 
 export const CONSEILS = savoir.conseils;
@@ -18,7 +19,7 @@ export default function Savoir({ id, taille }) {
   useEffect(() => {
     base.lireFiche(id).then((f) => setDetail(f ?? null), () => {});
   }, [id]);
-  return <Contenu c={detail ?? conseil(id)} taille={taille} />;
+  return <Contenu id={id} c={detail ?? conseil(id)} taille={taille} />;
 }
 
 const Liste = ({ titre, L, ordre }) => {
@@ -26,9 +27,10 @@ const Liste = ({ titre, L, ordre }) => {
   return L?.length > 0 && <div><b>{titre}</b><B>{L.map((x) => <li key={x}>{x}</li>)}</B></div>;
 };
 
-export function Contenu({ c, taille }) {
+export function Contenu({ id, c, taille }) {
   return (
     <div className="savoir">
+      <Planches id={id} />
       {c.methode && <p>{c.methode}</p>}
       {c.pourquoi && <p><b>Pourquoi.</b> {c.pourquoi}</p>}
       {c.varietes?.length > 0 && <p><b>Variétés citées.</b> {c.varietes.join(', ')}.</p>}

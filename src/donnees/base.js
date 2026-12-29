@@ -5,7 +5,7 @@ import { ARBRES_INITIAUX, HAIES_AJOUTEES, POTS_AJOUTES, PLANTES_INITIALES, PLANT
 
 const STORES = ['arbres', 'faits', 'journal', 'taches'];
 
-const REGLAGES = ['plantes', 'offsets', 'reports', 'lieu'];
+const REGLAGES = ['plantes', 'offsets', 'reports', 'lieu', 'planches'];
 const marquer = async (tx, store, id) => {
   const s = tx.objectStore('synchro');
   const cle = `${store}/${id}`;
@@ -66,12 +66,12 @@ export const nouvelId = () => `${Date.now().toString(36)}-${Math.random().toStri
 
 export async function toutLire() {
   const db = await ouvrir;
-  const [arbres, faits, journal, taches, plantes, offsets, reports, lieu, meteo, sauvegardeLe, nuageLe, fichesLe, synchro] = await Promise.all([
+  const [arbres, faits, journal, taches, plantes, offsets, reports, lieu, planches, meteo, sauvegardeLe, nuageLe, fichesLe, synchro] = await Promise.all([
     ...STORES.map((s) => db.getAll(s)),
-    ...['plantes', 'offsets', 'reports', 'lieu', 'meteo', 'sauvegardeLe', 'nuageLe', 'fichesCurseur'].map((k) => db.get('kv', k)),
+    ...['plantes', 'offsets', 'reports', 'lieu', 'planches', 'meteo', 'sauvegardeLe', 'nuageLe', 'fichesCurseur'].map((k) => db.get('kv', k)),
     db.getAll('synchro'),
   ]);
-  return { arbres, faits, journal, taches, plantes: plantes ?? [], offsets: offsets ?? {}, reports: reports ?? {}, lieu, meteo, sauvegardeLe, nuageLe, fichesLe, nbAttente: synchro.filter((x) => x.attente).length };
+  return { arbres, faits, journal, taches, plantes: plantes ?? [], offsets: offsets ?? {}, reports: reports ?? {}, lieu, planches: planches ?? [], meteo, sauvegardeLe, nuageLe, fichesLe, nbAttente: synchro.filter((x) => x.attente).length };
 }
 
 export async function ecrire(store, ...objets) {
@@ -183,6 +183,28 @@ export async function lireBiblio() {
   return { fiches: await db.getAll('fiches'), documents: (await db.get('kv', 'documents')) ?? [] };
 }
 
+// Images des livres. La liste « planches » dit quelle image va avec quelle
+// fiche ; chaque image est gardée ici sous son nom de fichier.
+// En octets : WebKit peut refuser un Blob dans la base.
+export async function lireImage(fichier) {
+  const x = await (await ouvrir).get('kv', `planche/${fichier}`);
+  return x && new Blob([x.octets], { type: x.type });
+}
+export async function garderImage(fichier, blob) {
+  const x = { type: blob.type, octets: await blob.arrayBuffer() };
+  await (await ouvrir).put('kv', x, `planche/${fichier}`);
+}
+export async function imagesATirer() {
+  const db = await ouvrir;
+  const voulues = new Set(((await db.get('kv', 'planches')) ?? []).map((p) => p.fichier));
+  for (const cle of await db.getAllKeys('kv')) if (cle.startsWith('planche/') && !voulues.delete(cle.slice(8))) await db.delete('kv', cle);
+  return [...voulues];
+}
+export function lirePlanches(L) {
+  if (!Array.isArray(L) || L.some((p) => !/^[a-z0-9-]{2,60}$/.test(p?.id) || !p.titre || !p.source || typeof p.fiches !== 'object')) throw new Error('images illisibles dans ce fichier');
+  return L.filter((p) => p.image).map(({ image, ...p }) => ({ ...p, blob: versBlob(image) }));
+}
+
 const versDataURL = (blob) =>
   new Promise((ok, ko) => {
     const r = new FileReader();
@@ -193,7 +215,7 @@ const versDataURL = (blob) =>
 
 function versBlob(dataURL) {
   const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(dataURL);
-  if (!m) throw new Error('photo illisible dans la sauvegarde');
+  if (!m) throw new Error('image illisible dans ce fichier');
   return new Blob([Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0))], { type: m[1] });
 }
 
@@ -201,6 +223,10 @@ function versBlob(dataURL) {
 export async function exporter(savoir) {
   const { meteo: _m, sauvegardeLe: _s, nuageLe: _n, fichesLe: _f, nbAttente: _a, ...d } = await toutLire();
   d.journal = await Promise.all(d.journal.map(async (j) => (j.photo ? { ...j, photo: await versDataURL(j.photo) } : j)));
+  d.planches = await Promise.all(d.planches.map(async ({ fichier, ...p }) => {
+    const blob = await lireImage(fichier);
+    return blob ? { ...p, image: await versDataURL(blob) } : p;
+  }));
   return JSON.stringify({ app: 'cajac-jardin', version: 1, exporteLe: new Date().toISOString(), ...d, ...savoir });
 }
 
@@ -231,7 +257,8 @@ export async function restaurer(d) {
     d[s].forEach((o) => tx.objectStore(s).put(o));
   }
   for (const k of REGLAGES) {
-    if (d[k] == null) continue;
+    // Les images reviennent par « Importer des fiches ».
+    if (d[k] == null || k === 'planches') continue;
     tx.objectStore('kv').put(d[k], k);
     await marquer(tx, 'kv', k);
   }

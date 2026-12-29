@@ -144,6 +144,29 @@ async function tirerFiches(c) {
   return fiches.length;
 }
 
+// Images des livres : même espace privé que les photos, dossier « planches ».
+// Une image manquante sera redemandée à la prochaine synchronisation.
+async function tirerImages(c) {
+  for (const fichier of await base.imagesATirer()) {
+    const { data } = await c.storage.from(PHOTOS).download(fichier);
+    if (data) await base.garderImage(fichier, data);
+  }
+}
+async function importerImages(c, L, progres) {
+  const planches = new Map(((await base.lireCle('planches')) ?? []).map((p) => [p.id, p]));
+  const vieux = [];
+  for (const [i, { blob, ...p }] of L.entries()) {
+    progres(`${i} images sur ${L.length}…`);
+    const fichier = `planches/${p.id}-${base.nouvelId()}`;
+    await lire(c.storage.from(PHOTOS).upload(fichier, blob, { contentType: blob.type }));
+    await base.garderImage(fichier, blob);
+    if (planches.has(p.id)) vieux.push(planches.get(p.id).fichier);
+    planches.set(p.id, { ...p, fichier });
+  }
+  await base.regler('planches', [...planches.values()]);
+  if (vieux.length) await c.storage.from(PHOTOS).remove(vieux);
+}
+
 let enCours;
 // Une seule synchronisation à la fois.
 export function synchroniser() {
@@ -155,6 +178,7 @@ export function synchroniser() {
     await base.marquerManquants();
     await pousser(c);
     await tirerFiches(c);
+    await tirerImages(c);
     await base.regler('nuageLe', Date.now());
   })()
     .catch((e) => {
@@ -189,7 +213,7 @@ async function livresDuLot(c, lot) {
   return [...fournis, ...ajouts];
 }
 
-// Lot de fiches préparé par Claude, envoyé par paquets de 100.
+// Lot préparé par Claude : fiches, envoyées par paquets de 100, et images.
 export async function importerLot(json, progres) {
   let lot;
   try {
@@ -197,9 +221,11 @@ export async function importerLot(json, progres) {
   } catch {
     throw new Error("ce fichier n'est pas un lot de fiches");
   }
-  if (!Array.isArray(lot?.fiches) || !lot.fiches.length || lot.fiches.some((f) => !f?.id || !Array.isArray(f.passages))) throw new Error("ce fichier n'est pas un lot de fiches");
+  const images = base.lirePlanches(lot?.planches ?? []);
+  if (images.length) lot.fiches ??= [];
+  if (!Array.isArray(lot?.fiches) || !(lot.fiches.length || images.length) || lot.fiches.some((f) => !f?.id || !Array.isArray(f.passages))) throw new Error("ce fichier n'est pas un lot de fiches");
   const c = await ouvrir();
-  const documents = await livresDuLot(c, lot);
+  const documents = lot.fiches.length ? await livresDuLot(c, lot) : [];
   for (let i = 0; i < lot.fiches.length; i += 100) {
     progres(`${i} fiches sur ${lot.fiches.length}…`);
     try {
@@ -208,5 +234,6 @@ export async function importerLot(json, progres) {
       throw new Error(`${e.message} (${i} fiches importées avant l'arrêt ; tu peux relancer le même fichier)`, { cause: e });
     }
   }
-  return lot.fiches.length;
+  if (images.length) await importerImages(c, images, progres);
+  return [lot.fiches.length && `${lot.fiches.length} fiches importées`, images.length && `${images.length} images importées`].filter(Boolean).join(', ');
 }

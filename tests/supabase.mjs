@@ -202,6 +202,28 @@ try {
   await aller(b, 'journal');
   await b.getByText('pendant la panne').waitFor();
 
+  // Images des livres : importées par A, reçues par B, montrées dans la fiche.
+  const image = `data:image/png;base64,${readFileSync('public/icon-512.png').toString('base64')}`;
+  const images = (n) => ({ name: 'i.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ planches: Array.from({ length: n }, (_, i) => ({ id: `essai-${i}`, titre: `Dessin ${i}`, source: 'Livre, p. 1', fiches: { R50: '', N301: i ? '' : 'Le livre dit autre chose.' }, image })) })) });
+  await a.locator('#lot').setInputFiles({ name: 'i.json', mimeType: 'application/json', buffer: Buffer.from('{"planches":[{"id":"../x"}]}') });
+  await sync(a).getByText('images illisibles dans ce fichier').waitFor();
+  await a.locator('#lot').setInputFiles(images(2));
+  await sync(a).getByText('2 images importées.').waitFor();
+  const dessins = () => [...photos.keys()].filter((k) => k.startsWith('planches/')).length;
+  assert.equal(dessins(), 2);
+  await a.locator('#lot').setInputFiles(images(1));
+  await sync(a).getByText('1 images importées.').waitFor();
+  assert.equal(dessins(), 2, "l'ancienne version est remplacée, l'autre gardée");
+  await pousser(b);
+  await aller(b, 'conseils?id=N301');
+  await b.getByAltText('Dessin 0, agrandir').waitFor();
+  await b.getByText('Le livre dit autre chose.').waitFor();
+  assert.ok(await b.getByAltText('Dessin 0, agrandir').evaluate((i) => i.decode().then(() => i.naturalWidth === 512)));
+  await b.getByRole('button', { name: 'Dessin 0, agrandir' }).click();
+  await b.getByRole('dialog', { name: 'Dessin 0' }).getByRole('button', { name: 'Agrandir encore' }).click();
+  await b.getByRole('button', { name: 'Fermer' }).click();
+  await b.getByRole('dialog').waitFor({ state: 'detached' });
+
   // Export complet : tout est en ligne, y compris ce que l'app a créé seule.
   await aller(b, 'reglages');
   await b.getByRole('button', { name: 'Tout exporter (JSON)' }).click();
@@ -211,10 +233,11 @@ try {
   const complet = JSON.parse(readFileSync(await dl.path(), 'utf8'));
   assert.equal(complet.fiches.length, 1063);
   assert.equal(complet.fiches.find((f) => f.id === 'N432').passages[0].citation, 'mot du livre');
+  assert.equal(complet.planches.filter((x) => x.image.startsWith('data:image/')).length, 2);
   assert.ok(complet.documents.some((d) => d.id === 'nouveau-livre'));
   // Le même fichier se réimporte dans la base.
   await b.locator('#lot').setInputFiles(await dl.path());
-  await sync(b).getByText('1063 fiches importées.').waitFor({ timeout: 40000 });
+  await sync(b).getByText('1063 fiches importées, 2 images importées.').waitFor({ timeout: 40000 });
 
   // Un appareil dont des plantes ne sont jamais parties les envoie.
   await b.evaluate(() => new Promise((ok, ko) => {
@@ -236,6 +259,9 @@ try {
   await aller(b, 'reglages');
   await b.getByRole('button', { name: 'Se déconnecter' }).click();
   await b.locator('#n-email').waitFor();
+  await aller(b, 'conseils?id=N301');
+  await b.getByText('trois bourgeons').first().waitFor();
+  assert.equal(await b.locator('.planches').count(), 0, 'images cachées une fois déconnecté');
   assert.deepEqual(erreurs, []);
   console.log('Synchronisation : OK');
 } catch (e) {

@@ -42,7 +42,7 @@ export default function Synchro() {
       faire(async () => {
         const n = await nuage.importerLot(await f.text(), setMsg);
         await synchroniser();
-        setMsg(`${n} fiches importées.`);
+        setMsg(`${n}.`);
       });
   };
 
